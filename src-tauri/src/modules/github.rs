@@ -113,9 +113,9 @@ async fn fetch_account(token: &Secret) -> AppResult<GithubAccount> {
 
 /// Jeton GitHub enregistré, ou erreur claire s'il n'y en a pas.
 fn stored_token(store: &TokenStore) -> AppResult<Secret> {
-    store.get(TokenKind::Github)?.ok_or_else(|| {
-        AppError::PermissionDenied("aucun compte GitHub connecté (voir les paramètres)".into())
-    })
+    store
+        .get(TokenKind::Github)?
+        .ok_or_else(|| AppError::NotConnected("GitHub".into()))
 }
 
 /// Nombre d'éléments gardés par liste.
@@ -421,6 +421,7 @@ mod tests {
     fn missing_token_is_a_clear_error() {
         let store = TokenStore::new(crate::tokens::MemoryBackend::default());
         let error = stored_token(&store).unwrap_err();
+        assert_eq!(error.code(), "not_connected");
         assert!(error.to_string().contains("aucun compte GitHub"));
     }
 
