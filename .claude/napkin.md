@@ -13,7 +13,9 @@
    Do instead: écrire les opacités calculées comme des nombres (`0.38`), voir `src/lib/theme.css`.
 
 ## Shell & Command Reliability
-1. **[2026-11-30] La CLI `gh` est installée et connectée (compte MartinVoron)**
+1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**
+   Do instead: dans un conteneur neuf, lancer `apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev` (liste de `ci.yml`) avant `cargo test`, et `npm ci` avant vitest.
+2. **[2026-11-30] La CLI `gh` est installée et connectée (compte MartinVoron)**
    Do instead: créer issues et PR avec `gh`, en français ; voir `docs/agents/issue-tracker.md`.
 
 ## Domain Behavior Guardrails
