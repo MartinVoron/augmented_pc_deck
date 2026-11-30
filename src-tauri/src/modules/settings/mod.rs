@@ -45,14 +45,16 @@ pub fn settings_get(store: State<'_, ConfigStore>) -> AppResult<Config> {
     Ok(store.get())
 }
 
-/// Enregistre une nouvelle configuration et l'applique tout de suite.
+/// Remplace une section de premier niveau de la configuration (`window`, `layout`…),
+/// l'enregistre et l'applique tout de suite. Renvoie la configuration à jour.
 #[tauri::command]
-pub fn settings_save<R: Runtime>(
+pub fn settings_update<R: Runtime>(
     app: AppHandle<R>,
     store: State<'_, ConfigStore>,
-    config: Config,
+    section: String,
+    value: serde_json::Value,
 ) -> AppResult<Config> {
-    let saved = store.set(config)?;
+    let saved = store.set_section(&section, value)?;
     apply(&app, &saved);
     Ok(saved)
 }

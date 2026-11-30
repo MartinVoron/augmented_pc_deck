@@ -148,7 +148,10 @@ pub fn notifications_set_enabled(
     store: State<'_, ConfigStore>,
     enabled: bool,
 ) -> AppResult<()> {
-    store.update(|config| config.general.notifications_enabled = enabled)?;
+    store.update(|config| {
+        config.general.notifications_enabled = enabled;
+        Ok(())
+    })?;
     settings.set_enabled(enabled);
     Ok(())
 }

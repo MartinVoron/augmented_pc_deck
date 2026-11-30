@@ -1039,13 +1039,18 @@ fn finish_drag<R: Runtime>(app: &AppHandle<R>, drag: Drag) {
         app.state::<DockState>().lock().settled = position;
         return;
     }
-    let store = app.state::<ConfigStore>();
-    let mut config = store.get();
-    if config.window.dock != DockEdge::None {
-        return;
-    }
-    config.window.dock = edge;
-    match store.set(config) {
+    // Ne change que le bord, sous le verrou de la configuration : un enregistrement
+    // de l'interface au même moment ne peut pas l'écraser.
+    let mut docked = false;
+    let result = app.state::<ConfigStore>().update(|config| {
+        if config.window.dock == DockEdge::None {
+            config.window.dock = edge;
+            docked = true;
+        }
+        Ok(())
+    });
+    match result {
+        Ok(_) if !docked => {}
         Ok(saved) => {
             app.state::<DockState>().lock().drag_restore = drag.start;
             log::info!("fenêtre lâchée contre le bord {edge:?} de l'écran");
@@ -1149,14 +1154,15 @@ pub fn dock_pointer(state: State<'_, DockState>, inside: bool) {
 /// Détache la fenêtre du bord de l'écran (menu de la zone de notification) : le
 /// réglage est enregistré, puis appliqué.
 pub fn undock<R: Runtime>(app: &AppHandle<R>) -> AppResult<()> {
-    let store = app.state::<ConfigStore>();
-    let mut config = store.get();
-    if config.window.dock == DockEdge::None {
-        return Ok(());
+    let mut undocked = false;
+    let saved = app.state::<ConfigStore>().update(|config| {
+        undocked = config.window.dock != DockEdge::None;
+        config.window.dock = DockEdge::None;
+        Ok(())
+    })?;
+    if undocked {
+        apply(app, &saved.window);
     }
-    config.window.dock = DockEdge::None;
-    let saved = store.set(config)?;
-    apply(app, &saved.window);
     Ok(())
 }
 

@@ -74,19 +74,21 @@ impl ConfigStore {
         self.lock().clone()
     }
 
-    /// Remplace toute la configuration et l'enregistre.
-    pub fn set(&self, mut config: Config) -> AppResult<Config> {
+    /// Modifie la configuration et l'enregistre, sous verrou : deux écrivains ne
+    /// peuvent pas s'écraser. Si `change` échoue, rien n'est modifié.
+    pub fn update(&self, change: impl FnOnce(&mut Config) -> AppResult<()>) -> AppResult<Config> {
+        let mut current = self.lock();
+        let mut config = current.clone();
+        change(&mut config)?;
         config.version = CURRENT_VERSION;
         self.write(&config)?;
-        *self.lock() = config.clone();
+        *current = config.clone();
         Ok(config)
     }
 
-    /// Modifie une partie de la configuration et l'enregistre.
-    pub fn update(&self, change: impl FnOnce(&mut Config)) -> AppResult<Config> {
-        let mut config = self.get();
-        change(&mut config);
-        self.set(config)
+    /// Remplace une section de premier niveau (voir [`Config::set_section`]).
+    pub fn set_section(&self, name: &str, value: serde_json::Value) -> AppResult<Config> {
+        self.update(|config| config.set_section(name, value))
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, Config> {
@@ -146,7 +148,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = ConfigStore::load(dir.path());
         store
-            .update(|config| config.general.notifications_enabled = false)
+            .update(|config| {
+                config.general.notifications_enabled = false;
+                Ok(())
+            })
             .unwrap();
 
         let reloaded = ConfigStore::load(dir.path());
@@ -184,8 +189,35 @@ mod tests {
     fn no_temporary_file_left_after_saving() {
         let dir = tempfile::tempdir().unwrap();
         let store = ConfigStore::load(dir.path());
-        store.set(Config::default()).unwrap();
+        store.update(|_| Ok(())).unwrap();
 
         assert!(!dir.path().join("config.json.tmp").exists());
+    }
+
+    #[test]
+    fn writers_of_different_sections_keep_both_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = std::sync::Arc::new(ConfigStore::load(dir.path()));
+        let writers: Vec<_> = (0..8)
+            .map(|n| {
+                let store = store.clone();
+                std::thread::spawn(move || {
+                    store
+                        .set_section(&format!("section{n}"), serde_json::json!(n))
+                        .unwrap();
+                })
+            })
+            .collect();
+        for writer in writers {
+            writer.join().unwrap();
+        }
+
+        let reloaded = ConfigStore::load(dir.path()).get();
+        for n in 0..8 {
+            assert_eq!(
+                reloaded.sections[&format!("section{n}")],
+                serde_json::json!(n)
+            );
+        }
     }
 }
