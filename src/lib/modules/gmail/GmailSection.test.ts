@@ -79,17 +79,6 @@ describe("GmailSection", () => {
 
     expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", { target: GUIDE_URL, args: "" });
   });
-
-  it("déconnecte le compte après confirmation", async () => {
-    email = "moi@gmail.com";
-    render(GmailSection);
-
-    await fireEvent.click(await screen.findByRole("button", { name: "Se déconnecter" }));
-    await fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
-
-    expect(mockedInvoke).toHaveBeenCalledWith("gmail_disconnect", undefined);
-    expect(await screen.findByLabelText("ID client")).toBeTruthy();
-  });
 });
 
 describe("GmailSection, compte connecté", () => {

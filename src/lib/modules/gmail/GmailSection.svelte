@@ -5,9 +5,11 @@
   et range tout dans le magasin de jetons du système.
 -->
 <script lang="ts">
-  import { BookOpen, ExternalLink, LogOut, RefreshCw } from "@lucide/svelte";
+  import { BookOpen, ExternalLink, RefreshCw } from "@lucide/svelte";
   import Toggle from "../../components/Toggle.svelte";
   import { openInBrowser } from "../../browser";
+  import AccountSection from "../settings/AccountSection.svelte";
+  import RefreshMinutesField from "../settings/RefreshMinutesField.svelte";
   import { settings, updateSettings } from "../settings/state.svelte";
   import {
     clampRefreshMinutes,
@@ -16,37 +18,22 @@
     disconnectGmail,
     getGmailAccount,
     GUIDE_URL,
-    MAX_REFRESH_MINUTES,
-    MIN_REFRESH_MINUTES,
     type GmailAccount,
   } from ".";
 
-  /** `undefined` : vérification en cours ; `null` : aucun compte connecté. */
-  let account = $state<GmailAccount | null | undefined>(undefined);
   let clientId = $state("");
   let clientSecret = $state("");
   let waiting = $state(false);
-  let confirming = $state(false);
   let error = $state("");
 
   let canConnect = $derived(clientId.trim() !== "" && clientSecret.trim() !== "" && !waiting);
 
-  async function refresh() {
-    try {
-      account = await getGmailAccount();
-    } catch (e) {
-      account = null;
-      error = (e as Error).message;
-    }
-  }
-
-  async function connect(event?: SubmitEvent) {
-    event?.preventDefault();
-    if (event && !canConnect) return;
+  /** Sans identifiant saisi, le Rust réutilise celui qui est enregistré (reconnexion). */
+  async function connect(connected: (account: GmailAccount) => void) {
     waiting = true;
     error = "";
     try {
-      account = await connectGmail(clientId, clientSecret);
+      connected(await connectGmail(clientId, clientSecret));
       clientId = "";
       clientSecret = "";
     } catch (e) {
@@ -56,24 +43,14 @@
     }
   }
 
-  async function disconnect() {
-    confirming = false;
-    try {
-      await disconnectGmail();
-      account = null;
-      error = "";
-    } catch (e) {
-      error = (e as Error).message;
-    }
+  function submit(event: SubmitEvent, connected: (account: GmailAccount) => void) {
+    event.preventDefault();
+    if (canConnect) void connect(connected);
   }
 
   function open(url: string) {
     openInBrowser(url).catch((e: Error) => (error = e.message));
   }
-
-  $effect(() => {
-    void refresh();
-  });
 
   let gmail = $derived({
     refreshMinutes: clampRefreshMinutes(settings.config?.gmail?.refreshMinutes),
@@ -85,87 +62,75 @@
   }
 </script>
 
-<h3>Connexion</h3>
-
-{#if account === undefined}
-  <p class="hint">Vérification du compte…</p>
-{:else if account}
-  <div class="account">
-    <div class="who">
-      <strong>{account.email}</strong>
-      <span class="hint">Connecté en lecture seule</span>
-    </div>
-    {#if confirming}
-      <span class="actions">
-        <button type="button" class="secondary" onclick={() => (confirming = false)}>
-          Annuler
-        </button>
-        <button type="button" class="danger" onclick={disconnect}>Confirmer</button>
-      </span>
-    {:else}
-      <span class="actions">
-        <button type="button" disabled={waiting} onclick={() => connect()}>
-          <RefreshCw size={14} /> Se reconnecter
-        </button>
-        <button type="button" class="danger" onclick={() => (confirming = true)}>
-          <LogOut size={14} /> Se déconnecter
-        </button>
-      </span>
-    {/if}
-  </div>
+{#snippet waitingHint()}
   {#if waiting}
     <p class="hint" role="status">
       Terminez la connexion dans le navigateur qui vient de s'ouvrir…
     </p>
   {/if}
-{:else}
-  <form onsubmit={connect}>
-    <p class="hint">
-      Gmail demande votre propre identifiant OAuth, à créer une seule fois dans la console Google
-      Cloud (type « Application de bureau »). L'application ne pourra que lire vos e-mails&nbsp;: ni
-      envoyer, ni supprimer.
-    </p>
-    <div class="links">
-      <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
-        <BookOpen size={14} /> Guide pas à pas
-      </button>
-      <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
-        <ExternalLink size={14} /> Console Google Cloud
-      </button>
-    </div>
-    <label>
-      <span>ID client</span>
-      <input
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="…apps.googleusercontent.com"
-        bind:value={clientId}
-      />
-    </label>
-    <label>
-      <span>Code secret du client</span>
-      <input
-        type="password"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="GOCSPX-…"
-        bind:value={clientSecret}
-      />
-    </label>
-    {#if waiting}
-      <p class="hint" role="status">
-        Terminez la connexion dans le navigateur qui vient de s'ouvrir…
-      </p>
-    {/if}
-    <div class="actions">
-      <button type="submit" class="primary" disabled={!canConnect}>
-        {waiting ? "En attente de Google…" : "Se connecter avec Google"}
-      </button>
-    </div>
-  </form>
-{/if}
+{/snippet}
 
-{#if error}<p class="error" role="alert">{error}</p>{/if}
+<AccountSection load={getGmailAccount} disconnect={disconnectGmail} bind:error>
+  {#snippet summary(account: GmailAccount)}
+    <div class="who">
+      <strong>{account.email}</strong>
+      <span class="hint">Connecté en lecture seule</span>
+    </div>
+  {/snippet}
+
+  {#snippet actions(connected: (account: GmailAccount) => void)}
+    <button type="button" disabled={waiting} onclick={() => connect(connected)}>
+      <RefreshCw size={14} /> Se reconnecter
+    </button>
+  {/snippet}
+
+  {#snippet details()}
+    {@render waitingHint()}
+  {/snippet}
+
+  {#snippet form(connected: (account: GmailAccount) => void)}
+    <form onsubmit={(event) => submit(event, connected)}>
+      <p class="hint">
+        Gmail demande votre propre identifiant OAuth, à créer une seule fois dans la console Google
+        Cloud (type « Application de bureau »). L'application ne pourra que lire vos e-mails&nbsp;:
+        ni envoyer, ni supprimer.
+      </p>
+      <div class="links">
+        <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
+          <BookOpen size={14} /> Guide pas à pas
+        </button>
+        <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
+          <ExternalLink size={14} /> Console Google Cloud
+        </button>
+      </div>
+      <label>
+        <span>ID client</span>
+        <input
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="…apps.googleusercontent.com"
+          bind:value={clientId}
+        />
+      </label>
+      <label>
+        <span>Code secret du client</span>
+        <input
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="GOCSPX-…"
+          bind:value={clientSecret}
+        />
+      </label>
+      {@render waitingHint()}
+      <div class="actions">
+        <button type="submit" class="primary" disabled={!canConnect}>
+          {waiting ? "En attente de Google…" : "Se connecter avec Google"}
+        </button>
+      </div>
+    </form>
+  {/snippet}
+</AccountSection>
 
 <h3 class="spaced">E-mails non lus</h3>
 <Toggle
@@ -173,18 +138,10 @@
   checked={gmail.notifyNew}
   onchange={(notifyNew) => setGmail({ notifyNew })}
 />
-<label class="inline">
-  <span>Actualiser toutes les</span>
-  <input
-    type="number"
-    min={MIN_REFRESH_MINUTES}
-    max={MAX_REFRESH_MINUTES}
-    value={gmail.refreshMinutes}
-    onchange={(event) =>
-      setGmail({ refreshMinutes: clampRefreshMinutes(event.currentTarget.valueAsNumber) })}
-  />
-  <span>minutes</span>
-</label>
+<RefreshMinutesField
+  minutes={gmail.refreshMinutes}
+  onchange={(minutes) => setGmail({ refreshMinutes: clampRefreshMinutes(minutes) })}
+/>
 
 <style>
   h3 {
@@ -198,18 +155,6 @@
 
   .spaced {
     margin-top: 1.5rem;
-  }
-
-  label.inline {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.4rem;
-    color: var(--color-text);
-  }
-
-  label.inline input {
-    width: 4.5rem;
   }
 
   form {
@@ -233,13 +178,6 @@
     background: var(--color-bg);
     color: var(--color-text);
     font: inherit;
-  }
-
-  .account {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
   }
 
   .who {
@@ -287,11 +225,6 @@
     color: #fff;
   }
 
-  .danger {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
-  }
-
   .link {
     border: none;
     padding: 0;
@@ -301,15 +234,6 @@
   .hint {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
-  .error {
-    margin: 0.5rem 0 0;
-    padding: 0.4rem 0.6rem;
-    border-radius: 0.5rem;
-    background: var(--color-danger-bg);
-    color: var(--color-danger-text);
     font-size: 0.875rem;
   }
 </style>
