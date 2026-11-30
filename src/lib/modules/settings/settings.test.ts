@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PAGES } from "../../grid/defaultLayout";
-import { getSettings, saveSettings, type Config } from ".";
+import { getSettings, updateSection, type Config } from ".";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -33,12 +33,15 @@ describe("settings", () => {
     expect(mockedInvoke).toHaveBeenCalledWith("settings_get", undefined);
   });
 
-  it("enregistre la configuration", async () => {
+  it("enregistre une section de la configuration", async () => {
     mockedInvoke.mockResolvedValue(config);
 
-    await saveSettings(config);
+    await updateSection("window", config.window);
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", { config });
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: config.window,
+    });
   });
 
   it("donne la disposition par défaut à une config neuve, sans section layout", async () => {
@@ -81,7 +84,7 @@ describe("settings", () => {
     delete fresh.layout;
     mockedInvoke.mockResolvedValue(fresh);
 
-    const saved = await saveSettings(config);
+    const saved = await updateSection("general", config.general);
 
     expect(saved.layout.pages).toEqual(DEFAULT_PAGES);
   });

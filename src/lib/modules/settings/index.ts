@@ -109,9 +109,15 @@ export async function getSettings(): Promise<Config> {
   return withDefaults(await call<Config>("settings_get"));
 }
 
-/** Enregistre la configuration ; elle s'applique tout de suite. */
-export async function saveSettings(config: Config): Promise<Config> {
-  return withDefaults(await call<Config>("settings_save", { config }));
+/** Section de premier niveau de la configuration (voir « Configuration » dans GLOSSARY.md). */
+export type Section = Exclude<keyof Config, "version">;
+
+/**
+ * Remplace une section de la configuration ; elle s'applique tout de suite.
+ * Renvoie la configuration à jour, avec les changements faits ailleurs (encoche…).
+ */
+export async function updateSection(section: Section, value: unknown): Promise<Config> {
+  return withDefaults(await call<Config>("settings_update", { section, value }));
 }
 
 /** Indique si l'application se lance à l'ouverture de la session. */
