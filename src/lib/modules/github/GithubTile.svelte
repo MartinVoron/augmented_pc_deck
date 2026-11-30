@@ -11,14 +11,11 @@
     getGithubActivity,
     reasonLabel,
     SECTIONS,
-    type GithubActivity,
     type SectionKey,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import { untrack } from "svelte";
   import { openInBrowser } from "../../browser";
-  import { poll } from "../../polling";
-  import type { AppError } from "../../tauri";
+  import { createFeed } from "../../feed.svelte";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
@@ -32,48 +29,27 @@
     notifications: "https://github.com/notifications",
   };
 
-  let activity = $state<GithubActivity | null>(null);
-  let error = $state("");
-  let notConnected = $state(false);
-  let loading = $state(false);
-  let updatedAt = $state<number | null>(null);
-  let now = $state(Date.now());
   let current = $state<SectionKey>("reviewRequests");
+  /** Erreur d'ouverture dans le navigateur, effacée à la réussite suivante du flux. */
+  let openError = $state("");
 
+  const feed = createFeed(
+    getGithubActivity,
+    () => clampRefreshMinutes(settings.config?.github?.refreshMinutes) * 60_000,
+  );
+
+  let activity = $derived(feed.data);
   let compact = $derived(tile.size === "1x1");
   let section = $derived(activity?.[current]);
-  let refreshMs = $derived(clampRefreshMinutes(settings.config?.github?.refreshMinutes) * 60_000);
+  let error = $derived(feed.error || openError);
 
-  async function refresh() {
-    loading = true;
-    try {
-      activity = await getGithubActivity();
-      error = "";
-      notConnected = false;
-      updatedAt = Date.now();
-    } catch (e) {
-      notConnected = (e as AppError).code === "not_connected";
-      error = (e as AppError).message;
-    } finally {
-      loading = false;
-      now = Date.now();
-    }
-  }
-
-  // Relance le rafraîchissement régulier si l'intervalle change.
   $effect(() => {
-    const ms = refreshMs;
-    return untrack(() => poll(refresh, ms));
-  });
-
-  // Met à jour « il y a … » sans refaire de requête.
-  $effect(() => {
-    const interval = setInterval(() => (now = Date.now()), 30_000);
-    return () => clearInterval(interval);
+    void feed.updatedAt;
+    openError = "";
   });
 
   function open(url: string) {
-    openInBrowser(url).catch((e: Error) => (error = e.message));
+    openInBrowser(url).catch((e: Error) => (openError = e.message));
   }
 
   function choose(key: SectionKey) {
@@ -83,7 +59,7 @@
 </script>
 
 <div class="github" data-size={tile.size}>
-  {#if notConnected}
+  {#if feed.status === "disconnected"}
     <p class="hint">Connectez votre compte dans Paramètres › GitHub.</p>
   {:else if !activity && error}
     <p class="error" role="alert">{error}</p>
@@ -123,7 +99,7 @@
                 <span class="meta">
                   {item.repo}{item.number ? `#${item.number}` : ""}
                   {#if item.reason}· {reasonLabel(item.reason)}{/if}
-                  · {timeAgo(item.updatedAt, now)}
+                  · {timeAgo(item.updatedAt, feed.now)}
                 </span>
               </button>
             </li>
@@ -135,8 +111,8 @@
     <footer hidden={compact}>
       {#if error}
         <span class="stale" title={error}>Hors ligne</span>
-      {:else if updatedAt}
-        <span>Mis à jour {timeAgo(updatedAt, now)}</span>
+      {:else if feed.updatedAt}
+        <span>Mis à jour {timeAgo(feed.updatedAt, feed.now)}</span>
       {/if}
       <span class="tools">
         {#if !compact}
@@ -152,10 +128,10 @@
         <button
           type="button"
           class="icon-button"
-          class:spinning={loading}
+          class:spinning={feed.loading}
           aria-label="Actualiser"
-          disabled={loading}
-          onclick={() => void refresh()}
+          disabled={feed.loading}
+          onclick={() => void feed.refresh()}
         >
           <RefreshCw size={13} />
         </button>

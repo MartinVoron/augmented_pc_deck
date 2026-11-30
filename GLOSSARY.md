@@ -25,3 +25,11 @@ il ne peut pas être supprimé. Une nouvelle page part d'un **modèle de page**
 
 **Mode édition** : l'état du tableau de bord où l'on ajoute, déplace, redimensionne et
 supprime les tuiles, et où chaque tuile montre les options propres à son module.
+
+## Services connectés
+
+**Flux** : une source de données qu'une tuile interroge à intervalle régulier (GitHub,
+Gmail, météo). Il rafraîchit les données, se met en pause quand la fenêtre est masquée et
+expose un état : chargement, ok, déconnecté (aucun compte connecté, code d'erreur
+`not_connected`) ou erreur. Après une erreur, il garde les dernières données reçues.
+Dans le code : `createFeed` (`src/lib/feed.svelte.ts`).
