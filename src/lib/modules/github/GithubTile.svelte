@@ -9,16 +9,17 @@
   import {
     clampRefreshMinutes,
     getGithubActivity,
-    openInBrowser,
     reasonLabel,
     SECTIONS,
-    timeAgo,
     type GithubActivity,
     type SectionKey,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { untrack } from "svelte";
+  import { openInBrowser } from "../../browser";
   import { poll } from "../../polling";
+  import type { AppError } from "../../tauri";
+  import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
@@ -51,9 +52,8 @@
       notConnected = false;
       updatedAt = Date.now();
     } catch (e) {
-      const message = (e as Error).message;
-      notConnected = message.includes("aucun compte GitHub");
-      error = message;
+      notConnected = (e as AppError).code === "not_connected";
+      error = (e as AppError).message;
     } finally {
       loading = false;
       now = Date.now();
@@ -136,7 +136,7 @@
       {#if error}
         <span class="stale" title={error}>Hors ligne</span>
       {:else if updatedAt}
-        <span>Mis à jour {timeAgo(new Date(updatedAt).toISOString(), now)}</span>
+        <span>Mis à jour {timeAgo(updatedAt, now)}</span>
       {/if}
       <span class="tools">
         {#if !compact}

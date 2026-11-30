@@ -129,9 +129,7 @@ pub(crate) async fn access_token(state: &GmailState, store: &TokenStore) -> AppR
             return Ok(token.clone());
         }
     }
-    let credentials = load(store)?.ok_or_else(|| {
-        AppError::PermissionDenied("aucun compte Gmail connecté (voir les paramètres)".into())
-    })?;
+    let credentials = load(store)?.ok_or_else(|| AppError::NotConnected("Gmail".into()))?;
     let tokens = oauth::refresh(&credentials.client(), &credentials.refresh_token).await?;
     let token = Secret::new(tokens.access_token);
     *access = Some((
@@ -292,6 +290,7 @@ mod tests {
         let error = access_token(&GmailState::default(), &store)
             .await
             .unwrap_err();
+        assert_eq!(error.code(), "not_connected");
         assert!(error.to_string().contains("aucun compte Gmail"));
     }
 

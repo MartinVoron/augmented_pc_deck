@@ -26,6 +26,10 @@ pub enum AppError {
     #[error("accès refusé : {0}")]
     PermissionDenied(String),
 
+    /// Aucun compte n'est connecté pour ce service (GitHub, Gmail…).
+    #[error("aucun compte {0} connecté (voir les paramètres)")]
+    NotConnected(String),
+
     /// Erreur de lecture ou d'écriture sur le disque.
     #[error("erreur de fichier : {0}")]
     Io(#[from] std::io::Error),
@@ -42,6 +46,7 @@ impl AppError {
             Self::NotFound(_) => "not_found",
             Self::InvalidInput(_) => "invalid_input",
             Self::PermissionDenied(_) => "permission_denied",
+            Self::NotConnected(_) => "not_connected",
             Self::Io(_) => "io",
             Self::Other(_) => "other",
         }
@@ -69,5 +74,16 @@ mod tests {
         let json = serde_json::to_value(&error).unwrap();
         assert_eq!(json["code"], "not_found");
         assert_eq!(json["message"], "Le fichier notes.txt est introuvable");
+    }
+
+    #[test]
+    fn a_missing_account_has_its_own_code() {
+        let error = AppError::NotConnected("GitHub".into());
+        let json = serde_json::to_value(&error).unwrap();
+        assert_eq!(json["code"], "not_connected");
+        assert_eq!(
+            json["message"],
+            "aucun compte GitHub connecté (voir les paramètres)"
+        );
     }
 }

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { ExternalLink, LogOut } from "@lucide/svelte";
+  import { openInBrowser } from "../../browser";
   import { settings, updateSettings } from "../settings/state.svelte";
   import {
     clampRefreshMinutes,
@@ -15,7 +16,6 @@
     MIN_REFRESH_MINUTES,
     missingScopes,
     NEW_TOKEN_URL,
-    openInBrowser,
     type GithubAccount,
   } from ".";
 

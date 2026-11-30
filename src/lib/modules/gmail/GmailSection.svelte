@@ -7,7 +7,7 @@
 <script lang="ts">
   import { BookOpen, ExternalLink, LogOut, RefreshCw } from "@lucide/svelte";
   import Toggle from "../../components/Toggle.svelte";
-  import { openInBrowser } from "../github";
+  import { openInBrowser } from "../../browser";
   import { settings, updateSettings } from "../settings/state.svelte";
   import {
     clampRefreshMinutes,

@@ -1,5 +1,8 @@
 // GitHub : connexion avec un jeton personnel, puis activité (voir src-tauri/src/modules/github.rs).
 import { call } from "../../tauri";
+import { clampRefreshMinutes as clamp } from "../../refresh";
+
+export { MAX_REFRESH_MINUTES, MIN_REFRESH_MINUTES } from "../../refresh";
 
 /** Compte GitHub connecté. */
 export interface GithubAccount {
@@ -37,11 +40,6 @@ export function getGithubAccount(): Promise<GithubAccount | null> {
 /** Supprime le jeton. */
 export function disconnectGithub(): Promise<void> {
   return call<void>("github_disconnect");
-}
-
-/** Ouvre une page de GitHub dans le navigateur. */
-export function openInBrowser(url: string): Promise<void> {
-  return call<void>("launcher_launch", { target: url, args: "" });
 }
 
 /** Un élément à suivre : PR, issue ou notification. */
@@ -84,15 +82,12 @@ export const SECTIONS: { key: SectionKey; label: string; short: string }[] = [
   { key: "notifications", label: "Notifications non lues", short: "Notifs" },
 ];
 
-/** Intervalle de rafraîchissement par défaut, et ses limites, en minutes. */
+/** Intervalle de rafraîchissement par défaut, en minutes. */
 export const DEFAULT_REFRESH_MINUTES = 5;
-export const MIN_REFRESH_MINUTES = 1;
-export const MAX_REFRESH_MINUTES = 60;
 
 /** Ramène un intervalle saisi dans les limites (5 min s'il est illisible). */
 export function clampRefreshMinutes(minutes: number | undefined): number {
-  if (!minutes || !Number.isFinite(minutes)) return DEFAULT_REFRESH_MINUTES;
-  return Math.min(MAX_REFRESH_MINUTES, Math.max(MIN_REFRESH_MINUTES, Math.round(minutes)));
+  return clamp(minutes, DEFAULT_REFRESH_MINUTES);
 }
 
 /** Récupère l'activité GitHub. */
@@ -119,14 +114,4 @@ const REASONS: Record<string, string> = {
 export function reasonLabel(reason: string | null): string {
   if (!reason) return "";
   return REASONS[reason] ?? reason.replace(/_/g, " ");
-}
-
-/** Temps écoulé, en court : « à l'instant », « 5 min », « 3 h », « 2 j ». */
-export function timeAgo(iso: string, now = Date.now()): string {
-  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
-  if (!Number.isFinite(minutes) || minutes < 1) return "à l'instant";
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h`;
-  return `${Math.floor(hours / 24)} j`;
 }

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clampRefreshMinutes, reasonLabel, timeAgo, type GithubActivity } from ".";
+import { clampRefreshMinutes, reasonLabel, type GithubActivity } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import GithubTile from "./GithubTile.svelte";
 
@@ -64,14 +64,6 @@ beforeEach(() => {
 });
 
 describe("fonctions d'affichage", () => {
-  it("écrit le temps écoulé en court", () => {
-    const now = Date.parse("2026-11-27T12:00:00Z");
-    expect(timeAgo("2026-11-27T11:59:40Z", now)).toBe("à l'instant");
-    expect(timeAgo("2026-11-27T11:55:00Z", now)).toBe("5 min");
-    expect(timeAgo("2026-11-27T09:00:00Z", now)).toBe("3 h");
-    expect(timeAgo("2026-11-25T12:00:00Z", now)).toBe("2 j");
-  });
-
   it("traduit la raison d'une notification", () => {
     expect(reasonLabel("review_requested")).toBe("relecture demandée");
     expect(reasonLabel("autre_raison")).toBe("autre raison");
@@ -80,10 +72,7 @@ describe("fonctions d'affichage", () => {
 
   it("garde l'intervalle dans les limites", () => {
     expect(clampRefreshMinutes(undefined)).toBe(5);
-    expect(clampRefreshMinutes(0.2)).toBe(1);
-    expect(clampRefreshMinutes(Number.NaN)).toBe(5);
     expect(clampRefreshMinutes(500)).toBe(60);
-    expect(clampRefreshMinutes(2.4)).toBe(2);
   });
 });
 
@@ -132,8 +121,8 @@ describe("GithubTile", () => {
   it("invite à se connecter sans compte", async () => {
     response = () =>
       Promise.reject({
-        code: "permission_denied",
-        message: "accès refusé : aucun compte GitHub connecté (voir les paramètres)",
+        code: "not_connected",
+        message: "un message reformulé par le Rust",
       });
     render(GithubTile, { tile: tile("2x2") });
 

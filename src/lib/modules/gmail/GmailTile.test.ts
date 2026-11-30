@@ -87,8 +87,8 @@ describe("GmailTile", () => {
   it("invite à se connecter sans compte", async () => {
     response = () =>
       Promise.reject({
-        code: "permission_denied",
-        message: "accès refusé : aucun compte Gmail connecté (voir les paramètres)",
+        code: "not_connected",
+        message: "un message reformulé par le Rust",
       });
     render(GmailTile, { tile: tile("2x2") });
 
