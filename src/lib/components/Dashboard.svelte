@@ -4,13 +4,11 @@
   et redimensionner les tuiles. Chaque changement est enregistré tout de suite.
 -->
 <script lang="ts">
-  import { ArrowLeft, ArrowRight, MapPin, Pencil, Plus, Trash2 } from "@lucide/svelte";
-  import { KIND_ACCENTS, type TileConfig, type TileKind } from "../grid/defaultLayout";
-  import { KIND_ICONS } from "../grid/icons";
+  import { ArrowLeft, ArrowRight, Plus, Trash2 } from "@lucide/svelte";
+  import type { TileConfig } from "../grid/defaultLayout";
   import {
     addTile,
     allTiles,
-    KIND_TITLES,
     moveTile,
     pageToShow,
     removeTile,
@@ -18,11 +16,9 @@
     sanitizePages,
     TILE_SIZES,
   } from "../grid/layout";
-  import { updateTile } from "../grid/state";
+  import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
   import type { TileSize } from "../grid/types";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
-  import CityDialog from "../modules/weather/CityDialog.svelte";
-  import ShortcutsDialog from "../modules/launcher/ShortcutsDialog.svelte";
   import Tile from "./Tile.svelte";
   import TileContent from "./TileContent.svelte";
   import TileGrid from "./TileGrid.svelte";
@@ -42,10 +38,6 @@
   let tiles = $derived(page.tiles);
   let draggedId = $state<string | null>(null);
   let newKind = $state<TileKind>("timers");
-  /** Tuile du lanceur dont on modifie les raccourcis. */
-  let shortcutsTileId = $state<string | null>(null);
-  /** Tuile Météo dont on choisit la ville. */
-  let cityTileId = $state<string | null>(null);
 
   const SIZE_LABELS: Record<TileSize, string> = {
     "1x1": "Petite (1×1)",
@@ -72,8 +64,8 @@
     <Tile
       title={tile.title}
       size={tile.size}
-      accent={KIND_ACCENTS[tile.kind]}
-      icon={KIND_ICONS[tile.kind]}
+      accent={TILES[tile.kind].accent}
+      icon={TILES[tile.kind].icon}
       draggable={editing}
       data-editing={editing || undefined}
       data-dragging={draggedId === tile.id || undefined}
@@ -127,28 +119,11 @@
             {/each}
           </select>
         </label>
-        {#if tile.kind === "clock"}
-          <label class="option">
-            <input
-              type="checkbox"
-              checked={tile.showSeconds ?? false}
-              onchange={(event) => {
-                const checked = event.currentTarget.checked;
-                void updateTile(tile.id, (t) => (t.showSeconds = checked));
-              }}
-            />
-            Afficher les secondes
-          </label>
-        {/if}
-        {#if tile.kind === "weather"}
-          <button type="button" class="shortcuts" onclick={() => (cityTileId = tile.id)}>
-            <MapPin size={14} /> Ville…
-          </button>
-        {/if}
-        {#if tile.kind === "launcher"}
-          <button type="button" class="shortcuts" onclick={() => (shortcutsTileId = tile.id)}>
-            <Pencil size={14} /> Raccourcis…
-          </button>
+        {@const EditOptions = TILES[tile.kind].EditOptions}
+        {#if EditOptions}
+          <div class="edit-options">
+            <EditOptions {tile} />
+          </div>
         {/if}
         <p class="hint">Glisser pour déplacer.</p>
       {:else}
@@ -162,8 +137,8 @@
       <label>
         <span>Ajouter une tuile</span>
         <select aria-label="Module de la nouvelle tuile" bind:value={newKind}>
-          {#each Object.entries(KIND_TITLES) as [kind, title] (kind)}
-            <option value={kind}>{title}</option>
+          {#each TILE_KINDS as kind (kind)}
+            <option value={kind}>{TILES[kind].title}</option>
           {/each}
         </select>
       </label>
@@ -173,14 +148,6 @@
     </div>
   {/if}
 </TileGrid>
-
-{#if shortcutsTileId}
-  <ShortcutsDialog tileId={shortcutsTileId} onclose={() => (shortcutsTileId = null)} />
-{/if}
-
-{#if cityTileId}
-  <CityDialog tileId={cityTileId} onclose={() => (cityTileId = null)} />
-{/if}
 
 {#if tiles.length === 0}
   <p class="empty">
@@ -234,7 +201,7 @@
 
   select,
   .add button,
-  .shortcuts {
+  .edit-options :global(.option-button) {
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--color-border);
     border-radius: 0.375rem;
@@ -243,14 +210,14 @@
     font: inherit;
   }
 
-  .option {
+  .edit-options :global(.option) {
     display: flex;
     align-items: center;
     gap: 0.35rem;
     margin-bottom: 0.5rem;
   }
 
-  .shortcuts {
+  .edit-options :global(.option-button) {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;

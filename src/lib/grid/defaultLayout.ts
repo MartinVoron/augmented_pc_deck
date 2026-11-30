@@ -3,20 +3,11 @@ import type { TimerSettings } from "../modules/timers";
 import type { PomodoroSettings } from "../modules/timers/pomodoro";
 import type { Todo } from "../modules/todos";
 import type { Place } from "../modules/weather";
-import type { TileAccent, TileSize } from "./types";
+import type { TileKind } from "./registry";
+import type { TileSize } from "./types";
 
-/** Module affiché par une tuile. */
-export type TileKind =
-  | "launcher"
-  | "processes"
-  | "timers"
-  | "todos"
-  | "music"
-  | "github"
-  | "gmail"
-  | "claude"
-  | "clock"
-  | "weather";
+/** Module affiché par une tuile (la liste est celle du registre des tuiles). */
+export type { TileKind };
 
 export interface TileConfig {
   id: string;
@@ -38,20 +29,6 @@ export interface TileConfig {
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
 }
-
-/** Couleur d'accent de chaque module. */
-export const KIND_ACCENTS: Record<TileKind, TileAccent> = {
-  launcher: "accent",
-  processes: "success",
-  timers: "warning",
-  todos: "accent",
-  music: "purple",
-  github: "purple",
-  gmail: "danger",
-  claude: "warning",
-  clock: "accent",
-  weather: "accent",
-};
 
 /** Une page de tuiles (un onglet). */
 export interface PageConfig {

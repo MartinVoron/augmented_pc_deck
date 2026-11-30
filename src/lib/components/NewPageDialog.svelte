@@ -5,7 +5,7 @@
 <script lang="ts">
   import { portal } from "../actions/portal";
   import { X } from "@lucide/svelte";
-  import { KIND_ICONS } from "../grid/icons";
+  import { TILES } from "../grid/registry";
   import { sanitizePages } from "../grid/layout";
   import { addPage, MAX_PAGE_NAME, PAGE_TEMPLATES, type PageTemplate } from "../grid/pages";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
@@ -59,7 +59,7 @@
             </span>
             <span class="icons" aria-hidden="true">
               {#each option.tiles as tile, i (i)}
-                {@const Icon = KIND_ICONS[tile.kind]}
+                {@const Icon = TILES[tile.kind].icon}
                 <Icon size={14} />
               {/each}
             </span>
