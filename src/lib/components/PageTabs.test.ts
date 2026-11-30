@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.svelte";
 import type { Config, PageSettings } from "../modules/settings";
+import { answerUpdate } from "../modules/settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -45,8 +46,8 @@ describe("pages de tuiles", () => {
       switch (command) {
         case "settings_get":
           return Promise.resolve(current);
-        case "settings_save":
-          saved = (args as { config: Config }).config;
+        case "settings_update":
+          saved = answerUpdate(args);
           current = saved;
           return Promise.resolve(saved);
         case "app_version":

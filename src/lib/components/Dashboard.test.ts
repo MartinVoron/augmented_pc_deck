@@ -5,6 +5,7 @@ import type { TileConfig } from "../grid/defaultLayout";
 import type { Config } from "../modules/settings";
 import { loadSettings } from "../modules/settings/state.svelte";
 import Dashboard from "./Dashboard.svelte";
+import { answerUpdate } from "../modules/settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -41,8 +42,8 @@ describe("Dashboard", () => {
           layout: { pages: [{ id: "page-1", name: "Principal", tiles: startTiles }] },
         });
       }
-      if (command === "settings_save") {
-        saved = (args as { config: Config }).config;
+      if (command === "settings_update") {
+        saved = answerUpdate(args);
         return Promise.resolve(saved);
       }
       return Promise.reject({ code: "other", message: command });

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Config } from ".";
 import GeneralSection from "./GeneralSection.svelte";
 import { loadSettings } from "./state.svelte";
+import { answerUpdate } from "./testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -20,7 +21,7 @@ describe("GeneralSection : encoche", () => {
     mockedInvoke.mockReset();
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_save") return Promise.resolve((args as { config: Config }).config);
+      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
       if (command === "window_autostart_get") return Promise.resolve(false);
       return Promise.resolve();
     });
@@ -43,10 +44,9 @@ describe("GeneralSection : encoche", () => {
       target: { value: "left" },
     });
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({
-        window: { alwaysOnTop: false, fullscreen: false, dock: "left" },
-      }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: { alwaysOnTop: false, fullscreen: false, dock: "left" },
     });
   });
 
@@ -59,10 +59,9 @@ describe("GeneralSection : encoche", () => {
     expect((toggle as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(toggle);
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({
-        window: { alwaysOnTop: false, fullscreen: false, dockOnDrag: false },
-      }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: { alwaysOnTop: false, fullscreen: false, dockOnDrag: false },
     });
   });
 
@@ -73,10 +72,9 @@ describe("GeneralSection : encoche", () => {
       target: { value: "black" },
     });
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({
-        window: { alwaysOnTop: false, fullscreen: false, notchStyle: "black" },
-      }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: { alwaysOnTop: false, fullscreen: false, notchStyle: "black" },
     });
   });
 });

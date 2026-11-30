@@ -2,4 +2,4 @@
 //!
 //! Les tâches sont enregistrées dans la configuration, avec leur tuile
 //! (`layout.pages[].tiles[].todos`, une section que le Rust garde sans la lire) :
-//! l'interface les modifie avec `settings_save`, il n'y a pas de commande dédiée.
+//! l'interface les modifie avec `settings_update`, il n'y a pas de commande dédiée.

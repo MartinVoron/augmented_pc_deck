@@ -194,12 +194,16 @@ export async function installTauriMock(page: Page, overrides: MockResponses = {}
         listeners.set(String(args.event), list);
         return Number(args.handler);
       }
-      if (cmd === "settings_save") {
-        // Comme le fichier config.json : la configuration enregistrée survit au rechargement
-        // de la page (le temps du test).
-        responses.settings_get = viaJson(args.config);
-        sessionStorage.setItem(SAVED_CONFIG, JSON.stringify(args.config));
-        return viaJson(args.config);
+      if (cmd === "settings_update") {
+        // Comme le Rust : remplace une section, puis renvoie la configuration à jour.
+        // Comme le fichier config.json, elle survit au rechargement de la page (le temps du test).
+        const config = {
+          ...(responses.settings_get as Record<string, unknown>),
+          [String(args.section)]: viaJson(args.value),
+        };
+        responses.settings_get = config;
+        sessionStorage.setItem(SAVED_CONFIG, JSON.stringify(config));
+        return viaJson(config);
       }
       if (cmd in responses) {
         const value = responses[cmd];
@@ -257,10 +261,14 @@ export async function tauriCalls(page: Page, cmd?: string): Promise<MockCall[]> 
   return cmd ? calls.filter((call) => call.cmd === cmd) : calls;
 }
 
-/** Dernière configuration enregistrée par l'interface (`settings_save`). */
+/** Configuration enregistrée après la dernière modification de l'interface (`settings_update`). */
 export async function savedConfig(page: Page): Promise<Config | undefined> {
-  const saves = await tauriCalls(page, "settings_save");
-  return (saves.at(-1)?.args as { config: Config } | undefined)?.config;
+  if ((await tauriCalls(page, "settings_update")).length === 0) return undefined;
+  return page.evaluate(
+    () =>
+      (window as unknown as { __TAURI_MOCK__: { responses: { settings_get: Config } } })
+        .__TAURI_MOCK__.responses.settings_get,
+  );
 }
 
 /** Envoie un évènement Tauri à l'interface, comme le ferait le Rust. */

@@ -10,6 +10,7 @@ import type { TileConfig } from "../grid/defaultLayout";
 import type { Config } from "../modules/settings";
 import { loadSettings } from "../modules/settings/state.svelte";
 import DockedView from "./DockedView.svelte";
+import { answerUpdate } from "../modules/settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -42,7 +43,7 @@ describe("DockedView", () => {
     mockedInvoke.mockReset();
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_save") return Promise.resolve((args as { config: Config }).config);
+      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
       return Promise.resolve();
     });
     await loadSettings();
@@ -103,7 +104,7 @@ describe("DockedView", () => {
   it("montre le morceau en cours dans l'encoche repliée", async () => {
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_save") return Promise.resolve((args as { config: Config }).config);
+      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
       if (command === "music_now_playing") {
         return Promise.resolve({
           title: "Clair de lune",
@@ -137,7 +138,7 @@ describe("DockedView", () => {
   it("montre le minuteur qui tourne dans l'encoche repliée", async () => {
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_save") return Promise.resolve((args as { config: Config }).config);
+      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
       if (command === "timers_list") {
         return Promise.resolve({
           "t:1": {
@@ -175,10 +176,9 @@ describe("DockedView", () => {
     await fireEvent.click(
       screen.getByRole("button", { name: "Détacher la fenêtre du bord de l'écran" }),
     );
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({
-        window: expect.objectContaining({ dock: "none" }),
-      }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: expect.objectContaining({ dock: "none" }),
     });
   });
 });

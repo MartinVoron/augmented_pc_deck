@@ -6,6 +6,7 @@ import type { TileConfig } from "../../grid/defaultLayout";
 import type { Config } from "../settings";
 import { loadSettings } from "../settings/state.svelte";
 import TodosTile from "./TodosTile.svelte";
+import { answerUpdate } from "../settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -36,8 +37,8 @@ describe("TodosTile", () => {
           layout: { pages: [{ id: "page-1", name: "Principal", tiles: [tile] }] },
         });
       }
-      if (command === "settings_save") {
-        saved = (args as { config: Config }).config;
+      if (command === "settings_update") {
+        saved = answerUpdate(args);
         return Promise.resolve(saved);
       }
       return Promise.reject({ code: "other", message: command });

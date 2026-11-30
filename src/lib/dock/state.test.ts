@@ -62,15 +62,16 @@ describe("watchDock", () => {
     stop();
   });
 
-  it("relit la configuration quand le Rust ancre la fenêtre lui-même", async () => {
+  it("suit le bord choisi par le Rust sans relire la configuration", async () => {
     const stop = watchDock();
     await vi.waitFor(() => expect(handler).toBeDefined());
+    mockedInvoke.mockClear();
 
     // La fenêtre a été lâchée contre le bord haut : le Rust l'a enregistré.
-    stored = makeConfig("top");
     handler?.({ payload: { edge: "top", expanded: false } });
 
-    await vi.waitFor(() => expect(settings.config?.window.dock).toBe("top"));
+    expect(settings.config?.window.dock).toBe("top");
+    expect(mockedInvoke).not.toHaveBeenCalledWith("settings_get", undefined);
     stop();
   });
 

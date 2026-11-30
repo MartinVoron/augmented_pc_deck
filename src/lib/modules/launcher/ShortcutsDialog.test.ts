@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Config } from "../settings";
 import { loadSettings } from "../settings/state.svelte";
 import ShortcutsDialog from "./ShortcutsDialog.svelte";
+import { answerUpdate } from "../settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
@@ -52,8 +53,8 @@ describe("ShortcutsDialog", () => {
               ],
             },
           });
-        case "settings_save":
-          saved = (args as { config: Config }).config;
+        case "settings_update":
+          saved = answerUpdate(args);
           return Promise.resolve(saved);
         case "launcher_icon":
           return Promise.resolve(null);

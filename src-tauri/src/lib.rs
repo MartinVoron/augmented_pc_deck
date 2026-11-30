@@ -46,7 +46,7 @@ pub fn run() {
             notifications::notifications_is_enabled,
             notifications::notifications_set_enabled,
             settings::settings_get,
-            settings::settings_save,
+            settings::settings_update,
             window::window_autostart_get,
             dock::dock_status,
             dock::dock_set_panel,

@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::error::{AppError, AppResult};
+
 /// Version actuelle du format du fichier de configuration.
 /// À augmenter à chaque changement de format, en ajoutant une étape dans [`migrate`].
 pub const CURRENT_VERSION: u32 = 3;
@@ -34,6 +36,28 @@ impl Default for Config {
             window: WindowSettings::default(),
             sections: Map::new(),
         }
+    }
+}
+
+impl Config {
+    /// Remplace une section de premier niveau. `general` et `window`, que le Rust lit,
+    /// doivent être lisibles ; toute autre section est gardée telle quelle.
+    pub fn set_section(&mut self, name: &str, value: Value) -> AppResult<()> {
+        let invalid =
+            |e: serde_json::Error| AppError::InvalidInput(format!("section {name} : {e}"));
+        match name {
+            "version" => {
+                return Err(AppError::InvalidInput(
+                    "la version de la configuration ne se modifie pas".into(),
+                ))
+            }
+            "general" => self.general = serde_json::from_value(value).map_err(invalid)?,
+            "window" => self.window = serde_json::from_value(value).map_err(invalid)?,
+            _ => {
+                self.sections.insert(name.to_string(), value);
+            }
+        }
+        Ok(())
     }
 }
 
@@ -400,6 +424,44 @@ mod tests {
         assert_eq!(
             parse(&text),
             Err(ParseError::TooRecent(CURRENT_VERSION + 1))
+        );
+    }
+
+    #[test]
+    fn a_section_change_replaces_only_that_section() {
+        let mut config = Config::default();
+        config
+            .set_section("layout", serde_json::json!({ "pages": [] }))
+            .unwrap();
+        config
+            .set_section(
+                "general",
+                serde_json::json!({ "notificationsEnabled": false }),
+            )
+            .unwrap();
+        assert_eq!(
+            config.sections["layout"],
+            serde_json::json!({ "pages": [] })
+        );
+        assert!(!config.general.notifications_enabled);
+        // Champ absent de la section : sa valeur par défaut.
+        assert_eq!(config.general.language, "fr");
+    }
+
+    #[test]
+    fn a_section_the_rust_reads_must_be_readable() {
+        let mut config = Config::default();
+        let error = config
+            .set_section("window", serde_json::json!("pas un objet"))
+            .unwrap_err();
+        assert_eq!(error.code(), "invalid_input");
+        assert_eq!(config, Config::default());
+        assert_eq!(
+            config
+                .set_section("version", serde_json::json!(1))
+                .unwrap_err()
+                .code(),
+            "invalid_input"
         );
     }
 }
