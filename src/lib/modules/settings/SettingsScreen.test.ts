@@ -51,13 +51,13 @@ describe("SettingsScreen", () => {
     await loadSettings();
   });
 
-  it("affiche la section Général et une section par module", () => {
+  it("affiche la section Général et une section par module qui a des réglages", () => {
     render(SettingsScreen, { onclose: () => {} });
 
     expect(screen.getByRole("heading", { name: "Général" })).toBeTruthy();
-    for (const label of ["Raccourcis", "Minuteurs", "Musique", "GitHub", "Gmail", "Claude"]) {
-      expect(screen.getByRole("button", { name: label })).toBeTruthy();
-    }
+    const nav = screen.getByRole("navigation", { name: "Sections des paramètres" });
+    const labels = Array.from(nav.querySelectorAll("button"), (b) => b.textContent?.trim());
+    expect(labels).toEqual(["Général", "Apparence", "GitHub", "Gmail", "Claude"]);
   });
 
   it("enregistre tout de suite un changement des notifications", async () => {
@@ -95,14 +95,6 @@ describe("SettingsScreen", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Claude" }));
 
     expect(await screen.findByText(/127.0.0.1:47821/)).toBeTruthy();
-  });
-
-  it("indique qu'un module n'a pas encore de réglage", async () => {
-    render(SettingsScreen, { onclose: () => {} });
-
-    await fireEvent.click(screen.getByRole("button", { name: "Minuteurs" }));
-
-    expect(screen.getByText("Aucun réglage pour l'instant.")).toBeTruthy();
   });
 
   it("se ferme avec le bouton Fermer", async () => {

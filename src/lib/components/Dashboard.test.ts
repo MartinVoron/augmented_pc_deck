@@ -9,7 +9,9 @@ import Dashboard from "./Dashboard.svelte";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
 
-const startTiles: TileConfig[] = [
+let startTiles: TileConfig[];
+
+const defaultTiles: TileConfig[] = [
   { id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" },
   { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
 ];
@@ -29,6 +31,7 @@ function savedTiles(): TileConfig[] {
 describe("Dashboard", () => {
   beforeEach(async () => {
     saved = null;
+    startTiles = defaultTiles;
     mockedInvoke.mockReset();
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") {
@@ -104,5 +107,24 @@ describe("Dashboard", () => {
 
     expect(savedTiles()[0].size).toBe("2x1");
     expect(timers.dataset.size).toBe("2x1");
+  });
+
+  it("affiche les options propres à chaque module en mode édition", async () => {
+    startTiles = [
+      { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
+      { id: "weather-1", kind: "weather", title: "Météo", size: "1x1" },
+      { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "1x1" },
+    ];
+    await loadSettings();
+    render(Dashboard, { editing: true });
+
+    const clock = screen.getByRole("region", { name: "Horloge" });
+    await fireEvent.click(within(clock).getByRole("checkbox", { name: "Afficher les secondes" }));
+    expect(savedTiles().find((t) => t.id === "clock-1")?.showSeconds).toBe(true);
+
+    const weather = screen.getByRole("region", { name: "Météo" });
+    expect(within(weather).getByRole("button", { name: "Ville…" })).toBeTruthy();
+    const launcher = screen.getByRole("region", { name: "Raccourcis" });
+    expect(within(launcher).getByRole("button", { name: "Raccourcis…" })).toBeTruthy();
   });
 });

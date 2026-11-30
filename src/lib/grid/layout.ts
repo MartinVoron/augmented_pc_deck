@@ -1,25 +1,8 @@
-import { DEFAULT_PAGES, type PageConfig, type TileConfig, type TileKind } from "./defaultLayout";
+import { DEFAULT_PAGES, type PageConfig, type TileConfig } from "./defaultLayout";
+import { isTileKind, TILES, type TileKind } from "./registry";
 import { TILE_SPANS, type TileSize } from "./types";
 
-/** Modules qu'on peut placer sur la grille, avec leur nom par défaut. */
-export const KIND_TITLES: Record<TileKind, string> = {
-  launcher: "Raccourcis",
-  processes: "Processeur et mémoire",
-  timers: "Minuteurs",
-  todos: "Tâches",
-  music: "Musique",
-  github: "GitHub",
-  gmail: "Gmail",
-  claude: "Claude",
-  clock: "Horloge",
-  weather: "Météo",
-};
-
 export const TILE_SIZES = Object.keys(TILE_SPANS) as TileSize[];
-
-function isTileKind(kind: string): kind is TileKind {
-  return kind in KIND_TITLES;
-}
 
 function isTileSize(size: string): size is TileSize {
   return size in TILE_SPANS;
@@ -78,7 +61,7 @@ export function addTile(
   kind: TileKind,
   taken: { id: string }[] = tiles,
 ): TileConfig[] {
-  return [...tiles, { id: newTileId(taken, kind), kind, title: KIND_TITLES[kind], size: "1x1" }];
+  return [...tiles, { id: newTileId(taken, kind), kind, title: TILES[kind].title, size: "1x1" }];
 }
 
 export function removeTile(tiles: TileConfig[], id: string): TileConfig[] {

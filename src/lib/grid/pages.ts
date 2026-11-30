@@ -1,6 +1,7 @@
 // Pages de tuiles : modèles prédéfinis, ajout, renommage, rangement et suppression.
 import type { PageConfig, TileConfig, TileKind } from "./defaultLayout";
-import { allTiles, KIND_TITLES, newTileId } from "./layout";
+import { allTiles, newTileId } from "./layout";
+import { TILES } from "./registry";
 import type { TileSize } from "./types";
 
 /** Modèle de page : un nom et des tuiles déjà placées. */
@@ -76,7 +77,7 @@ export function addPage(
   while (pages.some((p) => p.id === `page-${n}`)) n++;
   const taken: { id: string }[] = [...allTiles(pages)];
   const tiles: TileConfig[] = template.tiles.map(({ kind, size }) => {
-    const tile: TileConfig = { id: newTileId(taken, kind), kind, title: KIND_TITLES[kind], size };
+    const tile: TileConfig = { id: newTileId(taken, kind), kind, title: TILES[kind].title, size };
     taken.push(tile);
     return tile;
   });
