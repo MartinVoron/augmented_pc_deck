@@ -11,6 +11,7 @@
   import { untrack } from "svelte";
   import { openInBrowser } from "../../browser";
   import { poll } from "../../polling";
+  import type { AppError } from "../../tauri";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
@@ -33,9 +34,8 @@
       error = "";
       notConnected = false;
     } catch (e) {
-      const message = (e as Error).message;
-      notConnected = message.includes("aucun compte Gmail");
-      error = message;
+      notConnected = (e as AppError).code === "not_connected";
+      error = (e as AppError).message;
     } finally {
       loading = false;
       now = Date.now();
