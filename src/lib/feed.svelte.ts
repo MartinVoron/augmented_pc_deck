@@ -28,8 +28,14 @@ export interface Feed<T> {
  * Crée un flux, à appeler pendant l'initialisation d'un composant.
  * `load` récupère les données ; `intervalMs` donne le délai entre deux requêtes
  * et peut changer (réglage) : le rafraîchissement repart alors avec le nouveau délai.
+ * `key`, facultatif, nomme ce que les données décrivent (la ville d'une météo…) :
+ * quand il change, le flux recharge tout de suite.
  */
-export function createFeed<T>(load: () => Promise<T>, intervalMs: () => number): Feed<T> {
+export function createFeed<T>(
+  load: () => Promise<T>,
+  intervalMs: () => number,
+  key?: () => unknown,
+): Feed<T> {
   let status = $state<FeedStatus>("loading");
   let data = $state<T | null>(null);
   let updatedAt = $state<number | null>(null);
@@ -55,6 +61,7 @@ export function createFeed<T>(load: () => Promise<T>, intervalMs: () => number):
 
   $effect(() => {
     const ms = intervalMs();
+    key?.();
     return untrack(() => poll(refresh, ms));
   });
 

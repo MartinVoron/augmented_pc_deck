@@ -6,10 +6,10 @@ import { createFeed, type Feed } from "./feed.svelte";
 let cleanup: (() => void) | undefined;
 
 /** Crée un flux comme le ferait une tuile, hors de tout composant. */
-function start<T>(load: () => Promise<T>, intervalMs = () => 60_000): Feed<T> {
+function start<T>(load: () => Promise<T>, intervalMs = () => 60_000, key?: () => unknown): Feed<T> {
   let feed!: Feed<T>;
   cleanup = $effect.root(() => {
-    feed = createFeed(load, intervalMs);
+    feed = createFeed(load, intervalMs, key);
   });
   flushSync();
   return feed;
@@ -156,5 +156,21 @@ describe("createFeed", () => {
     await vi.advanceTimersByTimeAsync(300_000);
 
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("recharge tout de suite quand sa clé change", async () => {
+    let city = $state("Caen");
+    const feed = start(
+      () => Promise.resolve(`météo de ${city}`),
+      () => 3600_000,
+      () => city,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+
+    city = "Lyon";
+    flushSync();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(feed.data).toBe("météo de Lyon");
   });
 });

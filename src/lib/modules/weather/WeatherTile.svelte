@@ -6,48 +6,26 @@
 -->
 <script lang="ts">
   import { RefreshCw } from "@lucide/svelte";
-  import { untrack } from "svelte";
-  import {
-    dayLabel,
-    DEFAULT_PLACE,
-    describe,
-    formatTemperature,
-    getForecast,
-    REFRESH_MS,
-    type Forecast,
-  } from ".";
+  import { dayLabel, DEFAULT_PLACE, describe, formatTemperature, getForecast, REFRESH_MS } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import { poll } from "../../polling";
+  import { createFeed } from "../../feed.svelte";
   import WeatherIcon from "./WeatherIcon.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
 
-  let forecast = $state<Forecast | null>(null);
-  let error = $state("");
-  let loading = $state(false);
-
   let place = $derived(tile.location ?? DEFAULT_PLACE);
-  let today = $derived(forecast?.days[0]);
-  let nextDays = $derived(forecast?.days.slice(1) ?? []);
-
-  async function refresh() {
-    loading = true;
-    try {
-      forecast = await getForecast(place);
-      error = "";
-    } catch (e) {
-      error = (e as Error).message;
-    } finally {
-      loading = false;
-    }
-  }
 
   // Recharge tout de suite quand la ville change.
-  $effect(() => {
-    void place.latitude;
-    void place.longitude;
-    return untrack(() => poll(refresh, REFRESH_MS));
-  });
+  const feed = createFeed(
+    () => getForecast(place),
+    () => REFRESH_MS,
+    () => [place.latitude, place.longitude],
+  );
+
+  let forecast = $derived(feed.data);
+  let error = $derived(feed.error);
+  let today = $derived(forecast?.days[0]);
+  let nextDays = $derived(forecast?.days.slice(1) ?? []);
 </script>
 
 <div class="weather" data-size={tile.size}>
@@ -97,10 +75,10 @@
         <button
           type="button"
           class="icon-button"
-          class:spinning={loading}
+          class:spinning={feed.loading}
           aria-label="Actualiser la météo"
-          disabled={loading}
-          onclick={() => void refresh()}
+          disabled={feed.loading}
+          onclick={() => void feed.refresh()}
         >
           <RefreshCw size={13} />
         </button>

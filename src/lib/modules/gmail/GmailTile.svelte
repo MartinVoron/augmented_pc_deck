@@ -6,64 +6,41 @@
 -->
 <script lang="ts">
   import { RefreshCw } from "@lucide/svelte";
-  import { clampRefreshMinutes, getUnread, inboxUrl, type Inbox } from ".";
+  import { clampRefreshMinutes, getUnread, inboxUrl } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import { untrack } from "svelte";
   import { openInBrowser } from "../../browser";
-  import { poll } from "../../polling";
-  import type { AppError } from "../../tauri";
+  import { createFeed } from "../../feed.svelte";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
 
-  let inbox = $state<Inbox | null>(null);
-  let error = $state("");
-  let notConnected = $state(false);
-  let loading = $state(false);
-  let now = $state(Date.now());
+  /** Erreur d'ouverture dans le navigateur, effacée à la réussite suivante du flux. */
+  let openError = $state("");
 
   let compact = $derived(tile.size === "1x1");
-  let refreshMs = $derived(clampRefreshMinutes(settings.config?.gmail?.refreshMinutes) * 60_000);
   let notify = $derived(settings.config?.gmail?.notifyNew ?? true);
 
-  async function refresh() {
-    loading = true;
-    try {
-      inbox = await getUnread(notify);
-      error = "";
-      notConnected = false;
-    } catch (e) {
-      notConnected = (e as AppError).code === "not_connected";
-      error = (e as AppError).message;
-    } finally {
-      loading = false;
-      now = Date.now();
-    }
-  }
+  const feed = createFeed(
+    () => getUnread(notify),
+    () => clampRefreshMinutes(settings.config?.gmail?.refreshMinutes) * 60_000,
+  );
 
-  // Relance le rafraîchissement régulier si l'intervalle change.
-  $effect(() => {
-    const ms = refreshMs;
-    return untrack(() => poll(refresh, ms));
-  });
+  let inbox = $derived(feed.data);
+  let error = $derived(feed.error || openError);
 
   $effect(() => {
-    const interval = setInterval(() => (now = Date.now()), 30_000);
-    return () => clearInterval(interval);
+    void feed.updatedAt;
+    openError = "";
   });
 
   function open(url: string) {
-    openInBrowser(url).catch((e: Error) => (error = e.message));
-  }
-
-  function received(ms: number): string {
-    return timeAgo(ms, now);
+    openInBrowser(url).catch((e: Error) => (openError = e.message));
   }
 </script>
 
 <div class="gmail" data-size={tile.size}>
-  {#if notConnected}
+  {#if feed.status === "disconnected"}
     <p class="hint">Connectez votre compte dans Paramètres › Gmail.</p>
   {:else if !inbox && error}
     <p class="error" role="alert">{error}</p>
@@ -86,10 +63,10 @@
         <button
           type="button"
           class="icon-button"
-          class:spinning={loading}
+          class:spinning={feed.loading}
           aria-label="Actualiser"
-          disabled={loading}
-          onclick={() => void refresh()}
+          disabled={feed.loading}
+          onclick={() => void feed.refresh()}
         >
           <RefreshCw size={13} />
         </button>
@@ -110,7 +87,7 @@
               <button type="button" class="message" onclick={() => open(message.url)}>
                 <span class="line">
                   <span class="from">{message.from}</span>
-                  <span class="time">{received(message.receivedAt)}</span>
+                  <span class="time">{timeAgo(message.receivedAt, feed.now)}</span>
                 </span>
                 <span class="subject">{message.subject}</span>
                 {#if tile.size === "2x2" && message.snippet}
