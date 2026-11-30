@@ -1,6 +1,7 @@
 // Paramètres : lecture et enregistrement de la configuration (voir src-tauri/src/modules/settings).
 import type { AppearanceSettings } from "../../appearance";
 import type { DockEdge, NotchStyle } from "../../dock";
+import { DEFAULT_PAGES } from "../../grid/defaultLayout";
 import { call } from "../../tauri";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
@@ -78,14 +79,39 @@ export interface Config {
   appearance?: AppearanceSettings;
 }
 
+/** Sections que le Rust garde sans les lire : leur forme n'est vérifiée qu'ici. */
+const OPAQUE_SECTIONS = ["github", "gmail", "appearance"] as const;
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Applique les défauts de l'interface aux sections que le Rust ne lit pas
+ * (voir docs/adr/0001-config-opaque-et-modifications-par-section.md) : une
+ * disposition absente ou illisible devient la disposition par défaut, une
+ * section de module illisible disparaît (chaque module a ses propres défauts).
+ */
+function withDefaults(raw: Config): Config {
+  const config = { ...raw };
+  const layout: unknown = config.layout;
+  if (!isObject(layout) || !Array.isArray(layout.pages)) {
+    config.layout = { pages: structuredClone(DEFAULT_PAGES) };
+  }
+  for (const key of OPAQUE_SECTIONS) {
+    if (key in config && !isObject(config[key])) delete config[key];
+  }
+  return config;
+}
+
 /** Lit la configuration actuelle. */
-export function getSettings(): Promise<Config> {
-  return call<Config>("settings_get");
+export async function getSettings(): Promise<Config> {
+  return withDefaults(await call<Config>("settings_get"));
 }
 
 /** Enregistre la configuration ; elle s'applique tout de suite. */
-export function saveSettings(config: Config): Promise<Config> {
-  return call<Config>("settings_save", { config });
+export async function saveSettings(config: Config): Promise<Config> {
+  return withDefaults(await call<Config>("settings_save", { config }));
 }
 
 /** Indique si l'application se lance à l'ouverture de la session. */
