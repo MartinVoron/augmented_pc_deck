@@ -8,3 +8,6 @@ package-lock.json
 *.md
 test-results/
 playwright-report/
+
+# Skills d’agent copiés tels quels
+.claude/

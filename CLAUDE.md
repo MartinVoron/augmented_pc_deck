@@ -49,3 +49,27 @@ printf '%s\n' "ajout(minuteur): ajouter un minuteur pomodoro" > /tmp/msg && .git
 ```
 
 Activer les hooks dans un nouveau clone : `git config core.hooksPath .githooks`.
+
+## Interface
+
+Avant d'écrire ou de modifier de l'interface, lire `DESIGN.md` (thèmes, variables CSS,
+règles). Les skills d'UI (`ui-ux-pro-max`, `ui-styling`, `design-system`) s'y conforment :
+le projet est en **Svelte 5 + CSS avec variables**, sans Tailwind ni shadcn.
+
+## Agent skills
+
+### Suivi des issues
+
+Issues GitHub de `MartinVoron/augmented_pc_deck`, rédigées en français. Voir `docs/agents/issue-tracker.md`.
+
+### Labels de tri
+
+Labels en français : `a-trier`, `infos-manquantes`, `pret-pour-agent`, `pret-pour-humain`, `refuse`. Voir `docs/agents/triage-labels.md`.
+
+### Documentation du domaine
+
+Un seul contexte : `GLOSSARY.md` et `docs/adr/` à la racine, en français. Voir `docs/agents/domain.md`.
+
+### Napkin
+
+Carnet de bord versionné dans `.claude/napkin.md` : le lire en début de session et le tenir à jour.

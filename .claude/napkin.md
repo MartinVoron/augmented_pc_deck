@@ -1,0 +1,25 @@
+# Napkin Runbook
+
+## Curation Rules
+- Re-prioritize on every read.
+- Keep recurring, high-value notes only.
+- Max 10 items per category.
+- Each item includes date + "Do instead".
+
+## Execution & Validation (Highest Priority)
+1. **[2026-11-30] Prettier ignore les `.md`**
+   Do instead: mettre en forme la documentation à la main ; `npm run lint:front` ne la vérifie pas.
+2. **[2026-11-30] WebKitGTK ignore un `calc()` en pourcentage dans `rgb()`**
+   Do instead: écrire les opacités calculées comme des nombres (`0.38`), voir `src/lib/theme.css`.
+
+## Shell & Command Reliability
+1. **[2026-11-30] La CLI `gh` est installée et connectée (compte MartinVoron)**
+   Do instead: créer issues et PR avec `gh`, en français ; voir `docs/agents/issue-tracker.md`.
+
+## Domain Behavior Guardrails
+1. **[2026-11-30] Pas de valeur visuelle en dur**
+   Do instead: utiliser les variables de `theme.css` et vérifier les thèmes Classique, Verre sombre et Verre clair.
+
+## User Directives
+1. **[2026-11-30] Tout en français, simple et lisible**
+   Do instead: écrire en français issues, commits, PR, docs ; seuls les identifiants du code restent en anglais.
