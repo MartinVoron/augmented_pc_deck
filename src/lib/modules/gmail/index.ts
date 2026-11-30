@@ -1,6 +1,9 @@
 // Gmail : connexion OAuth en lecture seule, puis e-mails non lus
 // (voir src-tauri/src/modules/gmail).
 import { call } from "../../tauri";
+import { clampRefreshMinutes as clamp } from "../../refresh";
+
+export { MAX_REFRESH_MINUTES, MIN_REFRESH_MINUTES } from "../../refresh";
 
 /** Compte Gmail connecté. */
 export interface GmailAccount {
@@ -53,15 +56,12 @@ export interface Inbox {
   messages: GmailMessage[];
 }
 
-/** Intervalle de rafraîchissement par défaut, et ses limites, en minutes. */
+/** Intervalle de rafraîchissement par défaut, en minutes. */
 export const DEFAULT_REFRESH_MINUTES = 2;
-export const MIN_REFRESH_MINUTES = 1;
-export const MAX_REFRESH_MINUTES = 60;
 
 /** Ramène un intervalle saisi dans les limites (2 min s'il est illisible). */
 export function clampRefreshMinutes(minutes: number | undefined): number {
-  if (!minutes || !Number.isFinite(minutes)) return DEFAULT_REFRESH_MINUTES;
-  return Math.min(MAX_REFRESH_MINUTES, Math.max(MIN_REFRESH_MINUTES, Math.round(minutes)));
+  return clamp(minutes, DEFAULT_REFRESH_MINUTES);
 }
 
 /**

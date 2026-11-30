@@ -9,16 +9,16 @@
   import {
     clampRefreshMinutes,
     getGithubActivity,
-    openInBrowser,
     reasonLabel,
     SECTIONS,
-    timeAgo,
     type GithubActivity,
     type SectionKey,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { untrack } from "svelte";
+  import { openInBrowser } from "../../browser";
   import { poll } from "../../polling";
+  import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
@@ -136,7 +136,7 @@
       {#if error}
         <span class="stale" title={error}>Hors ligne</span>
       {:else if updatedAt}
-        <span>Mis à jour {timeAgo(new Date(updatedAt).toISOString(), now)}</span>
+        <span>Mis à jour {timeAgo(updatedAt, now)}</span>
       {/if}
       <span class="tools">
         {#if !compact}

@@ -15,7 +15,7 @@
   } from ".";
   import { onEvent } from "../../events";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import { timeAgo } from "../github";
+  import { timeAgo } from "../../timeAgo";
 
   let { tile }: { tile: TileConfig } = $props();
 
@@ -55,7 +55,7 @@
   }
 
   function received(ms: number): string {
-    return timeAgo(new Date(ms).toISOString(), now);
+    return timeAgo(ms, now);
   }
 </script>
 

@@ -9,8 +9,9 @@
   import { clampRefreshMinutes, getUnread, inboxUrl, type Inbox } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { untrack } from "svelte";
+  import { openInBrowser } from "../../browser";
   import { poll } from "../../polling";
-  import { openInBrowser, timeAgo } from "../github";
+  import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
@@ -57,7 +58,7 @@
   }
 
   function received(ms: number): string {
-    return timeAgo(new Date(ms).toISOString(), now);
+    return timeAgo(ms, now);
   }
 </script>
 

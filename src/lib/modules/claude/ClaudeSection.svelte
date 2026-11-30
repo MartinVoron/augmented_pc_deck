@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { BookOpen, Check, Copy, FileCode, KeyRound } from "@lucide/svelte";
-  import { openInBrowser } from "../github";
+  import { openInBrowser } from "../../browser";
   import { getClaudeStatus, GUIDE_URL, installHook, regenerateToken, type ClaudeStatus } from ".";
 
   let status = $state<ClaudeStatus | null>(null);
