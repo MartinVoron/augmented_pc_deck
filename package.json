@@ -11,6 +11,7 @@
     "test": "npm run test:front && npm run test:rust",
     "test:front": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:e2e": "playwright test",
     "tauri": "tauri",
     "lint": "npm run lint:front && npm run lint:rust",
     "lint:front": "eslint . && prettier --check .",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tauri-apps/cli": "^2.12.6",
     "@testing-library/svelte": "^5.4.2",

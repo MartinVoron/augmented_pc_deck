@@ -15,3 +15,7 @@ src-tauri/gen/schemas/
 .DS_Store
 Thumbs.db
 *.log
+
+# Résultats des tests Playwright
+test-results/
+playwright-report/

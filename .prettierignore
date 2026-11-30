@@ -6,3 +6,5 @@ package-lock.json
 
 # Documentation mise en forme à la main
 *.md
+test-results/
+playwright-report/
