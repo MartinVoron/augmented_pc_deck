@@ -1,0 +1,38 @@
+// Registre des tuiles : tous les types de tuiles que le tableau de bord sait afficher.
+// Ajouter un type de tuile : créer son module avec un fichier `tile.ts`, puis l'ajouter ici.
+// L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
+import { claudeTile } from "../modules/claude/tile";
+import { clockTile } from "../modules/clock/tile";
+import { githubTile } from "../modules/github/tile";
+import { gmailTile } from "../modules/gmail/tile";
+import { launcherTile } from "../modules/launcher/tile";
+import { musicTile } from "../modules/music/tile";
+import { processesTile } from "../modules/processes/tile";
+import { timersTile } from "../modules/timers/tile";
+import { todosTile } from "../modules/todos/tile";
+import { weatherTile } from "../modules/weather/tile";
+import type { TileDefinition } from "./tileDefinition";
+
+export const TILES = {
+  launcher: launcherTile,
+  processes: processesTile,
+  timers: timersTile,
+  todos: todosTile,
+  music: musicTile,
+  github: githubTile,
+  gmail: gmailTile,
+  claude: claudeTile,
+  clock: clockTile,
+  weather: weatherTile,
+} satisfies Record<string, TileDefinition>;
+
+/** Type de tuile : la clé d'une entrée du registre. */
+export type TileKind = keyof typeof TILES;
+
+/** Tous les types de tuiles, dans l'ordre du registre. */
+export const TILE_KINDS = Object.keys(TILES) as TileKind[];
+
+/** Vrai si `kind` est un type de tuile connu (une config plus récente peut en contenir d'autres). */
+export function isTileKind(kind: string): kind is TileKind {
+  return Object.hasOwn(TILES, kind);
+}

@@ -9,6 +9,11 @@
   import { ListTree } from "@lucide/svelte";
   import ProcessesDialog from "./ProcessesDialog.svelte";
   import UsageBar from "./UsageBar.svelte";
+  import type { TileConfig } from "../../grid/defaultLayout";
+
+  // Comme toutes les tuiles, elle reçoit sa configuration, mais n'en a pas besoin.
+  // eslint-disable-next-line no-empty-pattern
+  let {}: { tile?: TileConfig } = $props();
 
   /** Intervalle de rafraîchissement, en millisecondes. */
   const REFRESH_MS = 2000;
