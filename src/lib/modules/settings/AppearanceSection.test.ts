@@ -5,6 +5,7 @@ import type { Config } from ".";
 import AppearanceSection from "./AppearanceSection.svelte";
 import { blurPreview } from "../../appearance/state.svelte";
 import { loadSettings } from "./state.svelte";
+import { answerUpdate } from "./testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -16,11 +17,15 @@ const config: Config = {
   layout: { pages: [] },
 };
 
-function savedConfig(): Config {
+/** Dernière section `appearance` envoyée au Rust. */
+function savedAppearance(): Config["appearance"] {
   const call = [...mockedInvoke.mock.calls]
     .reverse()
-    .find(([command]) => command === "settings_save");
-  return (call![1] as { config: Config }).config;
+    .find(
+      ([command, args]) =>
+        command === "settings_update" && (args as { section: string }).section === "appearance",
+    );
+  return (call![1] as { value: Config["appearance"] }).value;
 }
 
 describe("AppearanceSection", () => {
@@ -28,7 +33,7 @@ describe("AppearanceSection", () => {
     mockedInvoke.mockReset();
     mockedInvoke.mockImplementation((command, args) => {
       if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_save") return Promise.resolve((args as { config: Config }).config);
+      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
       return Promise.resolve();
     });
     await loadSettings();
@@ -52,18 +57,18 @@ describe("AppearanceSection", () => {
     render(AppearanceSection);
 
     await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
-    expect(savedConfig().appearance).toEqual({ theme: "glass", mode: "system", blur: 100 });
+    expect(savedAppearance()).toEqual({ theme: "glass", mode: "system", blur: 100 });
 
     const mode = screen.getByRole("combobox", { name: "Clair ou sombre" }) as HTMLSelectElement;
     expect(mode.disabled).toBe(false);
     await fireEvent.change(mode, { target: { value: "light" } });
-    expect(savedConfig().appearance?.mode).toBe("light");
+    expect(savedAppearance()?.mode).toBe("light");
   });
 
   it("affiche le flou en direct et l'enregistre au lâcher du curseur", async () => {
     render(AppearanceSection);
     await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
-    const saves = () => mockedInvoke.mock.calls.filter(([c]) => c === "settings_save").length;
+    const saves = () => mockedInvoke.mock.calls.filter(([c]) => c === "settings_update").length;
     const before = saves();
 
     const blur = screen.getByRole("slider", { name: "Flou des tuiles" }) as HTMLInputElement;
@@ -76,7 +81,7 @@ describe("AppearanceSection", () => {
     await fireEvent.change(blur, { target: { value: "30" } });
     await vi.waitFor(() => expect(blurPreview.value).toBeNull());
     expect(saves()).toBe(before + 1);
-    expect(savedConfig().appearance).toEqual({ theme: "glass", mode: "system", blur: 30 });
+    expect(savedAppearance()).toEqual({ theme: "glass", mode: "system", blur: 30 });
     expect(screen.getByText("30 %")).toBeTruthy();
   });
 
@@ -85,7 +90,7 @@ describe("AppearanceSection", () => {
     await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
     const blur = screen.getByRole("slider", { name: "Flou des tuiles" });
     await fireEvent.change(blur, { target: { value: "0" } });
-    await vi.waitFor(() => expect(savedConfig().appearance?.blur).toBe(0));
+    await vi.waitFor(() => expect(savedAppearance()?.blur).toBe(0));
   });
 
   it("enregistre le flou même sans lâcher détecté (WebKitGTK)", async () => {
@@ -97,7 +102,7 @@ describe("AppearanceSection", () => {
       await fireEvent.input(blur, { target: { value: "40" } });
       await fireEvent.input(blur, { target: { value: "20" } });
       await vi.advanceTimersByTimeAsync(500);
-      expect(savedConfig().appearance?.blur).toBe(20);
+      expect(savedAppearance()?.blur).toBe(20);
       expect(blurPreview.value).toBeNull();
     } finally {
       vi.useRealTimers();

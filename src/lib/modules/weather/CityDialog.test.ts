@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Config } from "../settings";
 import { loadSettings } from "../settings/state.svelte";
 import CityDialog from "./CityDialog.svelte";
+import { answerUpdate } from "../settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -33,8 +34,8 @@ describe("CityDialog", () => {
               ],
             },
           });
-        case "settings_save":
-          saved = (args as { config: Config }).config;
+        case "settings_update":
+          saved = answerUpdate(args);
           return Promise.resolve(saved);
         case "weather_search":
           return Promise.resolve((args as { name: string }).name === "Bayeux" ? [bayeux] : []);

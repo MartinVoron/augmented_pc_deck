@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Config } from ".";
 import SettingsScreen from "./SettingsScreen.svelte";
 import { loadSettings } from "./state.svelte";
+import { answerUpdate } from "./testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
@@ -22,8 +23,8 @@ function fakeBackend(command: string, args?: Record<string, unknown>): Promise<u
   switch (command) {
     case "settings_get":
       return Promise.resolve(makeConfig());
-    case "settings_save":
-      return Promise.resolve(args?.config);
+    case "settings_update":
+      return Promise.resolve(answerUpdate(args));
     case "window_autostart_get":
       return Promise.resolve(false);
     case "window_autostart_set":
@@ -67,11 +68,9 @@ describe("SettingsScreen", () => {
     expect((toggle as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(toggle);
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({
-        general: { language: "fr", notificationsEnabled: false },
-        window: { alwaysOnTop: false, fullscreen: false },
-      }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "general",
+      value: { language: "fr", notificationsEnabled: false },
     });
   });
 
@@ -79,8 +78,9 @@ describe("SettingsScreen", () => {
     render(SettingsScreen, { onclose: () => {} });
 
     await fireEvent.click(screen.getByRole("switch", { name: "Toujours au premier plan" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_save", {
-      config: expect.objectContaining({ window: { alwaysOnTop: true, fullscreen: false } }),
+    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+      section: "window",
+      value: { alwaysOnTop: true, fullscreen: false },
     });
 
     const autostart = screen.getByRole("switch", { name: "Lancer à l'ouverture de la session" });
