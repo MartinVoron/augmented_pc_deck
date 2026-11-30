@@ -1,0 +1,27 @@
+# Glossaire
+
+Le vocabulaire du projet. Quand un texte (issue, PR, code, commentaire) nomme un de ces
+concepts, il utilise ce mot-là.
+
+## Tableau de bord
+
+**Tuile** : une case de la grille du tableau de bord, qui affiche un module (horloge,
+musique, GitHub…). Elle a un titre modifiable, une taille (1×1, 2×1 ou 2×2) et, selon son
+type, ses propres réglages enregistrés dans la config (raccourcis, ville, tâches…).
+_À éviter_ : widget, carte.
+
+**Type de tuile** : le module qu'une tuile affiche (`clock`, `weather`, `launcher`…).
+Plusieurs tuiles peuvent avoir le même type. Dans le code : `TileKind`.
+
+**Registre des tuiles** : la liste de tous les types de tuiles que l'application sait
+afficher (`src/lib/grid/registry.ts`). Chaque module y déclare, dans son fichier `tile.ts`,
+son titre par défaut, sa couleur, son icône, le composant de la tuile et, s'il en a, ses
+options du mode édition et sa section des paramètres. Une tuile d'un type absent du
+registre est ignorée au chargement de la config.
+
+**Page** : un onglet de tuiles. L'**écran d'accueil** est la page affichée à l'ouverture ;
+il ne peut pas être supprimé. Une nouvelle page part d'un **modèle de page**
+(`PAGE_TEMPLATES`), une liste de tuiles déjà placées.
+
+**Mode édition** : l'état du tableau de bord où l'on ajoute, déplace, redimensionne et
+supprime les tuiles, et où chaque tuile montre les options propres à son module.
