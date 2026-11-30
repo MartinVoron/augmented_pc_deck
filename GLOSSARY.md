@@ -26,6 +26,12 @@ il ne peut pas être supprimé. Une nouvelle page part d'un **modèle de page**
 **Mode édition** : l'état du tableau de bord où l'on ajoute, déplace, redimensionne et
 supprime les tuiles, et où chaque tuile montre les options propres à son module.
 
+## Configuration
+
+**Configuration** : le fichier `config.json` qui garde tous les réglages et le contenu des
+tuiles. Il est découpé en **sections** de premier niveau (`general`, `window`, `layout`,
+`github`…) ; chaque changement remplace une section entière.
+
 ## Services connectés
 
 **Flux** : une source de données qu'une tuile interroge à intervalle régulier (GitHub,

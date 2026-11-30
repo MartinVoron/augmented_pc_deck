@@ -91,7 +91,12 @@ describe("pages de tuiles", () => {
     expect(page.name).toBe("Détente");
     // L'horloge existe déjà sur une autre page : la nouvelle a un autre identifiant.
     expect(page.tiles.map((t) => t.id)).toEqual(["music-1", "clock-2", "weather-1"]);
-    expect(screen.getByRole("tab", { name: /Détente/ }).getAttribute("aria-selected")).toBe("true");
+    // La page s'affiche une fois l'enregistrement terminé.
+    await vi.waitFor(() =>
+      expect(screen.getByRole("tab", { name: /Détente/ }).getAttribute("aria-selected")).toBe(
+        "true",
+      ),
+    );
   });
 
   it("renomme, déplace et supprime une page", async () => {
