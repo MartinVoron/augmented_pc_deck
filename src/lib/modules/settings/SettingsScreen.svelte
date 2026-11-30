@@ -1,37 +1,29 @@
 <!--
-  Écran des paramètres : une section « Général », puis une section par module.
+  Écran des paramètres : « Général », « Apparence », puis une section par module
+  qui déclare des réglages dans le registre des tuiles.
   Chaque changement est enregistré et appliqué tout de suite.
 -->
 <script lang="ts">
   import { Palette, Settings, X } from "@lucide/svelte";
   import type { Component } from "svelte";
-  import { KIND_ICONS } from "../../grid/icons";
-  import type { TileKind } from "../../grid/defaultLayout";
-  import ClaudeSection from "../claude/ClaudeSection.svelte";
-  import GithubSection from "../github/GithubSection.svelte";
-  import GmailSection from "../gmail/GmailSection.svelte";
+  import { TILE_KINDS, TILES } from "../../grid/registry";
   import AppearanceSection from "./AppearanceSection.svelte";
   import GeneralSection from "./GeneralSection.svelte";
   import { settings } from "./state.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
-  type SectionId = "general" | "appearance" | TileKind;
-
-  const sections: { id: SectionId; label: string; icon: Component }[] = [
-    { id: "general", label: "Général", icon: Settings },
-    { id: "appearance", label: "Apparence", icon: Palette },
-    { id: "launcher", label: "Raccourcis", icon: KIND_ICONS.launcher },
-    { id: "processes", label: "Processus", icon: KIND_ICONS.processes },
-    { id: "timers", label: "Minuteurs", icon: KIND_ICONS.timers },
-    { id: "todos", label: "Tâches", icon: KIND_ICONS.todos },
-    { id: "music", label: "Musique", icon: KIND_ICONS.music },
-    { id: "github", label: "GitHub", icon: KIND_ICONS.github },
-    { id: "gmail", label: "Gmail", icon: KIND_ICONS.gmail },
-    { id: "claude", label: "Claude", icon: KIND_ICONS.claude },
+  /** Sections fixes, puis une par module qui déclare des réglages dans le registre. */
+  const sections: { id: string; label: string; icon: Component; content: Component }[] = [
+    { id: "general", label: "Général", icon: Settings, content: GeneralSection },
+    { id: "appearance", label: "Apparence", icon: Palette, content: AppearanceSection },
+    ...TILE_KINDS.flatMap((kind) => {
+      const { title, icon, Settings: content } = TILES[kind];
+      return content ? [{ id: kind, label: title, icon, content }] : [];
+    }),
   ];
 
-  let current = $state<SectionId>("general");
+  let current = $state("general");
   let section = $derived(sections.find((s) => s.id === current)!);
 </script>
 
@@ -64,19 +56,7 @@
         <p class="error" role="alert">{settings.error}</p>
       {/if}
 
-      {#if current === "general"}
-        <GeneralSection />
-      {:else if current === "appearance"}
-        <AppearanceSection />
-      {:else if current === "github"}
-        <GithubSection />
-      {:else if current === "gmail"}
-        <GmailSection />
-      {:else if current === "claude"}
-        <ClaudeSection />
-      {:else}
-        <p class="hint">Aucun réglage pour l'instant.</p>
-      {/if}
+      <section.content />
     </section>
   </div>
 </div>
@@ -167,10 +147,6 @@
   .close:hover {
     background: var(--color-surface-hover);
     color: var(--color-text);
-  }
-
-  .hint {
-    color: var(--color-text-muted);
   }
 
   .error {
