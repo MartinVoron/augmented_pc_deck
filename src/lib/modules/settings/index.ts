@@ -106,7 +106,7 @@ function withDefaults(raw: Config): Config {
 
 /** Lit la configuration actuelle. */
 export async function getSettings(): Promise<Config> {
-  return withDefaults(await call<Config>("settings_get"));
+  return withDefaults(await call("settings_get"));
 }
 
 /** Section de premier niveau de la configuration (voir « Configuration » dans GLOSSARY.md). */
@@ -117,15 +117,15 @@ export type Section = Exclude<keyof Config, "version">;
  * Renvoie la configuration à jour, avec les changements faits ailleurs (encoche…).
  */
 export async function updateSection(section: Section, value: unknown): Promise<Config> {
-  return withDefaults(await call<Config>("settings_update", { section, value }));
+  return withDefaults(await call("settings_update", { section, value }));
 }
 
 /** Indique si l'application se lance à l'ouverture de la session. */
 export function getAutostart(): Promise<boolean> {
-  return call<boolean>("window_autostart_get");
+  return call("window_autostart_get");
 }
 
 /** Active ou désactive le lancement à l'ouverture de la session. */
 export function setAutostart(enabled: boolean): Promise<void> {
-  return call<void>("window_autostart_set", { enabled });
+  return call("window_autostart_set", { enabled });
 }

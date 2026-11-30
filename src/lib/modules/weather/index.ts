@@ -36,14 +36,14 @@ export const DEFAULT_PLACE: Place = {
 export const REFRESH_MS = 30 * 60_000;
 
 export function getForecast(place: Place): Promise<Forecast> {
-  return call<Forecast>("weather_forecast", {
+  return call("weather_forecast", {
     latitude: place.latitude,
     longitude: place.longitude,
   });
 }
 
 export function searchPlaces(name: string): Promise<Place[]> {
-  return call<Place[]>("weather_search", { name });
+  return call("weather_search", { name });
 }
 
 /** Famille d'icône d'un code météo. */

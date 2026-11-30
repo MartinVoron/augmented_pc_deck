@@ -14,14 +14,14 @@ describe("call", () => {
   it("renvoie le résultat de la commande", async () => {
     mockedInvoke.mockResolvedValue("0.1.0");
 
-    await expect(call<string>("app_version")).resolves.toBe("0.1.0");
+    await expect(call("app_version")).resolves.toBe("0.1.0");
     expect(mockedInvoke).toHaveBeenCalledWith("app_version", undefined);
   });
 
   it("transforme une erreur du Rust en AppError", async () => {
     mockedInvoke.mockRejectedValue({ code: "not_found", message: "notes.txt est introuvable" });
 
-    const error = await call("launcher_open").catch((e: unknown) => e);
+    const error = await call("app_version").catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(AppError);
     expect(error).toMatchObject({ code: "not_found", message: "notes.txt est introuvable" });

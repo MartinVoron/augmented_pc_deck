@@ -32,7 +32,7 @@ export function timerKey(tileId: string, timerId: string): string {
 }
 
 export function listRuns(): Promise<TimerRuns> {
-  return call<TimerRuns>("timers_list");
+  return call("timers_list");
 }
 
 /** Notification de fin personnalisée (sinon « Minuteur terminé »). */
@@ -48,16 +48,16 @@ export function startTimer(
   durationMs: number,
   alert?: TimerAlert,
 ): Promise<TimerRun> {
-  return call<TimerRun>("timers_start", { key, name, durationMs, alert: alert ?? null });
+  return call("timers_start", { key, name, durationMs, alert: alert ?? null });
 }
 
 export function pauseTimer(key: string): Promise<void> {
-  return call<void>("timers_pause", { key });
+  return call("timers_pause", { key });
 }
 
 /** Remet un minuteur à sa durée complète, à l'arrêt. */
 export function resetTimer(key: string): Promise<void> {
-  return call<void>("timers_reset", { key });
+  return call("timers_reset", { key });
 }
 
 /** Appelle `handler` avec tous les minuteurs à chaque changement (fin, pause…). */

@@ -14,5 +14,5 @@ export interface AppNotification {
  * Envoie une notification du système. Renvoie `false` si les notifications sont coupées.
  */
 export function sendNotification(notification: AppNotification): Promise<boolean> {
-  return call<boolean>("notifications_send", { notification });
+  return call("notifications_send", { notification });
 }

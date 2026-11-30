@@ -22,7 +22,7 @@ export function isUrl(target: string): boolean {
 
 /** Lance la cible d'un raccourci. Rejette une `AppError` claire si elle n'existe plus. */
 export function launch(shortcut: Shortcut): Promise<void> {
-  return call<void>("launcher_launch", { target: shortcut.target, args: shortcut.args ?? "" });
+  return call("launcher_launch", { target: shortcut.target, args: shortcut.args ?? "" });
 }
 
 const iconCache = new Map<string, Promise<string | null>>();
@@ -34,7 +34,7 @@ const iconCache = new Map<string, Promise<string | null>>();
 export function getIcon(target: string): Promise<string | null> {
   let icon = iconCache.get(target);
   if (!icon) {
-    icon = call<string | null>("launcher_icon", { target }).catch(() => null);
+    icon = call("launcher_icon", { target }).catch(() => null);
     iconCache.set(target, icon);
   }
   return icon;
@@ -47,5 +47,5 @@ export function clearIconCache(): void {
 
 /** Lit une image choisie comme icône personnalisée (`data:` URL, 512 Ko au plus). */
 export function readImage(path: string): Promise<string> {
-  return call<string>("launcher_read_image", { path });
+  return call("launcher_read_image", { path });
 }

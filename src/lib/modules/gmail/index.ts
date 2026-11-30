@@ -22,17 +22,17 @@ export const GUIDE_URL =
  * de l'utilisateur (5 minutes au plus).
  */
 export function connectGmail(clientId: string, clientSecret: string): Promise<GmailAccount> {
-  return call<GmailAccount>("gmail_connect", { clientId, clientSecret });
+  return call("gmail_connect", { clientId, clientSecret });
 }
 
 /** Compte connecté, ou `null`. */
 export function getGmailAccount(): Promise<GmailAccount | null> {
-  return call<GmailAccount | null>("gmail_account");
+  return call("gmail_account");
 }
 
 /** Révoque l'accès chez Google et efface la connexion. */
 export function disconnectGmail(): Promise<void> {
-  return call<void>("gmail_disconnect");
+  return call("gmail_disconnect");
 }
 
 /** Un e-mail non lu. */
@@ -69,7 +69,7 @@ export function clampRefreshMinutes(minutes: number | undefined): number {
  * précédent déclenche une notification Windows.
  */
 export function getUnread(notify: boolean): Promise<Inbox> {
-  return call<Inbox>("gmail_unread", { notify });
+  return call("gmail_unread", { notify });
 }
 
 /** Boîte de réception dans Gmail, sur le bon compte. */

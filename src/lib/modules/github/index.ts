@@ -29,17 +29,17 @@ export function missingScopes(account: GithubAccount): string[] {
 
 /** Vérifie le jeton auprès de GitHub et l'enregistre s'il est accepté. */
 export function connectGithub(token: string): Promise<GithubAccount> {
-  return call<GithubAccount>("github_connect", { token });
+  return call("github_connect", { token });
 }
 
 /** Compte connecté, ou `null` si aucun jeton n'est enregistré. */
 export function getGithubAccount(): Promise<GithubAccount | null> {
-  return call<GithubAccount | null>("github_account");
+  return call("github_account");
 }
 
 /** Supprime le jeton. */
 export function disconnectGithub(): Promise<void> {
-  return call<void>("github_disconnect");
+  return call("github_disconnect");
 }
 
 /** Un élément à suivre : PR, issue ou notification. */
@@ -92,7 +92,7 @@ export function clampRefreshMinutes(minutes: number | undefined): number {
 
 /** Récupère l'activité GitHub. */
 export function getGithubActivity(): Promise<GithubActivity> {
-  return call<GithubActivity>("github_activity");
+  return call("github_activity");
 }
 
 const REASONS: Record<string, string> = {
