@@ -10,6 +10,14 @@ GitHub, Gmail, notifications Claude). Stack : Tauri 2 (Rust) + Svelte.
 branches, messages de commit, titres et descriptions de PR, commentaires GitHub.
 Seuls les identifiants du code (variables, fonctions, fichiers) restent en anglais.
 
+## Vérifier l'interface
+
+Pour vérifier un changement de l'interface, **écrire ou lancer un test Playwright**
+(`e2e/*.spec.ts`, `npm run test:e2e`) plutôt que de prendre des captures d'écran à la main.
+Le faux moteur Tauri (`e2e/tauri-mock.ts`) remplace le Rust. Une capture ne sert plus que
+pour montrer un rendu visuel à l'utilisateur. La fenêtre native (encoche, ancrage) reste
+hors de portée de Playwright.
+
 ## Règles Git (obligatoires)
 
 Le détail est dans `CONTRIBUTING.md`. En résumé, Claude doit :

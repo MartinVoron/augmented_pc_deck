@@ -81,6 +81,7 @@ npm install
 | `npm run tauri build` | Produit l'exécutable et les installateurs (Windows ou Linux)     |
 | `npm run check`       | Vérifie les types TypeScript et Svelte                           |
 | `npm test`            | Lance tous les tests : interface (Vitest) puis Rust (`cargo test`) |
+| `npm run test:e2e`    | Lance les tests de bout en bout (Playwright, dans Chromium)      |
 | `npm run lint`        | Vérifie le style : ESLint, Prettier, `cargo fmt` et `cargo clippy` |
 | `npm run format`      | Met en forme tout le code (Prettier et `cargo fmt`)              |
 | `npm run build`       | Compile seulement l'interface (dossier `dist/`)                  |
@@ -204,12 +205,21 @@ dans le journal et la tuile affiche un message clair avec un bouton « Réessaye
   `invoke` par une fausse fonction avec `vi.mock`. `npm run test:front` les lance seuls.
 - **Rust** : un bloc `#[cfg(test)] mod tests` à la fin du fichier testé (exemple :
   `src-tauri/src/error.rs`). `npm run test:rust` les lance seuls.
+- **De bout en bout** : fichiers `e2e/*.spec.ts`. Playwright ouvre l'interface dans
+  Chromium (le moteur de WebView2), clique comme un utilisateur et vérifie ce qui
+  s'affiche. Vite sert l'interface et un faux moteur Tauri (`e2e/tauri-mock.ts`) répond
+  aux commandes, note les appels et garde la configuration enregistrée. On remplace une
+  réponse avec `test.use({ tauri: { commande: valeur } })`.
+  - Première fois : `npx playwright install chromium`.
+  - `npm run test:e2e` lance les tests ; `npx playwright test --ui` les montre pas à pas.
+  - Limite : la fenêtre native de Tauri (encoche, ancrage au bord de l'écran, réduction,
+    plein écran) n'existe pas dans le navigateur. Elle se vérifie dans l'application.
 
 ## Intégration continue
 
 À chaque PR, le workflow [CI](.github/workflows/ci.yml) vérifie le projet sous Windows et
-sous Linux (Ubuntu 22.04) : `npm run lint`, `npm run check`, les tests de l'interface et
-du Rust, puis la compilation de l'application avec ses installateurs. Il échoue dès qu'une
+sous Linux (Ubuntu 22.04) : `npm run lint`, `npm run check`, les tests de l'interface
+(Vitest, et Playwright sous Linux) et du Rust, puis la compilation de l'application avec ses installateurs. Il échoue dès qu'une
 étape échoue. Les installateurs produits sont joints à la vérification (artefacts
 `installateurs-windows` et `paquets-linux`, gardés 14 jours) : on peut les essayer avant
 de fusionner. Les dépendances npm et la
