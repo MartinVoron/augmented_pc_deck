@@ -79,6 +79,24 @@ jobs:
       - name: Tests de l'interface (Vitest)
         run: npm run test:front
 
+      # Tests de bout en bout : l'interface dans Chromium, avec un faux moteur Tauri.
+      # Sous Linux seulement : WebView2 (Windows) est aussi basé sur Chromium.
+      - name: Installer Chromium pour Playwright
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de bout en bout (Playwright)
+        if: runner.os == 'Linux'
+        run: npm run test:e2e
+
+      - name: Garder le rapport Playwright en cas d'échec
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: playwright-report/
+          retention-days: 14
+
       - name: Tests Rust (cargo test)
         run: npm run test:rust
 
