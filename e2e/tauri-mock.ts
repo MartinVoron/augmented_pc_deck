@@ -155,7 +155,6 @@ export function defaultResponses(config: Config = defaultConfig()): MockResponse
     processes_list: [],
     timers_list: {},
     launcher_icon: null,
-    notifications_is_enabled: true,
     window_autostart_get: false,
   };
 }

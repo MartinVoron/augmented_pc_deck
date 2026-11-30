@@ -16,13 +16,3 @@ export interface AppNotification {
 export function sendNotification(notification: AppNotification): Promise<boolean> {
   return call<boolean>("notifications_send", { notification });
 }
-
-/** Indique si les notifications sont activées. */
-export function areNotificationsEnabled(): Promise<boolean> {
-  return call<boolean>("notifications_is_enabled");
-}
-
-/** Active ou coupe toutes les notifications. */
-export function setNotificationsEnabled(enabled: boolean): Promise<void> {
-  return call<void>("notifications_set_enabled", { enabled });
-}
