@@ -6,3 +6,6 @@ package-lock.json
 
 # Documentation mise en forme à la main
 *.md
+
+# Skills d’agent copiés tels quels
+.claude/
