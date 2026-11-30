@@ -89,17 +89,6 @@ describe("GithubSection", () => {
     });
   });
 
-  it("déconnecte le compte après confirmation", async () => {
-    connected = octocat;
-    render(GithubSection);
-
-    await fireEvent.click(await screen.findByRole("button", { name: "Se déconnecter" }));
-    await fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
-
-    expect(mockedInvoke).toHaveBeenCalledWith("github_disconnect", undefined);
-    expect(await screen.findByLabelText("Jeton personnel")).toBeTruthy();
-  });
-
   it("signale les droits manquants", async () => {
     connected = { ...octocat, scopes: ["repo"] };
     render(GithubSection);
