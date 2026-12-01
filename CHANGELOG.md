@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.6.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.5.0...v0.6.0) - 2026-12-01
+
+### Nouveautés
+
+- **interface :** proposer les thèmes Verre macOS, Sombre et Clair ([ca2fe00](https://github.com/MartinVoron/augmented_pc_deck/commit/ca2fe0009725045f8a8558dbb8d0e0bf118e276b))
+
 ## [0.5.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.2.0...v0.5.0) - 2026-12-01
 
 ### Corrections
