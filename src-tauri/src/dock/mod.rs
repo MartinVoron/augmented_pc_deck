@@ -37,6 +37,9 @@ use crate::window::MAIN;
 
 mod drag;
 mod hover;
+mod placement;
+
+use placement::{Event as PlacementEvent, Order as PlacementOrder, PlacementMachine};
 
 use hover::{Event as HoverEvent, HoverMachine, Order as HoverOrder};
 
@@ -596,12 +599,6 @@ fn keep_visible<R: Runtime>(
     restore: Restore,
     screen: Option<(Rect, f64)>,
 ) -> Restore {
-    let rect = Rect {
-        x: restore.position.x,
-        y: restore.position.y,
-        width: restore.size.width,
-        height: restore.size.height,
-    };
     let works: Vec<Rect> = window
         .available_monitors()
         .unwrap_or_default()
@@ -616,17 +613,7 @@ fn keep_visible<R: Runtime>(
             }
         })
         .collect();
-    if works.iter().any(|work| work.holds(rect)) {
-        return restore;
-    }
-    let Some((work, _)) = screen else {
-        return restore;
-    };
-    let moved = move_inside(work, rect);
-    Restore {
-        position: PhysicalPosition::new(moved.x, moved.y),
-        ..restore
-    }
+    placement::visible(restore, &works, screen.map(|(work, _)| work))
 }
 
 /// Déplace `rect` le moins possible pour qu'il tienne dans `work` (collé en haut à
@@ -872,7 +859,7 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
         .name("suivi-encoche".into())
         .spawn(move || {
             let mut hover = HoverMachine::new(CLICK_THROUGH);
-            let mut placement = Placement::default();
+            let mut placement = PlacementMachine::default();
             loop {
                 thread::sleep(Duration::from_millis(POLL_MS));
                 let Some(window) = app.get_webview_window(MAIN) else {
@@ -888,21 +875,21 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                     let target = inner.target(CLICK_THROUGH);
                     (zone, inner.pointer_inside, target, inner.expanded)
                 };
-                // Sous Wayland, la position n'est pas connue : le layer shell la tient.
-                let placed_by_app = !crate::display::native_wayland();
-                if let (true, Some(actual), Some(target)) = (placed_by_app, actual, target) {
-                    match placement.check(actual, target, POLL_MS) {
-                        Placed::Fine => {}
-                        Placed::Retry => set_rect(&window, target),
-                        Placed::Refused => {
-                            // Une encoche hors du bord ne s'ouvrirait pas au survol
-                            // et cacherait l'application : on revient à la normale.
-                            app.state::<DockState>().lock().refused = true;
-                            if let Err(e) = undock(&app) {
-                                log::error!("impossible de détacher l'encoche : {e}");
-                            }
-                            return;
+                let tick = PlacementEvent::Tick {
+                    elapsed_ms: POLL_MS,
+                    native_wayland: crate::display::native_wayland(),
+                    actual,
+                    target,
+                };
+                match placement.handle(tick) {
+                    PlacementOrder::Nothing => {}
+                    PlacementOrder::Place(rect) => set_rect(&window, rect),
+                    PlacementOrder::Refuse => {
+                        app.state::<DockState>().lock().refused = true;
+                        if let Err(e) = undock(&app) {
+                            log::error!("impossible de détacher l'encoche : {e}");
                         }
+                        return;
                     }
                 }
                 // Souris inconnue (fenêtre cachée, position illisible) : le tic ne
