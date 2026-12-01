@@ -142,10 +142,11 @@ mineure. Le passage en 1.0.0 se décide à la main (voir plus bas).
    `version/vX.Y.Z` (titre `maintenance: publier la version X.Y.Z`). Elle change le numéro
    dans `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` et les fichiers
    de verrouillage, et ajoute les notes de version dans `CHANGELOG.md`.
-2. Cette PR **se fusionne toute seule** (Squash and merge) dès que ses vérifications
-   passent sous Windows et sous Linux : c'est le workflow « Fusion de la version ». Il ne
-   fusionne pas si une vérification est rouge ou si la PR a changé entre-temps. Pour
-   retenir une version, fermer la PR (elle sera rouverte au prochain ajout sur `main`).
+2. Dans le même passage, « Version » vérifie cette PR sous Windows et sous Linux (il appelle
+   le workflow « CI ») puis **la fusionne tout seul** (Squash and merge) si tout est vert.
+   Il ne fusionne pas si une vérification est rouge ou si la PR a changé entre-temps.
+   Les vérifications affichées sur la PR elle-même peuvent rester « en attente
+   d'approbation » : ce n'est pas grave, ce sont celles de « Version » qui comptent.
 3. Le workflow « Version » crée alors l'étiquette `vX.Y.Z`, compile l'application sous
    Windows puis sous Linux, et publie les installateurs (`.exe` NSIS et `.msi`, `.deb` et
    `.AppImage`) dans une Release GitHub.
@@ -173,8 +174,7 @@ node --test scripts/version/version.test.mjs
 
 - *Settings → Actions → General → Workflow permissions* : cocher
   « Allow GitHub Actions to create and approve pull requests ».
-- Un jeton personnel (droits *Contents* et *Pull requests* en écriture) dans le secret
-  `VERSION_TOKEN`. **Indispensable pour la fusion automatique** : sans lui, GitHub ne lance
-  pas les vérifications (CI et Conventions) sur la PR de version, qui n'est donc jamais
-  fusionnée toute seule. Aucun réglage « Allow auto-merge » ni protection de branche n'est
-  nécessaire.
+- Facultatif : un jeton personnel (droits *Contents* et *Pull requests* en écriture) dans
+  le secret `VERSION_TOKEN`. Avec lui, les vérifications de la PR de version tournent aussi
+  sans approbation. La fusion automatique marche sans lui, et sans réglage
+  « Allow auto-merge » ni protection de branche.
