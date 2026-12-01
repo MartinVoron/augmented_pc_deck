@@ -207,8 +207,6 @@
 
   input[type="checkbox"] {
     flex: none;
-    margin: 0;
-    accent-color: var(--tile-color);
   }
 
   .text {

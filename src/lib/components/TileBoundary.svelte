@@ -26,7 +26,7 @@
     <div class="tile-error" role="alert">
       <p class="title">{name} ne répond plus</p>
       <p class="detail">{error instanceof Error ? error.message : String(error)}</p>
-      <button type="button" onclick={reset}>Réessayer</button>
+      <button type="button" class="key small" onclick={reset}>Réessayer</button>
     </div>
   {/snippet}
 </svelte:boundary>
@@ -57,11 +57,5 @@
   button {
     align-self: flex-start;
     margin-top: 0.25rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid #8a4a4a;
-    border-radius: 0.375rem;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
   }
 </style>

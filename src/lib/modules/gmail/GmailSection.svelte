@@ -79,7 +79,7 @@
   {/snippet}
 
   {#snippet actions(connected: (account: GmailAccount) => void)}
-    <button type="button" disabled={waiting} onclick={() => connect(connected)}>
+    <button class="key" type="button" disabled={waiting} onclick={() => connect(connected)}>
       <RefreshCw size={14} /> Se reconnecter
     </button>
   {/snippet}
@@ -124,7 +124,7 @@
       </label>
       {@render waitingHint()}
       <div class="actions">
-        <button type="submit" class="primary" disabled={!canConnect}>
+        <button type="submit" class="key primary" disabled={!canConnect}>
           {waiting ? "En attente de Google…" : "Se connecter avec Google"}
         </button>
       </div>
@@ -201,7 +201,7 @@
     justify-content: flex-end;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -214,15 +214,9 @@
     cursor: pointer;
   }
 
-  button:disabled {
+  button:not(.key):disabled {
     opacity: 0.5;
     cursor: default;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
   }
 
   .link {

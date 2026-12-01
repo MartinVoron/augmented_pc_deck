@@ -76,7 +76,7 @@
           title={compact ? page.name : undefined}
           onclick={() => onselect(page.id)}
         >
-          <span class="key" aria-hidden="true">
+          <span class="glyph" aria-hidden="true">
             {#if page.home}<House size={16} />{:else}{pageInitials(page.name)}{/if}
           </span>
           <span class="label">{page.name}</span>
@@ -91,7 +91,7 @@
           title="Nouvelle page"
           onclick={() => (creating = true)}
         >
-          <span class="key" aria-hidden="true"><Plus size={16} /></span>
+          <span class="glyph" aria-hidden="true"><Plus size={16} /></span>
           {#if !compact}<span class="label" aria-hidden="true">Ajouter</span>{/if}
         </button>
       {/if}
@@ -225,7 +225,7 @@
     color: var(--tab-active-color);
   }
 
-  .key {
+  .glyph {
     display: inline-flex;
     align-items: center;
     justify-content: center;

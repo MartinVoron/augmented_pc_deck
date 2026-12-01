@@ -133,10 +133,10 @@
           />
         </label>
         <div class="row">
-          <button type="button" onclick={() => chooseTarget("file")}>
+          <button class="key" type="button" onclick={() => chooseTarget("file")}>
             <File size={14} /> Fichier…
           </button>
-          <button type="button" onclick={() => chooseTarget("folder")}>
+          <button class="key" type="button" onclick={() => chooseTarget("folder")}>
             <Folder size={14} /> Dossier…
           </button>
           <span class="hint">ou glissez un fichier depuis le gestionnaire de fichiers</span>
@@ -158,11 +158,11 @@
 
         <div class="icon-row">
           <span class="preview"><ShortcutIcon target={draft.target} icon={draft.icon} /></span>
-          <button type="button" onclick={chooseIcon}>
+          <button class="key" type="button" onclick={chooseIcon}>
             <ImagePlus size={14} /> Icône personnalisée…
           </button>
           {#if draft.icon}
-            <button type="button" onclick={() => draft && (draft.icon = undefined)}>
+            <button class="key" type="button" onclick={() => draft && (draft.icon = undefined)}>
               <Undo2 size={14} /> Icône d'origine
             </button>
           {/if}
@@ -171,8 +171,8 @@
         {#if error}<p class="error" role="alert">{error}</p>{/if}
 
         <div class="row actions">
-          <button type="button" onclick={() => (draft = null)}>Annuler</button>
-          <button type="submit" class="primary" disabled={!canSave}>Enregistrer</button>
+          <button class="key" type="button" onclick={() => (draft = null)}>Annuler</button>
+          <button type="submit" class="key primary" disabled={!canSave}>Enregistrer</button>
         </div>
       </form>
     {:else}
@@ -232,7 +232,7 @@
         <p class="hint">Astuce : glissez des fichiers ici pour les ajouter d'un coup.</p>
       {/if}
       <div class="row actions">
-        <button type="button" class="primary" onclick={() => startNew()}>
+        <button type="button" class="key primary" onclick={() => startNew()}>
           <Plus size={14} /> Ajouter un raccourci
         </button>
       </div>
@@ -322,7 +322,7 @@
     justify-content: flex-end;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -335,23 +335,13 @@
     cursor: pointer;
   }
 
-  button:hover:not(:disabled) {
+  button:not(.key):hover:not(:disabled) {
     background: var(--color-surface-hover);
   }
 
-  button:disabled {
+  button:not(.key):disabled {
     opacity: 0.4;
     cursor: default;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .primary:hover:not(:disabled) {
-    background: #3f7ae6;
   }
 
   .icon-button {

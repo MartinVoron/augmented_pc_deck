@@ -75,13 +75,13 @@
     {@render summary(account)}
     {#if confirming}
       <span class="actions">
-        <button type="button" onclick={() => (confirming = false)}>Annuler</button>
-        <button type="button" class="danger" onclick={confirmDisconnect}>Confirmer</button>
+        <button class="key" type="button" onclick={() => (confirming = false)}>Annuler</button>
+        <button type="button" class="key danger" onclick={confirmDisconnect}>Confirmer</button>
       </span>
     {:else}
       <span class="actions">
         {@render actions?.(connected)}
-        <button type="button" class="danger" onclick={() => (confirming = true)}>
+        <button type="button" class="key danger" onclick={() => (confirming = true)}>
           <LogOut size={14} /> Se déconnecter
         </button>
       </span>
@@ -116,7 +116,7 @@
     gap: 0.5rem;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -127,11 +127,6 @@
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
-  }
-
-  .danger {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
   }
 
   .hint {

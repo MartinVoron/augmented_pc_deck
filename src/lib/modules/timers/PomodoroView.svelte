@@ -138,8 +138,8 @@
       />
     </label>
     <span class="buttons">
-      <button type="button" onclick={() => (editing = false)}>Annuler</button>
-      <button type="submit" class="primary">Enregistrer</button>
+      <button type="button" class="key small" onclick={() => (editing = false)}>Annuler</button>
+      <button type="submit" class="key small primary">Enregistrer</button>
     </span>
   </form>
 {:else}
@@ -155,13 +155,13 @@
         {/each}
       </span>
     </span>
-    <span class="time" role="timer" aria-label="Temps restant du Pomodoro">
+    <span class="time digits" role="timer" aria-label="Temps restant du Pomodoro">
       {formatDuration(remainingMs(run, duration, now))}
     </span>
     <span class="buttons">
       <button
         type="button"
-        class="primary"
+        class="key round small"
         aria-label={run?.status === "running" ? "Mettre en pause" : "Démarrer"}
         onclick={toggle}
       >
@@ -169,16 +169,27 @@
       </button>
       <button
         type="button"
+        class="key small icon"
         aria-label="Recommencer la phase"
         disabled={!run}
         onclick={() => act(() => resetTimer(key))}
       >
         <RotateCcw size={14} />
       </button>
-      <button type="button" aria-label="Passer à la phase suivante" onclick={advance}>
+      <button
+        type="button"
+        class="key small icon"
+        aria-label="Passer à la phase suivante"
+        onclick={advance}
+      >
         <SkipForward size={14} />
       </button>
-      <button type="button" aria-label="Régler les durées" onclick={openSettings}>
+      <button
+        type="button"
+        class="key small icon"
+        aria-label="Régler les durées"
+        onclick={openSettings}
+      >
         <Settings2 size={14} />
       </button>
     </span>
@@ -231,45 +242,14 @@
 
   .time {
     color: var(--color-text);
-    font-size: 1.5rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    line-height: 1.1;
+    font-size: 2rem;
   }
 
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  button {
-    display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem 0.4rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-
-  button:hover:not(:disabled) {
-    background: var(--color-surface-hover);
-    color: var(--color-text);
-  }
-
-  button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .primary {
-    border-color: var(--phase-color, var(--color-warning));
-    color: var(--phase-color, var(--color-warning));
+    gap: 0.35rem;
   }
 
   form {

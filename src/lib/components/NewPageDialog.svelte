@@ -78,8 +78,8 @@
       </label>
 
       <div class="buttons">
-        <button type="button" onclick={onclose}>Annuler</button>
-        <button type="submit" class="primary">Créer la page</button>
+        <button class="key" type="button" onclick={onclose}>Annuler</button>
+        <button type="submit" class="key primary">Créer la page</button>
       </div>
     </form>
   </div>
@@ -198,7 +198,7 @@
     gap: 0.5rem;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -209,12 +209,6 @@
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
   }
 
   .icon-button {

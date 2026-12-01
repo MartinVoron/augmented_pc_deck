@@ -25,6 +25,8 @@
 ## Domain Behavior Guardrails
 1. **[2026-12-01] Pas de valeur visuelle en dur**
    Do instead: utiliser les variables de `theme.css` et vérifier les thèmes Sombre, Verre macOS et Clair.
+2. **[2026-12-01] Un bouton est une touche partagée (`src/lib/keys.css`)**
+   Do instead: ajouter `class="key"` (+ `small`, `icon`, `round`, `primary`, `danger`) ; une règle `button {}` d'un composant s'écrit `button:not(.key)` sinon elle écrase la touche. Ne pas nommer une autre classe `key`.
 
 ## User Directives
 1. **[2026-11-30] Tout en français, simple et lisible**

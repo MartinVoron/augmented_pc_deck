@@ -60,6 +60,7 @@
       <div class="presets" role="group" aria-label="Durées toutes prêtes">
         {#each PRESETS as preset (preset)}
           <button
+            class="key"
             type="button"
             aria-pressed={minutes === preset && seconds === 0}
             onclick={() => {
@@ -77,8 +78,8 @@
       {/if}
 
       <div class="actions">
-        <button type="button" onclick={onclose}>Annuler</button>
-        <button type="submit" class="primary" disabled={!valid}>Créer</button>
+        <button class="key" type="button" onclick={onclose}>Annuler</button>
+        <button type="submit" class="key primary" disabled={!valid}>Créer</button>
       </div>
     </form>
   </div>
@@ -151,7 +152,7 @@
     justify-content: flex-end;
   }
 
-  button {
+  button:not(.key) {
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--color-border);
     border-radius: 0.375rem;
@@ -166,20 +167,14 @@
     font-size: 0.8rem;
   }
 
-  button[aria-pressed="true"] {
+  button:not(.key)[aria-pressed="true"] {
     border-color: var(--color-warning);
     color: var(--color-warning);
   }
 
-  button:disabled {
+  button:not(.key):disabled {
     opacity: 0.4;
     cursor: default;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
   }
 
   .icon-button {

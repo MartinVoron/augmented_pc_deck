@@ -85,7 +85,7 @@
     {#if track.durationMs !== null && position !== null}
       <div class="progress">
         <span
-          class="bar"
+          class="groove"
           role="progressbar"
           aria-label="Progression du morceau"
           aria-valuemin={0}
@@ -93,7 +93,7 @@
           aria-valuenow={Math.round(progress)}
           aria-valuetext="{formatTime(position)} sur {formatTime(track.durationMs)}"
         >
-          <span class="fill" style:width="{progress}%"></span>
+          <span class="glow" style:width="{progress}%"></span>
         </span>
         <span class="times">
           <span>{formatTime(position)}</span>
@@ -104,6 +104,7 @@
     <div class="controls">
       <button
         type="button"
+        class="key round small"
         aria-label="Morceau précédent"
         disabled={!track.canPrevious}
         onclick={() => control("previous")}
@@ -112,7 +113,7 @@
       </button>
       <button
         type="button"
-        class="play"
+        class="key round play"
         aria-label={track.status === "playing" ? "Mettre en pause" : "Lecture"}
         disabled={!track.canPlayPause}
         onclick={() => control("playPause")}
@@ -121,6 +122,7 @@
       </button>
       <button
         type="button"
+        class="key round small"
         aria-label="Morceau suivant"
         disabled={!track.canNext}
         onclick={() => control("next")}
@@ -230,18 +232,11 @@
     width: 100%;
   }
 
-  .bar {
-    display: block;
-    height: 0.3rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--color-bg);
+  .groove {
+    height: 0.35rem;
   }
 
-  .fill {
-    display: block;
-    height: 100%;
-    background: var(--tile-color);
+  .glow {
     transition: width 0.25s linear;
   }
 
@@ -255,41 +250,19 @@
   .controls {
     grid-area: controls;
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
     width: 100%;
   }
 
-  .controls button {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--color-text);
-    cursor: pointer;
+  .music[data-size="1x1"] .controls {
+    gap: 0.4rem;
   }
 
-  .controls button:hover:not(:disabled) {
-    background: var(--color-surface-hover);
-  }
-
-  .controls .play {
-    background: var(--tile-color);
-    color: #fff;
-  }
-
-  .controls .play:hover:not(:disabled) {
-    background: var(--tile-color);
-    filter: brightness(1.1);
-  }
-
-  .controls button:disabled {
-    opacity: 0.3;
-    cursor: default;
+  .music[data-size="1x1"] .play {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
   .control-error {

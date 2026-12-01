@@ -10,7 +10,7 @@
   let open = $state(false);
 </script>
 
-<button type="button" class="option-button" onclick={() => (open = true)}>
+<button type="button" class="key small option-button" onclick={() => (open = true)}>
   <Pencil size={14} /> Raccourcis…
 </button>
 

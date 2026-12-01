@@ -40,7 +40,7 @@
         isDay={forecast.current.isDay}
         size={tile.size === "1x1" ? 28 : 44}
       />
-      <span class="temperature">{formatTemperature(forecast.current.temperature)}</span>
+      <span class="temperature digits">{formatTemperature(forecast.current.temperature)}</span>
       {#if tile.size !== "1x1"}
         <span class="summary">
           <span class="label">{describe(forecast.current.code).label}</span>
@@ -118,14 +118,12 @@
 
   .temperature {
     color: var(--color-text);
-    font-size: 2rem;
-    font-weight: 600;
-    line-height: 1;
+    font-size: 2.6rem;
   }
 
   [data-size="2x1"] .temperature,
   [data-size="2x2"] .temperature {
-    font-size: 2.6rem;
+    font-size: 3.4rem;
   }
 
   .summary {

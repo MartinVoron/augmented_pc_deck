@@ -55,7 +55,7 @@
         aria-label="{inbox.unread} non lus : ouvrir la boîte de réception"
         onclick={() => open(inboxUrl(inbox!.email))}
       >
-        <strong>{inbox.unread}</strong>
+        <strong class="digits">{inbox.unread}</strong>
         <span>{inbox.unread > 1 ? "non lus" : "non lu"}</span>
       </button>
       {#if !compact}
@@ -132,8 +132,7 @@
 
   .count strong {
     color: var(--color-text);
-    font-size: 1.4rem;
-    line-height: 1;
+    font-size: 1.8rem;
   }
 
   .count.attention strong {
@@ -151,7 +150,7 @@
   }
 
   [data-size="1x1"] .count strong {
-    font-size: 2rem;
+    font-size: 2.8rem;
   }
 
   .email {

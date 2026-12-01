@@ -71,7 +71,7 @@
         {@const s = activity[item.key]}
         <button
           type="button"
-          class="counter"
+          class="key counter"
           class:active={!compact && item.key === current}
           class:attention={s.total > 0 && item.key !== "myPullRequests"}
           aria-pressed={compact ? undefined : item.key === current}
@@ -79,7 +79,7 @@
           aria-label="{item.label} : {s.error ? 'erreur' : s.total}"
           onclick={() => choose(item.key)}
         >
-          <span class="count">{s.error ? "!" : s.total}</span>
+          <span class="count digits">{s.error ? "!" : s.total}</span>
           <span class="label">{item.short}</span>
         </button>
       {/each}
@@ -163,43 +163,28 @@
   }
 
   [data-size="1x1"] .counter {
+    gap: 0;
     padding: 0.1rem;
   }
 
   [data-size="1x1"] .count {
-    font-size: 1rem;
+    font-size: 1.15rem;
   }
 
+  /* Compteurs en touches : celui de la liste affichée reste enfoncé (aria-pressed). */
   .counter {
-    display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.05rem;
+    gap: 0.15rem;
     min-width: 0;
-    padding: 0.3rem 0.2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-bg);
+    min-height: 0;
+    padding: 0.35rem 0.2rem;
     color: var(--color-text-muted);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .counter:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .counter.active {
-    border-color: var(--tile-color);
-    color: var(--color-text);
+    font-size: inherit;
   }
 
   .count {
     color: var(--color-text);
-    font-size: 1.15rem;
-    font-weight: 600;
-    line-height: 1.1;
+    font-size: 1.5rem;
   }
 
   .attention .count {

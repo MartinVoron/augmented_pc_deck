@@ -33,7 +33,7 @@
 </script>
 
 <div class="clock" data-size={tile.size}>
-  <time datetime={now.toISOString()} class="time">{formatTime(now, seconds)}</time>
+  <time datetime={now.toISOString()} class="time digits">{formatTime(now, seconds)}</time>
   <span class="date">{compact ? formatShortDate(now) : formatDate(now)}</span>
 </div>
 
@@ -48,21 +48,18 @@
     text-align: center;
   }
 
+  /* Affichage géant : police étroite à chiffres de largeur fixe (.digits). */
   .time {
     color: var(--color-text);
-    font-size: 2rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-size: 2.6rem;
   }
 
   [data-size="2x1"] .time {
-    font-size: 3rem;
+    font-size: 4rem;
   }
 
   [data-size="2x2"] .time {
-    font-size: 4.5rem;
+    font-size: 6rem;
   }
 
   .date {
