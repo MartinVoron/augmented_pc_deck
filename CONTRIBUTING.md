@@ -142,10 +142,18 @@ mineure. Le passage en 1.0.0 se décide à la main (voir plus bas).
    `version/vX.Y.Z` (titre `maintenance: publier la version X.Y.Z`). Elle change le numéro
    dans `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` et les fichiers
    de verrouillage, et ajoute les notes de version dans `CHANGELOG.md`.
-2. On fusionne cette PR quand on veut sortir la version (Squash and merge).
-3. Le workflow crée alors l'étiquette `vX.Y.Z`, compile l'application sous Windows puis
-   sous Linux, et publie les installateurs (`.exe` NSIS et `.msi`, `.deb` et `.AppImage`)
-   dans une Release GitHub.
+2. Cette PR **se fusionne toute seule** (Squash and merge) dès que ses vérifications
+   passent sous Windows et sous Linux : c'est le workflow « Fusion de la version ». Il ne
+   fusionne pas si une vérification est rouge ou si la PR a changé entre-temps. Pour
+   retenir une version, fermer la PR (elle sera rouverte au prochain ajout sur `main`).
+3. Le workflow « Version » crée alors l'étiquette `vX.Y.Z`, compile l'application sous
+   Windows puis sous Linux, et publie les installateurs (`.exe` NSIS et `.msi`, `.deb` et
+   `.AppImage`) dans une Release GitHub.
+
+**Notes de version** : `CHANGELOG.md` est le journal des versions. Il dit, pour chaque
+version, ce qu'elle ajoute (« Nouveautés ») et ce qu'elle corrige (« Corrections »). La
+Release GitHub ne recopie pas cette liste : elle donne un court résumé (nombre de
+nouveautés et de corrections) et un lien vers la section de la version dans `CHANGELOG.md`.
 
 La première version publiée est celle déjà écrite dans les fichiers (0.1.0).
 
@@ -156,6 +164,7 @@ La première version publiée est celle déjà écrite dans les fichiers (0.1.0)
 
 ```sh
 node scripts/version/version.mjs etat       # prochaine version et notes, sans rien changer
+node scripts/version/version.mjs release 0.5.0   # texte de la Release de la 0.5.0
 node scripts/version/version.mjs verifier   # même numéro dans tous les fichiers ?
 node --test scripts/version/version.test.mjs
 ```
@@ -164,7 +173,8 @@ node --test scripts/version/version.test.mjs
 
 - *Settings → Actions → General → Workflow permissions* : cocher
   « Allow GitHub Actions to create and approve pull requests ».
-- Facultatif : un jeton personnel (droits *Contents* et *Pull requests* en écriture) dans le
-  secret `VERSION_TOKEN`. Sans lui, les vérifications « Conventions » ne se lancent pas sur
-  la PR de version (limite de GitHub pour le jeton par défaut) ; avec lui, elles tournent
-  normalement.
+- Un jeton personnel (droits *Contents* et *Pull requests* en écriture) dans le secret
+  `VERSION_TOKEN`. **Indispensable pour la fusion automatique** : sans lui, GitHub ne lance
+  pas les vérifications (CI et Conventions) sur la PR de version, qui n'est donc jamais
+  fusionnée toute seule. Aucun réglage « Allow auto-merge » ni protection de branche n'est
+  nécessaire.
