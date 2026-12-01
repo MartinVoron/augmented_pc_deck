@@ -32,6 +32,16 @@ supprime les tuiles, et où chaque tuile montre les options propres à son modul
 tuiles. Il est découpé en **sections** de premier niveau (`general`, `window`, `layout`,
 `github`…) ; chaque changement remplace une section entière.
 
+## Encoche
+
+**Encoche** : la fenêtre ancrée à un bord de l'écran. Repliée, elle ne montre qu'une petite
+forme contre le bord ; au survol, elle s'ouvre en **panneau** avec les tuiles de la page.
+_À éviter_ : notch (sauf dans le code), dock.
+
+**Machine de l'encoche** : le code qui décide du comportement de l'encoche sans toucher à
+la fenêtre. Elle reçoit des évènements (fenêtre déplacée, tic, lâcher…) et rend des ordres,
+que l'**adaptateur** Tauri exécute. Voir `docs/adr/0002-machine-pure-de-l-encoche.md`.
+
 ## Services connectés
 
 **Flux** : une source de données qu'une tuile interroge à intervalle régulier (GitHub,
