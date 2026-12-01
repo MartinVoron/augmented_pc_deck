@@ -1,12 +1,15 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clampRefreshMinutes, inboxUrl, type Inbox } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import GmailTile from "./GmailTile.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const inbox: Inbox = {
   email: "moi@gmail.com",
@@ -27,14 +30,8 @@ function tile(size: TileConfig["size"]): TileConfig {
   return { id: "gmail-1", kind: "gmail", title: "Gmail", size };
 }
 
-let response: () => Promise<unknown>;
-
 beforeEach(() => {
-  response = () => Promise.resolve(inbox);
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command) =>
-    command === "gmail_unread" ? response() : Promise.resolve(),
-  );
+  backend = useFakeBackend({ gmail_unread: inbox });
 });
 
 describe("fonctions", () => {
@@ -58,7 +55,7 @@ describe("GmailTile", () => {
     expect(screen.getByText("La Poste")).toBeTruthy();
     expect(screen.getByText("2 h")).toBeTruthy();
     expect(screen.getByText("12")).toBeTruthy();
-    expect(mockedInvoke).toHaveBeenCalledWith("gmail_unread", { notify: true });
+    expect(backend.callsTo("gmail_unread")).toContainEqual({ notify: true });
   });
 
   it("ouvre un message dans Gmail", async () => {
@@ -66,7 +63,7 @@ describe("GmailTile", () => {
 
     await fireEvent.click(await screen.findByText("Votre colis arrive demain"));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: inbox.messages[0].url,
       args: "",
     });
@@ -78,18 +75,14 @@ describe("GmailTile", () => {
     await fireEvent.click(await screen.findByRole("button", { name: /12 non lus/ }));
 
     expect(screen.queryByText("Votre colis arrive demain")).toBeNull();
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: inboxUrl("moi@gmail.com"),
       args: "",
     });
   });
 
   it("invite à se connecter sans compte", async () => {
-    response = () =>
-      Promise.reject({
-        code: "not_connected",
-        message: "un message reformulé par le Rust",
-      });
+    backend.set("gmail_unread", fail("not_connected", "un message reformulé par le Rust"));
     render(GmailTile, { tile: tile("2x2") });
 
     expect(await screen.findByText(/Paramètres › Gmail/)).toBeTruthy();
@@ -99,11 +92,7 @@ describe("GmailTile", () => {
     render(GmailTile, { tile: tile("2x2") });
     await screen.findByText("Votre colis arrive demain");
 
-    response = () =>
-      Promise.reject({
-        code: "other",
-        message: "Gmail ne répond pas : pas de connexion à Internet",
-      });
+    backend.set("gmail_unread", fail("other", "Gmail ne répond pas : pas de connexion à Internet"));
     await fireEvent.click(screen.getByRole("button", { name: "Actualiser" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("pas de connexion");
