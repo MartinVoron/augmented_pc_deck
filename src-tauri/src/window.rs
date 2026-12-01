@@ -22,10 +22,34 @@ pub fn state_plugin<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// Argument passé par le lancement à l'ouverture de la session : l'application démarre
+/// dans la zone de notification, fenêtre masquée.
+pub const HIDDEN_ARG: &str = "--hidden";
+
 /// Lance l'application à l'ouverture de la session (activé depuis les paramètres) :
 /// registre sous Windows, fichier `.desktop` dans `~/.config/autostart` sous Linux.
+/// Le lancement passe [`HIDDEN_ARG`] pour ne pas ouvrir la fenêtre.
 pub fn autostart_plugin<R: Runtime>() -> TauriPlugin<R> {
-    tauri_plugin_autostart::Builder::new().build()
+    tauri_plugin_autostart::Builder::new()
+        .args([HIDDEN_ARG])
+        .build()
+}
+
+/// Vrai si l'application a été lancée par l'ouverture de la session ([`HIDDEN_ARG`]).
+/// Le premier argument (le programme) est ignoré.
+pub fn started_hidden<I: IntoIterator<Item = String>>(args: I) -> bool {
+    args.into_iter().skip(1).any(|arg| arg == HIDDEN_ARG)
+}
+
+/// Réécrit l'entrée de démarrage si elle existe déjà, pour qu'une entrée enregistrée
+/// par une ancienne version (sans [`HIDDEN_ARG`]) reçoive l'argument.
+pub fn refresh_autostart<R: Runtime>(app: &AppHandle<R>) {
+    let autolaunch = app.autolaunch();
+    if let Ok(true) = autolaunch.is_enabled() {
+        if let Err(e) = autolaunch.enable() {
+            log::warn!("impossible de mettre à jour le lancement au démarrage : {e}");
+        }
+    }
 }
 
 /// Une seule copie de l'application à la fois. Relancer l'application (menu Démarrer,
@@ -158,4 +182,28 @@ pub fn window_autostart_set<R: Runtime>(app: AppHandle<R>, enabled: bool) -> App
         if enabled { "activé" } else { "désactivé" }
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn launched_by_hand_shows_the_window() {
+        assert!(!started_hidden(args(&["augmented-pc-deck"])));
+    }
+
+    #[test]
+    fn launched_with_the_session_stays_hidden() {
+        assert!(started_hidden(args(&["augmented-pc-deck", "--hidden"])));
+    }
+
+    #[test]
+    fn program_name_is_not_an_argument() {
+        assert!(!started_hidden(args(&["--hidden"])));
+    }
 }

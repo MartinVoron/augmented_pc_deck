@@ -97,10 +97,16 @@ pub fn run() {
             }
             settings::init(app.handle())?;
             // La fenêtre est créée masquée (tauri.conf.json) : sous Wayland, l'encoche
-            // doit se coller au bord avant d'être affichée.
+            // doit se coller au bord avant d'être affichée. Lancée avec la session,
+            // l'application reste dans la zone de notification (l'encoche, elle, s'affiche).
             if !dock::shows_itself(app.handle()) {
-                window::show(app.handle());
+                if window::started_hidden(std::env::args()) {
+                    log::info!("lancée avec la session : fenêtre masquée");
+                } else {
+                    window::show(app.handle());
+                }
             }
+            window::refresh_autostart(app.handle());
             window::create_tray(app.handle())?;
             claude::start(app.handle());
             Ok(())
