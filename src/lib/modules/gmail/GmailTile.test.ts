@@ -6,6 +6,7 @@ import GmailTile from "./GmailTile.svelte";
 
 import { fail, type FakeBackend } from "../../testing/fakeBackend";
 import { useFakeBackend } from "../../testing/vitest";
+import { settingsScreen } from "../../navigation/settingsScreen.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -85,7 +86,9 @@ describe("GmailTile", () => {
     backend.set("gmail_unread", fail("not_connected", "un message reformulé par le Rust"));
     render(GmailTile, { tile: tile("2x2") });
 
-    expect(await screen.findByText(/Paramètres › Gmail/)).toBeTruthy();
+    await fireEvent.click(await screen.findByRole("button", { name: "Se connecter" }));
+
+    expect(settingsScreen).toEqual({ open: true, section: "gmail" });
   });
 
   it("garde les messages affichés si une actualisation échoue", async () => {

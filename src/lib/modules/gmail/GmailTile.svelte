@@ -9,6 +9,7 @@
   import { clampRefreshMinutes, getUnread, inboxUrl } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { openInBrowser } from "../../browser";
+  import ConnectPrompt from "../../components/ConnectPrompt.svelte";
   import { createFeed } from "../../feed.svelte";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
@@ -41,7 +42,7 @@
 
 <div class="gmail" data-size={tile.size}>
   {#if feed.status === "disconnected"}
-    <p class="hint">Connectez votre compte dans Paramètres › Gmail.</p>
+    <ConnectPrompt service="Gmail" section="gmail" />
   {:else if !inbox && error}
     <p class="error" role="alert">{error}</p>
   {:else if !inbox}

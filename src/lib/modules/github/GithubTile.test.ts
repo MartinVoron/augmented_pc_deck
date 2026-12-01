@@ -6,6 +6,7 @@ import GithubTile from "./GithubTile.svelte";
 
 import { fail, type FakeBackend } from "../../testing/fakeBackend";
 import { useFakeBackend } from "../../testing/vitest";
+import { settingsScreen } from "../../navigation/settingsScreen.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -118,6 +119,8 @@ describe("GithubTile", () => {
     backend.set("github_activity", fail("not_connected", "un message reformulé par le Rust"));
     render(GithubTile, { tile: tile("2x2") });
 
-    expect(await screen.findByText(/Paramètres › GitHub/)).toBeTruthy();
+    await fireEvent.click(await screen.findByRole("button", { name: "Se connecter" }));
+
+    expect(settingsScreen).toEqual({ open: true, section: "github" });
   });
 });
