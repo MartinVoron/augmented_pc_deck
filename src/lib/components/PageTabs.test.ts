@@ -1,15 +1,13 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.svelte";
-import type { Config, PageSettings } from "../modules/settings";
-import { answerUpdate } from "../modules/settings/testing";
+import type { PageSettings } from "../modules/settings";
+import type { FakeBackend } from "../testing/fakeBackend";
+import { useFakeBackend } from "../testing/vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 
-let saved: Config | null;
-let current: Config;
+let backend: FakeBackend;
 
 const startPages: PageSettings[] = [
   {
@@ -25,7 +23,7 @@ const startPages: PageSettings[] = [
 ];
 
 function savedPages(): PageSettings[] {
-  return saved?.layout.pages ?? [];
+  return backend.config.layout.pages;
 }
 
 function tileTitles(): string[] {
@@ -34,31 +32,12 @@ function tileTitles(): string[] {
 
 describe("pages de tuiles", () => {
   beforeEach(() => {
-    saved = null;
-    current = {
-      version: 2,
-      general: { language: "fr", notificationsEnabled: true },
-      window: { alwaysOnTop: false, fullscreen: false },
-      layout: { pages: structuredClone(startPages) },
-    };
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      switch (command) {
-        case "settings_get":
-          return Promise.resolve(current);
-        case "settings_update":
-          saved = answerUpdate(args);
-          current = saved;
-          return Promise.resolve(saved);
-        case "app_version":
-          return Promise.resolve("0.1.0");
-        case "timers_list":
-          return Promise.resolve([]);
-        default:
-          return Promise.resolve(null);
-      }
-    });
+    usePages(startPages);
   });
+
+  function usePages(pages: PageSettings[]) {
+    backend = useFakeBackend({}, { layout: { pages: structuredClone(pages) } });
+  }
 
   async function openApp() {
     render(App);
@@ -126,7 +105,7 @@ describe("pages de tuiles", () => {
   });
 
   it("s'ouvre sur l'écran d'accueil, qui ne peut pas être supprimé", async () => {
-    current.layout.pages = [
+    usePages([
       startPages[0],
       {
         id: "accueil",
@@ -134,7 +113,7 @@ describe("pages de tuiles", () => {
         home: true,
         tiles: [{ id: "clock-2", kind: "clock", title: "Mon horloge", size: "2x1" }],
       },
-    ];
+    ]);
     await openApp();
     await vi.waitFor(() => expect(tileTitles()).toEqual(["Mon horloge"]));
     expect(screen.getByRole("tab", { name: "Accueil" }).getAttribute("aria-selected")).toBe("true");
@@ -151,7 +130,7 @@ describe("pages de tuiles", () => {
   });
 
   it("cache les onglets quand il n'y a qu'une page", async () => {
-    current.layout.pages = [startPages[0]];
+    usePages([startPages[0]]);
     await openApp();
     await vi.waitFor(() =>
       expect(screen.queryByRole("tablist", { name: "Pages de tuiles" })).toBeNull(),
