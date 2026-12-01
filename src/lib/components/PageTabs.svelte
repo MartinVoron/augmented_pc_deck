@@ -229,7 +229,7 @@
     border-color: var(--tab-active-border);
     background: var(--tab-active-bg);
     box-shadow: var(--tab-active-shadow);
-    color: var(--color-text);
+    color: var(--tab-active-color);
     font-weight: 600;
   }
 
