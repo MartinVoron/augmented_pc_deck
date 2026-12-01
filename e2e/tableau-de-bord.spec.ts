@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import { tauriCalls } from "./tauri-mock";
+import { fail } from "../src/lib/testing/fakeBackend";
 
 test.describe("Tableau de bord", () => {
   test("affiche l'accueil avec ses tuiles et la version", async ({ page, pageErrors }) => {
@@ -62,7 +63,7 @@ test.describe("Tableau de bord", () => {
 });
 
 test.describe("Moteur en panne", () => {
-  test.use({ tauri: { app_version: { __error: { code: "other", message: "panne" } } } });
+  test.use({ tauri: { app_version: fail("other", "panne") } });
 
   test("signale un moteur Tauri injoignable", async ({ page }) => {
     await page.goto("/");
