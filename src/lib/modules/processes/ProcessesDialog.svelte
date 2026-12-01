@@ -3,8 +3,8 @@
   rafraîchie toutes les 2 secondes. Un processus s'arrête après confirmation.
 -->
 <script lang="ts">
-  import { portal } from "../../actions/portal";
-  import { ArrowDown, ArrowUp, Search, Square, X } from "@lucide/svelte";
+  import { ArrowDown, ArrowUp, Search, Square } from "@lucide/svelte";
+  import Dialog from "../../components/Dialog.svelte";
   import { onMount } from "svelte";
   import {
     filterProcesses,
@@ -17,7 +17,6 @@
     type SortKey,
   } from ".";
   import { poll } from "../../polling";
-  import { fade, slideFrom } from "../../transitions";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -75,153 +74,99 @@
   }
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key !== "Escape") return;
-    if (confirming) confirming = null;
-    else onclose();
-  }}
-/>
+<Dialog
+  title="Processus"
+  {onclose}
+  onescape={() => (confirming ? (confirming = null) : onclose())}
+  width="44rem"
+  placement="right"
+>
+  {#snippet headerExtra()}
+    <label class="search">
+      <Search size={14} />
+      <input bind:value={query} placeholder="Filtrer par nom" aria-label="Filtrer par nom" />
+    </label>
+  {/snippet}
 
-<div class="backdrop" use:portal transition:fade|global>
-  <div
-    class="dialog"
-    role="dialog"
-    transition:slideFrom|global={{ edge: "right" }}
-    aria-modal="true"
-    aria-labelledby="processes-title"
-  >
-    <header>
-      <h2 id="processes-title">Processus</h2>
-      <label class="search">
-        <Search size={14} />
-        <input bind:value={query} placeholder="Filtrer par nom" aria-label="Filtrer par nom" />
-      </label>
-      <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>
-        <X size={18} />
-      </button>
-    </header>
+  {#if message}
+    <p
+      class="message"
+      data-kind={message.kind}
+      role={message.kind === "error" ? "alert" : "status"}
+    >
+      {message.text}
+    </p>
+  {/if}
 
-    {#if message}
-      <p
-        class="message"
-        data-kind={message.kind}
-        role={message.kind === "error" ? "alert" : "status"}
-      >
-        {message.text}
-      </p>
-    {/if}
-
-    <div class="table">
-      <table>
-        <thead>
-          <tr>
-            {#each COLUMNS as column (column.key)}
-              <th
-                class={column.key}
-                aria-sort={sortKey === column.key
-                  ? direction === "asc"
-                    ? "ascending"
-                    : "descending"
-                  : "none"}
-              >
-                <button type="button" onclick={() => sortBy(column.key)}>
-                  {column.label}
-                  {#if sortKey === column.key}
-                    {#if direction === "asc"}<ArrowUp size={12} />{:else}<ArrowDown
-                        size={12}
-                      />{/if}
-                  {/if}
-                </button>
-              </th>
-            {/each}
-            <th class="action"><span class="sr-only">Action</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each shown as process (process.pid)}
-            <tr>
-              <td class="name" title="PID {process.pid}">{process.name}</td>
-              <td class="cpu">{cpuFormat.format(process.cpu)} %</td>
-              <td class="memory">{formatBytes(process.memory)}</td>
-              <td class="action">
-                {#if confirming?.pid === process.pid}
-                  <span class="confirm">
-                    <button type="button" class="key small danger" onclick={() => kill(process)}>
-                      Oui, arrêter
-                    </button>
-                    <button class="key small" type="button" onclick={() => (confirming = null)}>
-                      Annuler
-                    </button>
-                  </span>
-                {:else}
-                  <button
-                    class="key small"
-                    type="button"
-                    aria-label="Arrêter {process.name}"
-                    onclick={() => {
-                      message = null;
-                      confirming = process;
-                    }}
-                  >
-                    <Square size={12} /> Arrêter
-                  </button>
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          {#each COLUMNS as column (column.key)}
+            <th
+              class={column.key}
+              aria-sort={sortKey === column.key
+                ? direction === "asc"
+                  ? "ascending"
+                  : "descending"
+                : "none"}
+            >
+              <button type="button" onclick={() => sortBy(column.key)}>
+                {column.label}
+                {#if sortKey === column.key}
+                  {#if direction === "asc"}<ArrowUp size={12} />{:else}<ArrowDown size={12} />{/if}
                 {/if}
-              </td>
-            </tr>
-          {:else}
-            <tr>
-              <td colspan="4" class="empty">
-                {loaded ? "Aucun processus ne correspond." : "Chargement…"}
-              </td>
-            </tr>
+              </button>
+            </th>
           {/each}
-        </tbody>
-      </table>
-    </div>
-    <p class="count">{shown.length} processus sur {processes.length}</p>
+          <th class="action"><span class="sr-only">Action</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each shown as process (process.pid)}
+          <tr>
+            <td class="name" title="PID {process.pid}">{process.name}</td>
+            <td class="cpu">{cpuFormat.format(process.cpu)} %</td>
+            <td class="memory">{formatBytes(process.memory)}</td>
+            <td class="action">
+              {#if confirming?.pid === process.pid}
+                <span class="confirm">
+                  <button type="button" class="key small danger" onclick={() => kill(process)}>
+                    Oui, arrêter
+                  </button>
+                  <button class="key small" type="button" onclick={() => (confirming = null)}>
+                    Annuler
+                  </button>
+                </span>
+              {:else}
+                <button
+                  class="key small"
+                  type="button"
+                  aria-label="Arrêter {process.name}"
+                  onclick={() => {
+                    message = null;
+                    confirming = process;
+                  }}
+                >
+                  <Square size={12} /> Arrêter
+                </button>
+              {/if}
+            </td>
+          </tr>
+        {:else}
+          <tr>
+            <td colspan="4" class="empty">
+              {loaded ? "Aucun processus ne correspond." : "Chargement…"}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   </div>
-</div>
+  <p class="count">{shown.length} processus sur {processes.length}</p>
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    /* Panneau collé au bord droit, d'où il glisse. */
-    justify-items: end;
-    align-items: stretch;
-    padding: 1rem;
-    background: rgb(0 0 0 / 55%);
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    width: min(44rem, 100%);
-    /* 100 % ne limiterait rien : la grille du fond n'a pas de hauteur fixée. */
-    height: calc(100vh - 2rem);
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--tile-radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.85rem;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1rem;
-  }
-
   .search {
     display: flex;
     flex: 1;
@@ -312,27 +257,9 @@
     text-align: right;
   }
 
-  .icon-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-
   .confirm {
     display: inline-flex;
     gap: 0.35rem;
-  }
-
-  .icon-button {
-    padding: 0.25rem;
   }
 
   .empty {
