@@ -33,8 +33,8 @@ Pour simplement utiliser l'application, pas besoin de la compiler :
 - autres distributions : télécharger le `.AppImage`, le rendre exécutable
   (`chmod +x`), puis le lancer.
 
-La version Linux est récente : quelques modules sont encore en cours de portage
-(voir [le guide](docs/installation.md#sous-linux) et l'issue #77).
+Tous les modules marchent sous Linux ; les quelques différences avec Windows sont
+précisées dans [le guide](docs/installation.md#sous-linux).
 
 Le **[guide d'installation et de mise en place](docs/installation.md)** explique la suite,
 module par module : raccourcis, minuteurs, tâches, musique, météo, pages, GitHub, Gmail et
