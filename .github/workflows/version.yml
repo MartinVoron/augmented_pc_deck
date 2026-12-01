@@ -4,11 +4,15 @@
 # 1. s'il y a des commits ajout, correction, perf ou annulation depuis la dernière version,
 #    le workflow ouvre (ou met à jour) une PR « version/vX.Y.Z » qui change les numéros
 #    de version et complète CHANGELOG.md ;
-# 2. le workflow « Fusion de la version » fusionne cette PR tout seul dès que les
-#    vérifications passent sous Windows et sous Linux ;
-# 3. après la fusion, il crée l'étiquette vX.Y.Z, compile l'application sous Windows puis
-#    sous Linux, et publie les installateurs dans une Release GitHub. Le texte de la
-#    Release est court : il renvoie vers la section de la version dans CHANGELOG.md.
+# 2. il vérifie cette PR sous Windows et sous Linux (il appelle le workflow « CI »), puis
+#    la fusionne toute seule si tout est vert ;
+# 3. il se relance alors sur main, crée l'étiquette vX.Y.Z, compile l'application sous
+#    Windows puis sous Linux, et publie les installateurs dans une Release GitHub. Le texte
+#    de la Release est court : il renvoie vers la section de la version dans CHANGELOG.md.
+#
+# La vérification et la fusion se font ici, et pas dans un workflow à part : avec le jeton
+# par défaut, GitHub ne lance pas de workflow à la suite d'un autre, et met en attente
+# d'approbation les vérifications d'une PR ouverte par un robot.
 #
 # Lancement à la main (onglet Actions) : permet de forcer un numéro, par exemple 1.0.0.
 
@@ -27,6 +31,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Pour relancer ce workflow sur main après la fusion de la PR de version.
+  actions: write
 
 concurrency:
   group: version
@@ -41,6 +47,8 @@ jobs:
       version: ${{ steps.etat.outputs.version }}
       notes: ${{ steps.etat.outputs.notes }}
       release: ${{ steps.etat.outputs.release }}
+      branche: ${{ steps.pr.outputs.branche }}
+      commit: ${{ steps.pr.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,6 +73,7 @@ jobs:
           fi
 
       - name: Ouvrir ou mettre à jour la PR de version
+        id: pr
         if: steps.etat.outputs.action == 'preparer'
         env:
           GH_TOKEN: ${{ secrets.VERSION_TOKEN || github.token }}
@@ -88,13 +97,15 @@ jobs:
           # Branche gérée uniquement par ce workflow : on la réécrit à chaque passage.
           git fetch -q origin "+refs/heads/$branche:refs/remotes/origin/$branche" || true
           git push --force-with-lease origin "$branche"
+          echo "branche=$branche" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
           {
             echo "Cette PR a été ouverte automatiquement. Elle prépare la version **$VERSION**."
             echo
-            echo "Elle se fusionne toute seule dès que les vérifications passent sous Windows et"
-            echo "sous Linux. L'étiquette \`v$VERSION\` est alors créée et les installateurs"
-            echo "Windows et Linux sont publiés dans une Release GitHub."
+            echo "Le workflow « Version » la vérifie sous Windows et sous Linux, puis la fusionne"
+            echo "tout seul si tout est vert. L'étiquette \`v$VERSION\` est alors créée et les"
+            echo "installateurs Windows et Linux sont publiés dans une Release GitHub."
             echo "Tant qu'elle reste ouverte, elle se met à jour à chaque nouvel ajout sur \`main\`."
             echo
             echo "## Notes de version"
@@ -121,6 +132,48 @@ jobs:
                   ;;
               esac
             done
+
+  # Les mêmes vérifications que sur une PR, lancées sur le commit de la PR de version.
+  verifier:
+    name: Vérifier la PR de version
+    needs: preparer
+    if: needs.preparer.outputs.action == 'preparer'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.preparer.outputs.commit }}
+
+  fusionner:
+    name: Fusionner la PR de version
+    needs: [preparer, verifier]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fusionner puis relancer la publication
+        env:
+          GH_TOKEN: ${{ secrets.VERSION_TOKEN || github.token }}
+          JETON_ACTIONS: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          BRANCHE: ${{ needs.preparer.outputs.branche }}
+          COMMIT: ${{ needs.preparer.outputs.commit }}
+        run: |
+          set -euo pipefail
+          numero=$(gh api "repos/$DEPOT/pulls?state=open&head=${DEPOT%%/*}:$BRANCHE" \
+            --jq '.[0].number // empty')
+          if [ -z "$numero" ]; then
+            echo "Aucune PR ouverte pour $BRANCHE : rien à fusionner."
+            exit 0
+          fi
+
+          # Le paramètre sha refuse la fusion si la PR a reçu un autre commit entre-temps.
+          gh api -X PUT "repos/$DEPOT/pulls/$numero/merge" \
+            -f merge_method=squash -f sha="$COMMIT" --jq .message
+          gh api -X DELETE "repos/$DEPOT/git/refs/heads/$BRANCHE" ||
+            echo "Branche $BRANCHE déjà supprimée."
+
+          # Une fusion faite avec le jeton par défaut ne relance pas ce workflow :
+          # on le relance à la main (seul lancement permis à ce jeton) pour publier.
+          GH_TOKEN="$JETON_ACTIONS" gh api -X POST \
+            "repos/$DEPOT/actions/workflows/version.yml/dispatches" -f ref=main
+          echo "« Version » relancé sur main pour publier la Release."
 
   publier:
     name: Publier l'installateur Windows
