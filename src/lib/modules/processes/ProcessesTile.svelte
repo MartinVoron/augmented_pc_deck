@@ -57,7 +57,7 @@
     <p class="loading">Mesure en cours…</p>
   {/if}
 
-  <button type="button" class="list" onclick={() => (showList = true)}>
+  <button type="button" class="key small list" onclick={() => (showList = true)}>
     <ListTree size={14} /> Voir les processus
   </button>
 </div>
@@ -97,25 +97,8 @@
   }
 
   .list {
-    display: inline-flex;
     flex: none;
     align-self: flex-start;
-    align-items: center;
-    gap: 0.3rem;
     margin-top: auto;
-    padding: 0.1rem 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.2;
-    cursor: pointer;
-  }
-
-  .list:hover {
-    background: var(--color-bg);
-    color: var(--color-text);
   }
 </style>

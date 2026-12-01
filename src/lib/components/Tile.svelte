@@ -28,7 +28,7 @@
   data-size={size}
   style:grid-column="span {span.columns}"
   style:grid-row="span {span.rows}"
-  style:--tile-color="var(--color-{accent})"
+  style:--tile-family="var(--color-{accent})"
   aria-label={title}
 >
   <header>
@@ -52,7 +52,9 @@
     min-height: 0;
     padding: 0.75rem;
     border: 1px solid var(--tile-border);
-    border-top: var(--tile-accent-width) solid var(--tile-accent-color, var(--tile-color));
+    /* Un seul accent à l'intérieur des tuiles ; la couleur de famille reste sur l'icône. */
+    --tile-color: var(--color-accent);
+    border-top: var(--tile-accent-width) solid var(--tile-accent-color, var(--tile-family));
     border-radius: var(--tile-radius);
     background: var(--tile-bg);
     box-shadow: var(--tile-shadow);
@@ -74,7 +76,7 @@
 
   .icon {
     display: inline-flex;
-    color: var(--tile-color);
+    color: var(--tile-family);
   }
 
   h2 {

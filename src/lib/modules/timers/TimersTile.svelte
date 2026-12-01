@@ -74,7 +74,8 @@
     margin-bottom: 0.4rem;
     padding: 0.15rem;
     border-radius: 0.5rem;
-    background: var(--color-bg);
+    background: var(--groove-bg);
+    box-shadow: var(--groove-shadow);
   }
 
   .tabs button {
@@ -116,8 +117,10 @@
     }
   }
 
+  /* Rainure creusée, l'onglet choisi ressort comme une touche. */
   .tabs button[aria-selected="true"] {
-    background: var(--color-surface-hover);
-    color: var(--color-warning);
+    background: var(--key-bg);
+    box-shadow: var(--key-shadow);
+    color: var(--color-accent);
   }
 </style>

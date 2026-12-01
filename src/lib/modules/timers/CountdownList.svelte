@@ -91,7 +91,7 @@
     <li data-status={status}>
       <span class="text">
         <span class="name">{timer.name}</span>
-        <span class="time" role="timer" aria-label="Temps restant de {timer.name}">
+        <span class="time digits" role="timer" aria-label="Temps restant de {timer.name}">
           {status === "finished"
             ? "Terminé"
             : formatDuration(remainingMs(runs[key], timer.durationSecs * 1000, now))}
@@ -99,6 +99,7 @@
       </span>
       <span class="buttons">
         <button
+          class="key small icon"
           type="button"
           aria-label="{status === 'running' ? 'Mettre en pause' : 'Démarrer'} {timer.name}"
           onclick={() => toggle(timer)}
@@ -107,6 +108,7 @@
         </button>
         {#if status !== "idle"}
           <button
+            class="key small icon"
             type="button"
             aria-label="Remettre à zéro {timer.name}"
             onclick={() => run(() => resetTimer(key))}
@@ -116,7 +118,7 @@
         {:else}
           <button
             type="button"
-            class="delete"
+            class="key small icon delete"
             aria-label="Supprimer {timer.name}"
             onclick={() => remove(timer)}
           >
@@ -132,7 +134,7 @@
   <p class="empty">Aucun minuteur.</p>
 {/if}
 
-<button type="button" class="add" onclick={() => (adding = true)}>
+<button type="button" class="key small add" onclick={() => (adding = true)}>
   <Plus size={14} /> Minuteur
 </button>
 
@@ -191,13 +193,11 @@
 
   .time {
     color: var(--color-text);
-    font-size: 1.05rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-size: 1.35rem;
   }
 
   li[data-status="running"] .time {
-    color: var(--color-warning);
+    color: var(--color-accent);
   }
 
   li[data-status="paused"] .time {
@@ -207,25 +207,7 @@
   .buttons {
     display: flex;
     flex: none;
-    gap: 0.15rem;
-  }
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-text);
+    gap: 0.3rem;
   }
 
   .delete:hover {
@@ -233,9 +215,7 @@
   }
 
   .add {
-    margin-top: 0.35rem;
-    padding: 0.15rem 0.45rem;
-    font-size: 0.75rem;
+    margin-top: 0.4rem;
   }
 
   p {

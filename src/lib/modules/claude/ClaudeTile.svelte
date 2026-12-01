@@ -63,8 +63,8 @@
   {#if compact}
     <div class="summary" class:attention={waiting.length > 0}>
       {#if waiting.length > 0}
-        <strong>{waiting.length}</strong>
-        <span>{waiting.length > 1 ? "en attente" : "attend"}</span>
+        <strong class="digits">{waiting.length}</strong>
+        <span class="led">{waiting.length > 1 ? "en attente" : "attend"}</span>
         <span class="project">{waiting[0].project}</span>
       {:else if events.length > 0}
         <CircleCheck size={26} />
@@ -78,7 +78,7 @@
     <header>
       <span class="status">
         {#if waiting.length > 0}
-          <strong class="attention">{waiting.length}</strong>
+          <strong class="attention digits">{waiting.length}</strong>
           {waiting.length > 1 ? "sessions en attente" : "session en attente"}
         {:else}
           Rien en attente
@@ -152,8 +152,7 @@
   }
 
   .summary strong {
-    font-size: 2rem;
-    line-height: 1;
+    font-size: 2.8rem;
   }
 
   .summary .project {
@@ -174,7 +173,7 @@
   }
 
   .status strong {
-    font-size: 1.1rem;
+    font-size: 1.4rem;
   }
 
   .attention {

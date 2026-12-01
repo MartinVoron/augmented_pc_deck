@@ -21,24 +21,24 @@
 </script>
 
 <div class="stopwatch">
-  <span class="time" role="timer" aria-label="Temps du chronomètre">
+  <span class="time digits" role="timer" aria-label="Temps du chronomètre">
     {formatStopwatch(elapsed)}
   </span>
   <span class="buttons">
     {#if stopwatch.running}
-      <button type="button" onclick={() => stopwatch.pause(Date.now())}>
+      <button class="key small" type="button" onclick={() => stopwatch.pause(Date.now())}>
         <Pause size={14} /> Pause
       </button>
-      <button type="button" onclick={() => stopwatch.lap(Date.now())}>
+      <button class="key small" type="button" onclick={() => stopwatch.lap(Date.now())}>
         <Flag size={14} /> Tour
       </button>
     {:else}
-      <button type="button" class="primary" onclick={() => stopwatch.start(Date.now())}>
+      <button type="button" class="key small primary" onclick={() => stopwatch.start(Date.now())}>
         <Play size={14} />
         {elapsed > 0 ? "Reprendre" : "Démarrer"}
       </button>
       {#if elapsed > 0}
-        <button type="button" onclick={() => stopwatch.reset()}>
+        <button class="key small" type="button" onclick={() => stopwatch.reset()}>
           <RotateCcw size={14} /> Remettre à zéro
         </button>
       {/if}
@@ -67,40 +67,13 @@
 
   .time {
     color: var(--color-text);
-    font-size: 1.5rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    line-height: 1.1;
+    font-size: 2rem;
   }
 
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-text);
-  }
-
-  .primary {
-    border-color: var(--color-warning);
-    color: var(--color-warning);
+    gap: 0.35rem;
   }
 
   ol {

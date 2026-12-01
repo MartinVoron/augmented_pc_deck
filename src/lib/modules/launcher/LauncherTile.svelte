@@ -49,7 +49,7 @@
   {#if shortcuts.length === 0}
     <div class="empty">
       <p>Aucun raccourci pour l'instant. Glissez un fichier ici ou :</p>
-      <button type="button" class="add" onclick={() => (showDialog = true)}>
+      <button type="button" class="key small add" onclick={() => (showDialog = true)}>
         <Plus size={14} /> Ajouter un raccourci
       </button>
     </div>
@@ -57,7 +57,12 @@
     <ul>
       {#each shortcuts as shortcut (shortcut.id)}
         <li>
-          <button type="button" title={shortcut.target} onclick={() => open(shortcut)}>
+          <button
+            type="button"
+            class="key shortcut"
+            title={shortcut.target}
+            onclick={() => open(shortcut)}
+          >
             <span class="icon">
               <ShortcutIcon target={shortcut.target} icon={shortcut.icon} size={28} />
             </span>
@@ -86,34 +91,19 @@
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
-    gap: 0.25rem;
+    gap: 0.4rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  button {
-    display: flex;
+  /* Chaque raccourci est une touche, comme sur un Stream Deck. */
+  .shortcut {
     flex-direction: column;
-    align-items: center;
-    gap: 0.15rem;
+    gap: 0.2rem;
     width: 100%;
-    padding: 0.3rem 0.15rem;
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  button:hover {
-    border-color: var(--color-border);
-    background: var(--color-bg);
-  }
-
-  button:active {
-    transform: scale(0.96);
+    min-height: 0;
+    padding: 0.4rem 0.15rem 0.3rem;
   }
 
   .icon {
@@ -138,14 +128,6 @@
 
   .empty p {
     margin: 0;
-  }
-
-  button.add {
-    flex-direction: row;
-    width: auto;
-    padding: 0.25rem 0.5rem;
-    border-color: var(--color-border);
-    font-size: 0.8rem;
   }
 
   .error {
