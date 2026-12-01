@@ -1,11 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeStatus } from ".";
 import ClaudeSection from "./ClaudeSection.svelte";
 
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 let status: ClaudeStatus;
 
@@ -18,12 +21,11 @@ beforeEach(() => {
     settingsSnippet: '{ "hooks": {} }',
     settingsFile: "%USERPROFILE%\\.claude\\settings.json",
   };
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command) => {
-    if (command === "claude_install_hook" || command === "claude_regenerate_token") {
-      status = { ...status, scriptInstalled: true };
-    }
-    return Promise.resolve(status);
+  const install = () => (status = { ...status, scriptInstalled: true });
+  backend = useFakeBackend({
+    claude_status: () => status,
+    claude_install_hook: install,
+    claude_regenerate_token: install,
   });
 });
 
@@ -37,7 +39,7 @@ describe("ClaudeSection", () => {
     expect((copy as HTMLButtonElement).disabled).toBe(true);
 
     await fireEvent.click(screen.getByRole("button", { name: /Créer le script/ }));
-    expect(mockedInvoke).toHaveBeenCalledWith("claude_install_hook", undefined);
+    expect(backend.callsTo("claude_install_hook")).toHaveLength(1);
     expect(await screen.findByText(/claude-hook.ps1/)).toBeTruthy();
 
     await fireEvent.click(copy);
@@ -58,7 +60,7 @@ describe("ClaudeSection", () => {
     await fireEvent.click(await screen.findByRole("button", { name: /Régénérer le jeton/ }));
     await fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("claude_regenerate_token", undefined);
+    expect(backend.callsTo("claude_regenerate_token")).toHaveLength(1);
     expect(await screen.findByText("Nouveau jeton créé.")).toBeTruthy();
   });
 });

@@ -1,12 +1,15 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waitingSessions, type ClaudeEvent } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import ClaudeTile from "./ClaudeTile.svelte";
 
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const minute = 60_000;
 
@@ -37,14 +40,11 @@ let list: ClaudeEvent[];
 
 beforeEach(() => {
   list = [...events];
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command) => {
-    if (command === "claude_events") return Promise.resolve(list);
-    if (command === "claude_clear") {
+  backend = useFakeBackend({
+    claude_events: () => list,
+    claude_clear: () => {
       list = [];
-      return Promise.resolve();
-    }
-    return Promise.resolve();
+    },
   });
 });
 
@@ -69,7 +69,7 @@ describe("ClaudeTile", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: "Effacer les notifications" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("claude_clear", undefined);
+    expect(backend.callsTo("claude_clear")).toHaveLength(1);
     expect(await screen.findByText(/Aucune notification/)).toBeTruthy();
   });
 
