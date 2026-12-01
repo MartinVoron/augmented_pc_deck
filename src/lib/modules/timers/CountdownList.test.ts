@@ -1,13 +1,16 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatDuration, remainingMs, type TimerRuns } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import CountdownList from "./CountdownList.svelte";
 
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const tile: TileConfig = {
   id: "timers-1",
@@ -41,11 +44,7 @@ describe("CountdownList", () => {
         endsAt: null,
       },
     };
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command) => {
-      if (command === "timers_list") return Promise.resolve(runs);
-      return Promise.resolve(null);
-    });
+    backend = useFakeBackend({ timers_list: () => runs });
   });
 
   it("affiche le temps restant de chaque minuteur", async () => {
@@ -65,7 +64,7 @@ describe("CountdownList", () => {
     await screen.findByRole("button", { name: "Mettre en pause Pâtes" });
 
     await fireEvent.click(screen.getByRole("button", { name: "Démarrer Thé" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("timers_start", {
+    expect(backend.callsTo("timers_start")).toContainEqual({
       key: "timers-1:minuteur-1",
       name: "Thé",
       durationMs: 240_000,
@@ -73,10 +72,10 @@ describe("CountdownList", () => {
     });
 
     await fireEvent.click(screen.getByRole("button", { name: "Mettre en pause Pâtes" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("timers_pause", { key: "timers-1:minuteur-2" });
+    expect(backend.callsTo("timers_pause")).toContainEqual({ key: "timers-1:minuteur-2" });
 
     await fireEvent.click(screen.getByRole("button", { name: "Remettre à zéro Lessive" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("timers_reset", { key: "timers-1:minuteur-3" });
+    expect(backend.callsTo("timers_reset")).toContainEqual({ key: "timers-1:minuteur-3" });
   });
 
   it("formate les durées et calcule le temps restant", () => {

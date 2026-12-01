@@ -1,12 +1,15 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TileConfig } from "../../grid/defaultLayout";
 import TimersTile from "./TimersTile.svelte";
 
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const tile: TileConfig = {
   id: "timers-9",
@@ -18,10 +21,7 @@ const tile: TileConfig = {
 
 describe("TimersTile", () => {
   beforeEach(() => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command) =>
-      Promise.resolve(command === "timers_list" ? {} : null),
-    );
+    backend = useFakeBackend();
   });
 
   it("passe d'un onglet à l'autre", async () => {
@@ -45,7 +45,7 @@ describe("TimersTile", () => {
       screen.getByRole("timer", { name: "Temps restant du Pomodoro" }).textContent?.trim(),
     ).toBe("50:00");
     await fireEvent.click(screen.getByRole("button", { name: "Démarrer" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("timers_start", {
+    expect(backend.callsTo("timers_start")).toContainEqual({
       key: "timers-9:pomodoro",
       name: "Travail",
       durationMs: 50 * 60_000,
