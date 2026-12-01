@@ -22,7 +22,7 @@ export function fail(code: string, message: string): Failure {
 /** Réponse d'une commande : une valeur, une fonction de ses arguments, ou un échec. */
 export type Reply<K extends CommandName> =
   | CommandResult<K>
-  | ((args: CommandArgs<K>) => CommandResult<K> | Promise<CommandResult<K>>)
+  | ((args: CommandArgs<K>) => CommandResult<K> | Failure | Promise<CommandResult<K> | Failure>)
   | Failure;
 
 /** Réponses à remplacer, par nom de commande. */
