@@ -3,14 +3,11 @@
   villes trouvées (avec leur région, pour distinguer les homonymes).
 -->
 <script lang="ts">
-  import { portal } from "../../actions/portal";
-  import { MapPin, Search, X } from "@lucide/svelte";
+  import { MapPin, Search } from "@lucide/svelte";
+  import Dialog from "../../components/Dialog.svelte";
   import { DEFAULT_PLACE, searchPlaces, type Place } from ".";
   import { findTile, updateTile } from "../../grid/state";
   import { settings } from "../settings/state.svelte";
-  import { fade, popFrom } from "../../transitions";
-  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
-  const opener = document.activeElement;
 
   let { tileId, onclose }: { tileId: string; onclose: () => void } = $props();
 
@@ -44,98 +41,45 @@
   }
 </script>
 
-<svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
+<Dialog title="Ville de la météo" {onclose}>
+  <p class="hint">
+    Actuellement : <strong>{current.name}</strong>
+    {#if current.detail}({current.detail}){/if}
+  </p>
 
-<div class="backdrop" use:portal transition:fade|global>
-  <div
-    class="dialog"
-    role="dialog"
-    transition:popFrom|global={{ from: opener }}
-    aria-modal="true"
-    aria-labelledby="city-title"
-  >
-    <header>
-      <h2 id="city-title">Ville de la météo</h2>
-      <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>
-        <X size={18} />
-      </button>
-    </header>
+  <form onsubmit={search}>
+    <input
+      aria-label="Nom de la ville"
+      placeholder="Caen, Paris, Bayeux…"
+      bind:value={query}
+      autocomplete="off"
+    />
+    <button type="submit" class="key primary" disabled={searching || query.trim().length < 2}>
+      <Search size={14} />
+      {searching ? "Recherche…" : "Rechercher"}
+    </button>
+  </form>
 
-    <p class="hint">
-      Actuellement : <strong>{current.name}</strong>
-      {#if current.detail}({current.detail}){/if}
-    </p>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-    <form onsubmit={search}>
-      <input
-        aria-label="Nom de la ville"
-        placeholder="Caen, Paris, Bayeux…"
-        bind:value={query}
-        autocomplete="off"
-      />
-      <button type="submit" class="key primary" disabled={searching || query.trim().length < 2}>
-        <Search size={14} />
-        {searching ? "Recherche…" : "Rechercher"}
-      </button>
-    </form>
-
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
-
-    {#if results.length > 0}
-      <ul>
-        {#each results as place (`${place.latitude},${place.longitude}`)}
-          <li>
-            <button type="button" class="place" onclick={() => void choose(place)}>
-              <MapPin size={14} />
-              <span class="name">{place.name}</span>
-              <span class="detail">{place.detail}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else if searched}
-      <p class="hint">Aucune ville trouvée. Vérifiez l'orthographe.</p>
-    {/if}
-  </div>
-</div>
+  {#if results.length > 0}
+    <ul>
+      {#each results as place (`${place.latitude},${place.longitude}`)}
+        <li>
+          <button type="button" class="place" onclick={() => void choose(place)}>
+            <MapPin size={14} />
+            <span class="name">{place.name}</span>
+            <span class="detail">{place.detail}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {:else if searched}
+    <p class="hint">Aucune ville trouvée. Vérifiez l'orthographe.</p>
+  {/if}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: rgb(0 0 0 / 55%);
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: min(26rem, 100%);
-    max-height: 100%;
-    padding: 1rem;
-    overflow: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--tile-radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.875rem;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1rem;
-  }
-
   form {
     display: flex;
     gap: 0.5rem;
@@ -168,12 +112,6 @@
   button:not(.key):disabled {
     opacity: 0.5;
     cursor: default;
-  }
-
-  .icon-button {
-    padding: 0.2rem;
-    border: none;
-    color: var(--color-text-muted);
   }
 
   ul {
