@@ -39,8 +39,11 @@ test.describe("Touches en relief", () => {
     const meter = page.getByRole("meter", { name: "Processeur" });
     await expect(meter).toHaveClass(/\bgroove\b/);
     const glow = meter.locator(".glow");
+    // Le remplissage se fait par l'échelle : on mesure la taille affichée.
     const ratio = await glow.evaluate(
-      (element) => element.clientWidth / (element.parentElement?.clientWidth ?? 1),
+      (element) =>
+        element.getBoundingClientRect().width /
+        (element.parentElement?.getBoundingClientRect().width ?? 1),
     );
     expect(ratio).toBeGreaterThan(0.1);
     expect(ratio).toBeLessThan(0.5);
