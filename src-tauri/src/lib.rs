@@ -26,6 +26,8 @@ pub fn run() {
     // Avant GTK : en session Wayland, choisir comment l'encoche se colle au bord.
     let backend = display::setup();
     tauri::Builder::default()
+        // En premier : une deuxième copie s'arrête avant d'ouvrir quoi que ce soit.
+        .plugin(window::single_instance_plugin())
         .plugin(logging::plugin())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())

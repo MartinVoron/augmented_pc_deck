@@ -61,7 +61,7 @@ export const DEFAULT_PAGES: PageConfig[] = [
       { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "2x1" },
       { id: "processes-1", kind: "processes", title: "Processeur et mémoire", size: "2x1" },
       { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
-      { id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" },
+      { id: "timers-1", kind: "timers", title: "Minuteurs", size: "2x2" },
       { id: "github-1", kind: "github", title: "GitHub", size: "1x1" },
       { id: "gmail-1", kind: "gmail", title: "Gmail", size: "1x1" },
       { id: "claude-1", kind: "claude", title: "Claude", size: "1x1" },

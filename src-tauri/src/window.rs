@@ -28,6 +28,16 @@ pub fn autostart_plugin<R: Runtime>() -> TauriPlugin<R> {
     tauri_plugin_autostart::Builder::new().build()
 }
 
+/// Une seule copie de l'application à la fois. Relancer l'application (menu Démarrer,
+/// raccourci) réaffiche la fenêtre de la copie déjà lancée, puis la nouvelle s'arrête :
+/// pas de deuxième icône, pas de conflit sur le port du serveur Claude ni sur `config.json`.
+pub fn single_instance_plugin<R: Runtime>() -> TauriPlugin<R> {
+    tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        log::info!("application relancée : affichage de la fenêtre déjà ouverte");
+        show(app);
+    })
+}
+
 /// Applique les options d'affichage de la configuration à la fenêtre principale.
 pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) {
     let Some(window) = app.get_webview_window(MAIN) else {
