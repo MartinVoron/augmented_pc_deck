@@ -39,10 +39,11 @@ describe("panelLayout", () => {
     expect(layout.width).toBeLessThanOrEqual(800);
   });
 
-  it("fait une colonne de deux cases à gauche et à droite", () => {
+  it("fait une colonne de deux cases à gauche et à droite, avec le rail sur le côté", () => {
     const layout = panelLayout(["1x1", "2x2", "1x1", "2x1"], "left");
     expect(layout).toMatchObject({ columns: 2, rows: 4 });
-    expect(layout.width).toBe(2 * 140 + 12 + 2 * 12);
+    expect(layout.width).toBe(PANEL_BAR + 2 * 140 + 12 + 2 * 12);
+    expect(layout.height).toBe(4 * 140 + 3 * 12 + 2 * 12);
     expect(panelLayout(["1x1"], "right")).toMatchObject({ columns: 2, rows: 1 });
   });
 

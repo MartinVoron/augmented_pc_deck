@@ -4,6 +4,9 @@ import { call } from "../tauri";
 /** Bord de l'écran où la fenêtre est ancrée (`none` : fenêtre normale). */
 export type DockEdge = "none" | "top" | "bottom" | "left" | "right";
 
+/** Bord où se place le rail des pages : celui de l'encoche, à gauche en fenêtre normale. */
+export type RailEdge = Exclude<DockEdge, "none">;
+
 /** Nom de chaque bord, pour les paramètres. */
 export const DOCK_EDGE_LABELS: Record<DockEdge, string> = {
   none: "Non, fenêtre normale",

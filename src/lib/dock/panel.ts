@@ -5,7 +5,10 @@ import type { DockEdge } from ".";
 /** Côté d'une case de la grille et écart entre les cases (voir `theme.css`). */
 export const TILE_UNIT = 140;
 export const TILE_GAP = 12;
-/** Hauteur de la barre du panneau (pages, bouton Détacher). */
+/**
+ * Épaisseur du rail du panneau (pages, bouton Détacher), collé au bord de l'écran :
+ * en hauteur en haut ou en bas, en largeur à gauche ou à droite (`--rail-thickness`).
+ */
 export const PANEL_BAR = 44;
 
 /** Disposition du panneau : grille de `columns` × `rows` cases, taille en pixels. */
@@ -79,10 +82,11 @@ export function panelLayout(
     while (columns < widest && packedRows(sizes, columns) > 2) columns++;
   }
   const rows = Math.max(1, packedRows(sizes, columns));
+  const side = edge === "left" || edge === "right";
   return {
     columns,
     rows,
-    width: cells(columns),
-    height: PANEL_BAR + cells(rows),
+    width: (side ? PANEL_BAR : 0) + cells(columns),
+    height: (side ? 0 : PANEL_BAR) + cells(rows),
   };
 }

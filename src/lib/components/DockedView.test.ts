@@ -163,4 +163,25 @@ describe("DockedView", () => {
     );
     await vi.waitFor(() => expect(backend.config.window.dock).toBe("none"));
   });
+
+  it("colle le rail des pages au bord de l'encoche", async () => {
+    await start({}, "logo");
+    backend.config.layout.pages.push({ id: "work", name: "Travail", tiles: [] });
+    await loadSettings();
+    render(DockedView, { pageId: "home", onselect: () => {} });
+    dock.expanded = true;
+    const rail = () => screen.getByRole("navigation", { name: "Pages" });
+
+    for (const edge of ["top", "bottom", "left", "right"] as const) {
+      dock.edge = edge;
+      await tick();
+      expect(rail().dataset.edge).toBe(edge);
+      // Rail fin, en icônes seules : le nom de la page reste lu.
+      expect(rail().dataset.compact).toBe("true");
+      expect(screen.getByRole("tab", { name: "Travail" }).getAttribute("title")).toBe("Travail");
+      expect(
+        screen.getByRole("tablist", { name: "Pages de tuiles" }).getAttribute("aria-orientation"),
+      ).toBe(edge === "left" || edge === "right" ? "vertical" : "horizontal");
+    }
+  });
 });

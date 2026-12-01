@@ -9,7 +9,8 @@
   - Souris dessus : l'encoche s'étire jusqu'à la taille du panneau avec un ressort
     qui rebondit un peu, et les tuiles apparaissent.
   - Souris sortie : l'encoche se replie, avec un ressort sans rebond.
-  - Le bouton Détacher remet la fenêtre normale.
+  - Le rail des pages est collé au bord de l'encoche (en haut, en bas, à gauche ou
+    à droite), avec le bouton Détacher qui remet la fenêtre normale.
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
@@ -33,7 +34,7 @@
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
   import NotchActivity from "./NotchActivity.svelte";
-  import PageTabs from "./PageTabs.svelte";
+  import Rail from "./Rail.svelte";
 
   let { pageId, onselect }: { pageId: string; onselect: (id: string) => void } = $props();
 
@@ -150,22 +151,20 @@
         {/if}
       </div>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
-        <div class="bar">
-          {#if pages.length > 1}
-            <PageTabs currentId={page.id} {onselect} />
-          {:else}
-            <span class="name">{page.name}</span>
-          {/if}
-          <button
-            type="button"
-            class="pop-out"
-            aria-label="Détacher la fenêtre du bord de l'écran"
-            title="Détacher"
-            onclick={popOut}
-          >
-            <PictureInPicture2 size={16} />
-          </button>
-        </div>
+        {#if dock.edge !== "none"}
+          <Rail edge={dock.edge} thin currentId={page.id} {onselect}>
+            {#snippet actions()}
+              <button
+                type="button"
+                aria-label="Détacher la fenêtre du bord de l'écran"
+                title="Détacher"
+                onclick={popOut}
+              >
+                <PictureInPicture2 size={16} />
+              </button>
+            {/snippet}
+          </Rail>
+        {/if}
         <div class="tiles">
           <Dashboard pageId={page.id} columns={layout.columns} />
         </div>
@@ -376,49 +375,27 @@
     right: 0;
   }
 
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-shrink: 0;
-    min-width: 0;
-    height: 44px;
-    padding: 0 var(--tile-gap);
+  /* Le rail est collé au bord de l'écran, les tuiles à côté. */
+  [data-edge="bottom"] .panel {
+    flex-direction: column-reverse;
   }
 
-  .bar > :global(nav) {
-    flex: 1;
-    min-width: 0;
+  [data-edge="left"] .panel {
+    flex-direction: row;
   }
 
-  .name {
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  [data-edge="right"] .panel {
+    flex-direction: row-reverse;
   }
 
-  .pop-out {
-    display: inline-flex;
-    flex-shrink: 0;
-    padding: 0.35rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+  .panel > :global(.rail) {
+    border-radius: 0;
     background: transparent;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .pop-out:hover,
-  .pop-out:focus-visible {
-    background: var(--color-surface-hover);
-    color: var(--color-text);
   }
 
   .tiles {
     flex: 1;
+    min-width: 0;
     min-height: 0;
     overflow: auto;
   }
