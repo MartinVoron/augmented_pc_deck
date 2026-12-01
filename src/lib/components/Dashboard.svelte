@@ -81,7 +81,7 @@
         <div class="toolbar">
           <button
             type="button"
-            class="icon-button"
+            class="key small icon"
             aria-label="Déplacer {tile.title} avant"
             disabled={index === 0}
             onclick={() => save(moveTile(tiles, tile.id, index - 1))}
@@ -90,7 +90,7 @@
           </button>
           <button
             type="button"
-            class="icon-button"
+            class="key small icon"
             aria-label="Déplacer {tile.title} après"
             disabled={index === tiles.length - 1}
             onclick={() => save(moveTile(tiles, tile.id, index + 1))}
@@ -99,7 +99,7 @@
           </button>
           <button
             type="button"
-            class="icon-button danger"
+            class="key small icon danger"
             aria-label="Supprimer {tile.title}"
             onclick={() => save(removeTile(tiles, tile.id))}
           >
@@ -142,7 +142,11 @@
           {/each}
         </select>
       </label>
-      <button type="button" onclick={() => save(addTile(tiles, newKind, allTiles(pages)))}>
+      <button
+        type="button"
+        class="key small"
+        onclick={() => save(addTile(tiles, newKind, allTiles(pages)))}
+      >
         <Plus size={14} /> Ajouter
       </button>
     </div>
@@ -164,32 +168,8 @@
 
   .toolbar {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.4rem;
     margin-bottom: 0.5rem;
-  }
-
-  .icon-button {
-    display: inline-flex;
-    padding: 0.2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .icon-button:hover:not(:disabled) {
-    color: var(--color-text);
-    background: var(--color-bg);
-  }
-
-  .icon-button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  .icon-button.danger:hover {
-    color: var(--color-danger);
   }
 
   .size {
@@ -199,9 +179,7 @@
     margin-bottom: 0.5rem;
   }
 
-  select,
-  .add button,
-  .edit-options :global(.option-button) {
+  select {
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--color-border);
     border-radius: 0.375rem;
@@ -218,11 +196,7 @@
   }
 
   .edit-options :global(.option-button) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
     margin-bottom: 0.5rem;
-    cursor: pointer;
   }
 
   .add {
@@ -241,14 +215,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-  }
-
-  .add button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    cursor: pointer;
   }
 
   .empty {

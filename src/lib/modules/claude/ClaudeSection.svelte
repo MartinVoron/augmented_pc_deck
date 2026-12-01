@@ -62,7 +62,7 @@
     jeton qui protège le serveur local.
   </p>
   <div class="row">
-    <button type="button" class="primary" onclick={() => run(installHook, "Script créé.")}>
+    <button type="button" class="key primary" onclick={() => run(installHook, "Script créé.")}>
       <FileCode size={14} />
       {status.scriptInstalled ? "Recréer le script" : "Créer le script"}
     </button>
@@ -78,7 +78,7 @@
   </p>
   <pre>{status.settingsSnippet}</pre>
   <div class="row">
-    <button type="button" onclick={copy} disabled={!status.scriptInstalled}>
+    <button class="key" type="button" onclick={copy} disabled={!status.scriptInstalled}>
       {#if copied}<Check size={14} /> Copié{:else}<Copy size={14} /> Copier le bloc{/if}
     </button>
     <button
@@ -94,10 +94,10 @@
   <div class="row">
     {#if confirming}
       <span class="hint">L'ancien jeton ne marchera plus.</span>
-      <button type="button" onclick={() => (confirming = false)}>Annuler</button>
+      <button class="key" type="button" onclick={() => (confirming = false)}>Annuler</button>
       <button
         type="button"
-        class="danger"
+        class="key danger"
         onclick={() => {
           confirming = false;
           void run(regenerateToken, "Nouveau jeton créé.");
@@ -106,7 +106,7 @@
         Confirmer
       </button>
     {:else}
-      <button type="button" onclick={() => (confirming = true)}>
+      <button class="key" type="button" onclick={() => (confirming = true)}>
         <KeyRound size={14} /> Régénérer le jeton
       </button>
     {/if}
@@ -163,7 +163,7 @@
     white-space: nowrap;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -176,20 +176,9 @@
     cursor: pointer;
   }
 
-  button:disabled {
+  button:not(.key):disabled {
     opacity: 0.5;
     cursor: default;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .danger {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
   }
 
   .link {

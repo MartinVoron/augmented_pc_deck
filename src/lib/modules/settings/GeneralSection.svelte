@@ -62,7 +62,7 @@
       updateSettings((config) => (config.general.notificationsEnabled = enabled))}
   />
   <div class="row">
-    <button type="button" onclick={sendTest}>Envoyer une notification d'essai</button>
+    <button type="button" class="key" onclick={sendTest}>Envoyer une notification d'essai</button>
     {#if testMessage}<span class="hint" role="status">{testMessage}</span>{/if}
   </div>
 
@@ -150,16 +150,6 @@
   }
 
   select,
-  button {
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface-hover);
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-  }
-
   .row {
     display: flex;
     flex-wrap: wrap;

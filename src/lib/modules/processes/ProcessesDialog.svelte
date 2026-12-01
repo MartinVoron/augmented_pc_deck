@@ -140,13 +140,16 @@
               <td class="action">
                 {#if confirming?.pid === process.pid}
                   <span class="confirm">
-                    <button type="button" class="danger" onclick={() => kill(process)}>
+                    <button type="button" class="key small danger" onclick={() => kill(process)}>
                       Oui, arrêter
                     </button>
-                    <button type="button" onclick={() => (confirming = null)}>Annuler</button>
+                    <button class="key small" type="button" onclick={() => (confirming = null)}>
+                      Annuler
+                    </button>
                   </span>
                 {:else}
                   <button
+                    class="key small"
                     type="button"
                     aria-label="Arrêter {process.name}"
                     onclick={() => {
@@ -300,7 +303,6 @@
     text-align: right;
   }
 
-  td button,
   .icon-button {
     display: inline-flex;
     align-items: center;
@@ -315,19 +317,9 @@
     cursor: pointer;
   }
 
-  td button:hover {
-    color: var(--color-text);
-  }
-
   .confirm {
     display: inline-flex;
-    gap: 0.25rem;
-  }
-
-  button.danger {
-    border-color: var(--color-danger);
-    background: var(--color-danger);
-    color: var(--color-on-danger);
+    gap: 0.35rem;
   }
 
   .icon-button {

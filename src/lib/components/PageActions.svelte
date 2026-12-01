@@ -90,12 +90,12 @@
         bind:value={draftName}
         onkeydown={(event) => event.key === "Escape" && (renaming = false)}
       />
-      <button type="submit" class="icon-button" aria-label="Valider le nom">
+      <button type="submit" class="key small icon" aria-label="Valider le nom">
         <Check size={14} />
       </button>
       <button
         type="button"
-        class="icon-button"
+        class="key small icon"
         aria-label="Annuler"
         onclick={() => (renaming = false)}
       >
@@ -106,13 +106,15 @@
     <span class="warning">
       Supprimer « {current.name} »{deleteDetail} ?
     </span>
-    <button type="button" onclick={() => (confirmingDelete = false)}>Annuler</button>
-    <button type="button" class="danger" onclick={remove}>Supprimer</button>
+    <button type="button" class="key small" onclick={() => (confirmingDelete = false)}>
+      Annuler
+    </button>
+    <button type="button" class="key small danger" onclick={remove}>Supprimer</button>
   {:else}
     <span class="name">{current.name}</span>
     <button
       type="button"
-      class="icon-button"
+      class="key small icon"
       aria-label="Renommer la page {current.name}"
       onclick={startRename}
     >
@@ -120,7 +122,7 @@
     </button>
     <button
       type="button"
-      class="icon-button"
+      class="key small icon"
       aria-label="Déplacer la page {current.name} {before}"
       disabled={index === 0}
       onclick={() => save(movePage(pages, current.id, -1))}
@@ -129,7 +131,7 @@
     </button>
     <button
       type="button"
-      class="icon-button"
+      class="key small icon"
       aria-label="Déplacer la page {current.name} {after}"
       disabled={index === pages.length - 1}
       onclick={() => save(movePage(pages, current.id, 1))}
@@ -138,7 +140,7 @@
     </button>
     <button
       type="button"
-      class="icon-button danger"
+      class="key small icon danger"
       aria-label="Supprimer la page {current.name}"
       disabled={pages.length <= 1 || current.home}
       title={current.home
@@ -169,7 +171,7 @@
   form {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.4rem;
     font-size: 0.875rem;
   }
 
@@ -181,45 +183,6 @@
     background: var(--color-bg);
     color: var(--color-text);
     font: inherit;
-  }
-
-  .actions > button:not(.icon-button) {
-    padding: 0.25rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .actions > button.danger:not(.icon-button) {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
-  }
-
-  .icon-button {
-    display: inline-flex;
-    padding: 0.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .icon-button:hover:not(:disabled) {
-    color: var(--color-text);
-    background: var(--color-surface);
-  }
-
-  .icon-button.danger:hover:not(:disabled) {
-    color: var(--color-danger);
-  }
-
-  .icon-button:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
 
   .warning {

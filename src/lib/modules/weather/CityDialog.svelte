@@ -64,7 +64,7 @@
         bind:value={query}
         autocomplete="off"
       />
-      <button type="submit" class="primary" disabled={searching || query.trim().length < 2}>
+      <button type="submit" class="key primary" disabled={searching || query.trim().length < 2}>
         <Search size={14} />
         {searching ? "Recherche…" : "Rechercher"}
       </button>
@@ -143,7 +143,7 @@
     font: inherit;
   }
 
-  button {
+  button:not(.key) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -156,15 +156,9 @@
     cursor: pointer;
   }
 
-  button:disabled {
+  button:not(.key):disabled {
     opacity: 0.5;
     cursor: default;
-  }
-
-  .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
   }
 
   .icon-button {
