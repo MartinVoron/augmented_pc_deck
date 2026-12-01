@@ -1,21 +1,24 @@
-import { invoke } from "@tauri-apps/api/core";
 import { render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatBytes, percent } from ".";
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
 import ProcessesTile from "./ProcessesTile.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 const GO = 1024 ** 3;
+
+let backend: FakeBackend;
 
 describe("ProcessesTile", () => {
   beforeEach(() => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockResolvedValue({
-      cpu: 23.4,
-      memoryUsed: 9.1 * GO,
-      memoryTotal: 16 * GO,
-      disks: [{ name: "C:", used: 470 * GO, total: 476 * GO }],
+    backend = useFakeBackend({
+      processes_usage: {
+        cpu: 23.4,
+        memoryUsed: 9.1 * GO,
+        memoryTotal: 16 * GO,
+        disks: [{ name: "C:", used: 470 * GO, total: 476 * GO }],
+      },
     });
   });
 
@@ -33,7 +36,7 @@ describe("ProcessesTile", () => {
   });
 
   it("affiche un message si la mesure échoue", async () => {
-    mockedInvoke.mockRejectedValue({ code: "other", message: "mesures indisponibles" });
+    backend.set("processes_usage", fail("other", "mesures indisponibles"));
     render(ProcessesTile);
 
     expect((await screen.findByRole("alert")).textContent).toBe("mesures indisponibles");
