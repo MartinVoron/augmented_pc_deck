@@ -11,10 +11,14 @@
   import { getAppVersion } from "./lib/modules/app";
   import SettingsScreen from "./lib/modules/settings/SettingsScreen.svelte";
   import { loadSettings, settings } from "./lib/modules/settings/state.svelte";
+  import {
+    closeSettings,
+    openSettings,
+    settingsScreen,
+  } from "./lib/navigation/settingsScreen.svelte";
 
   let version = $state("");
   let error = $state("");
-  let showSettings = $state(false);
   let editing = $state(false);
   /** Page affichée ; l'application s'ouvre sur l'écran d'accueil. */
   let pageId = $state("");
@@ -25,7 +29,7 @@
   /** Affiche une page, en quittant les paramètres s'ils sont ouverts. */
   function selectPage(id: string) {
     pageId = id;
-    showSettings = false;
+    closeSettings();
   }
 
   // Vérifie que l'interface et le Rust communiquent bien.
@@ -69,7 +73,7 @@
             aria-pressed={editing}
             onclick={() => {
               editing = !editing;
-              showSettings = false;
+              closeSettings();
             }}
           >
             {#if editing}
@@ -78,19 +82,15 @@
               <LayoutGrid size={18} /> Disposition
             {/if}
           </button>
-          <button
-            type="button"
-            aria-label="Ouvrir les paramètres"
-            onclick={() => (showSettings = true)}
-          >
+          <button type="button" aria-label="Ouvrir les paramètres" onclick={() => openSettings()}>
             <Settings size={18} />
             Paramètres
           </button>
         {/snippet}
       </Rail>
       <div class="content">
-        {#if showSettings}
-          <SettingsScreen onclose={() => (showSettings = false)} />
+        {#if settingsScreen.open}
+          <SettingsScreen onclose={closeSettings} />
         {:else}
           <main>
             {#if editing}

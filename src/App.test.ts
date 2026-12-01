@@ -4,6 +4,7 @@ import App from "./App.svelte";
 import { DEFAULT_PAGES } from "./lib/grid/defaultLayout";
 import { fail } from "./lib/testing/fakeBackend";
 import { useFakeBackend } from "./lib/testing/vitest";
+import { closeSettings } from "./lib/navigation/settingsScreen.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -11,6 +12,8 @@ const layout = { pages: DEFAULT_PAGES };
 
 describe("App", () => {
   beforeEach(() => {
+    // L'état de l'écran des paramètres vit dans un module : il survit d'un test à l'autre.
+    closeSettings();
     useFakeBackend({}, { layout });
   });
 
