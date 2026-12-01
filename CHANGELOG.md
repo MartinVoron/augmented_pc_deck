@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.8.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.7.0...v0.8.0) - 2026-12-01
+
+### Nouveautés
+
+- **tauri :** démarrer l'app masquée à l'ouverture de la session ([fb6fbbf](https://github.com/MartinVoron/augmented_pc_deck/commit/fb6fbbf254f1e765445cdc6ebe3af46f6ce5a947))
+
 ## [0.7.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.6.0...v0.7.0) - 2026-12-01
 
 ### Nouveautés
