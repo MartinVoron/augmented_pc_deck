@@ -4,7 +4,6 @@
   en la tapant (URL) ou en déposant un fichier depuis le gestionnaire de fichiers.
 -->
 <script lang="ts">
-  import { portal } from "../../actions/portal";
   import {
     ArrowDown,
     ArrowUp,
@@ -15,8 +14,8 @@
     Plus,
     Trash2,
     Undo2,
-    X,
   } from "@lucide/svelte";
+  import Dialog from "../../components/Dialog.svelte";
   import { onMount } from "svelte";
   import { clearIconCache, readImage, type Shortcut } from ".";
   import { findTile } from "../../grid/state";
@@ -31,9 +30,6 @@
     shortcutFromTarget,
   } from "./shortcuts";
   import { updateShortcuts } from "./state";
-  import { fade, popFrom } from "../../transitions";
-  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
-  const opener = document.activeElement;
 
   let { tileId, onclose }: { tileId: string; onclose: () => void } = $props();
 
@@ -111,184 +107,130 @@
   );
 </script>
 
-<svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
+<Dialog title="Raccourcis de « {tile?.title ?? 'Raccourcis'} »" {onclose} width="32rem">
+  {#if draft}
+    <form onsubmit={submit}>
+      <h3>{isNew ? "Nouveau raccourci" : "Modifier le raccourci"}</h3>
 
-<div class="backdrop" use:portal transition:fade|global>
-  <div
-    class="dialog"
-    role="dialog"
-    transition:popFrom|global={{ from: opener }}
-    aria-modal="true"
-    aria-labelledby="shortcuts-title"
-  >
-    <header>
-      <h2 id="shortcuts-title">Raccourcis de « {tile?.title ?? "Raccourcis"} »</h2>
-      <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>
-        <X size={18} />
-      </button>
-    </header>
-
-    {#if draft}
-      <form onsubmit={submit}>
-        <h3>{isNew ? "Nouveau raccourci" : "Modifier le raccourci"}</h3>
-
-        <label>
-          <span>Cible : programme, fichier, dossier ou URL</span>
-          <input
-            value={draft.target}
-            oninput={(event) => setTarget(event.currentTarget.value)}
-            placeholder="C:\Program Files\… ou https://…"
-            required
-          />
-        </label>
-        <div class="row">
-          <button class="key" type="button" onclick={() => chooseTarget("file")}>
-            <File size={14} /> Fichier…
-          </button>
-          <button class="key" type="button" onclick={() => chooseTarget("folder")}>
-            <Folder size={14} /> Dossier…
-          </button>
-          <span class="hint">ou glissez un fichier depuis le gestionnaire de fichiers</span>
-        </div>
-
-        <label>
-          <span>Nom</span>
-          <input bind:value={draft.name} required />
-        </label>
-
-        <label>
-          <span>Arguments de lancement</span>
-          <input
-            bind:value={draft.args}
-            disabled={!isProgram}
-            placeholder={isProgram ? '--profil "Mon profil"' : "Seulement pour un programme"}
-          />
-        </label>
-
-        <div class="icon-row">
-          <span class="preview"><ShortcutIcon target={draft.target} icon={draft.icon} /></span>
-          <button class="key" type="button" onclick={chooseIcon}>
-            <ImagePlus size={14} /> Icône personnalisée…
-          </button>
-          {#if draft.icon}
-            <button class="key" type="button" onclick={() => draft && (draft.icon = undefined)}>
-              <Undo2 size={14} /> Icône d'origine
-            </button>
-          {/if}
-        </div>
-
-        {#if error}<p class="error" role="alert">{error}</p>{/if}
-
-        <div class="row actions">
-          <button class="key" type="button" onclick={() => (draft = null)}>Annuler</button>
-          <button type="submit" class="key primary" disabled={!canSave}>Enregistrer</button>
-        </div>
-      </form>
-    {:else}
-      {#if shortcuts.length === 0}
-        <p class="hint">
-          Aucun raccourci. Ajoutez-en un, ou glissez ici des fichiers depuis le gestionnaire de
-          fichiers.
-        </p>
-      {:else}
-        <ul>
-          {#each shortcuts as shortcut, index (shortcut.id)}
-            <li>
-              <span class="preview">
-                <ShortcutIcon target={shortcut.target} icon={shortcut.icon} />
-              </span>
-              <span class="text">
-                <span class="name">{shortcut.name}</span>
-                <span class="target">{shortcut.target}</span>
-              </span>
-              <button
-                type="button"
-                class="icon-button"
-                aria-label="Monter {shortcut.name}"
-                disabled={index === 0}
-                onclick={() => save((list) => moveShortcut(list, shortcut.id, -1))}
-              >
-                <ArrowUp size={14} />
-              </button>
-              <button
-                type="button"
-                class="icon-button"
-                aria-label="Descendre {shortcut.name}"
-                disabled={index === shortcuts.length - 1}
-                onclick={() => save((list) => moveShortcut(list, shortcut.id, 1))}
-              >
-                <ArrowDown size={14} />
-              </button>
-              <button
-                type="button"
-                class="icon-button"
-                aria-label="Modifier {shortcut.name}"
-                onclick={() => edit(shortcut)}
-              >
-                <Pencil size={14} />
-              </button>
-              <button
-                type="button"
-                class="icon-button danger"
-                aria-label="Supprimer {shortcut.name}"
-                onclick={() => save((list) => removeShortcut(list, shortcut.id))}
-              >
-                <Trash2 size={14} />
-              </button>
-            </li>
-          {/each}
-        </ul>
-        <p class="hint">Astuce : glissez des fichiers ici pour les ajouter d'un coup.</p>
-      {/if}
-      <div class="row actions">
-        <button type="button" class="key primary" onclick={() => startNew()}>
-          <Plus size={14} /> Ajouter un raccourci
+      <label>
+        <span>Cible : programme, fichier, dossier ou URL</span>
+        <input
+          value={draft.target}
+          oninput={(event) => setTarget(event.currentTarget.value)}
+          placeholder="C:\Program Files\… ou https://…"
+          required
+        />
+      </label>
+      <div class="row">
+        <button class="key" type="button" onclick={() => chooseTarget("file")}>
+          <File size={14} /> Fichier…
         </button>
+        <button class="key" type="button" onclick={() => chooseTarget("folder")}>
+          <Folder size={14} /> Dossier…
+        </button>
+        <span class="hint">ou glissez un fichier depuis le gestionnaire de fichiers</span>
       </div>
+
+      <label>
+        <span>Nom</span>
+        <input bind:value={draft.name} required />
+      </label>
+
+      <label>
+        <span>Arguments de lancement</span>
+        <input
+          bind:value={draft.args}
+          disabled={!isProgram}
+          placeholder={isProgram ? '--profil "Mon profil"' : "Seulement pour un programme"}
+        />
+      </label>
+
+      <div class="icon-row">
+        <span class="preview"><ShortcutIcon target={draft.target} icon={draft.icon} /></span>
+        <button class="key" type="button" onclick={chooseIcon}>
+          <ImagePlus size={14} /> Icône personnalisée…
+        </button>
+        {#if draft.icon}
+          <button class="key" type="button" onclick={() => draft && (draft.icon = undefined)}>
+            <Undo2 size={14} /> Icône d'origine
+          </button>
+        {/if}
+      </div>
+
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+      <div class="row actions">
+        <button class="key" type="button" onclick={() => (draft = null)}>Annuler</button>
+        <button type="submit" class="key primary" disabled={!canSave}>Enregistrer</button>
+      </div>
+    </form>
+  {:else}
+    {#if shortcuts.length === 0}
+      <p class="hint">
+        Aucun raccourci. Ajoutez-en un, ou glissez ici des fichiers depuis le gestionnaire de
+        fichiers.
+      </p>
+    {:else}
+      <ul>
+        {#each shortcuts as shortcut, index (shortcut.id)}
+          <li>
+            <span class="preview">
+              <ShortcutIcon target={shortcut.target} icon={shortcut.icon} />
+            </span>
+            <span class="text">
+              <span class="name">{shortcut.name}</span>
+              <span class="target">{shortcut.target}</span>
+            </span>
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Monter {shortcut.name}"
+              disabled={index === 0}
+              onclick={() => save((list) => moveShortcut(list, shortcut.id, -1))}
+            >
+              <ArrowUp size={14} />
+            </button>
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Descendre {shortcut.name}"
+              disabled={index === shortcuts.length - 1}
+              onclick={() => save((list) => moveShortcut(list, shortcut.id, 1))}
+            >
+              <ArrowDown size={14} />
+            </button>
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Modifier {shortcut.name}"
+              onclick={() => edit(shortcut)}
+            >
+              <Pencil size={14} />
+            </button>
+            <button
+              type="button"
+              class="icon-button danger"
+              aria-label="Supprimer {shortcut.name}"
+              onclick={() => save((list) => removeShortcut(list, shortcut.id))}
+            >
+              <Trash2 size={14} />
+            </button>
+          </li>
+        {/each}
+      </ul>
+      <p class="hint">Astuce : glissez des fichiers ici pour les ajouter d'un coup.</p>
     {/if}
-  </div>
-</div>
+    <div class="row actions">
+      <button type="button" class="key primary" onclick={() => startNew()}>
+        <Plus size={14} /> Ajouter un raccourci
+      </button>
+    </div>
+  {/if}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: rgb(0 0 0 / 55%);
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: min(32rem, 100%);
-    max-height: 100%;
-    padding: 1rem;
-    overflow: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--tile-radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.875rem;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  h2,
   h3 {
     margin: 0;
-    font-size: 1rem;
-  }
-
-  h3 {
     font-size: 0.9rem;
     color: var(--color-text-muted);
   }
