@@ -3,6 +3,8 @@
   Les trois vues restent montées pour continuer à suivre leurs minuteurs.
 -->
 <script lang="ts">
+  import { Hourglass, Repeat, Timer } from "@lucide/svelte";
+  import type { Component } from "svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
   import CountdownList from "./CountdownList.svelte";
   import PomodoroView from "./PomodoroView.svelte";
@@ -11,10 +13,10 @@
 
   let { tile }: { tile: TileConfig } = $props();
 
-  const TABS: { id: TimersTab; label: string }[] = [
-    { id: "countdowns", label: "Minuteurs" },
-    { id: "stopwatch", label: "Chrono" },
-    { id: "pomodoro", label: "Pomodoro" },
+  const TABS: { id: TimersTab; label: string; icon: Component<{ size?: number }> }[] = [
+    { id: "countdowns", label: "Minuteurs", icon: Hourglass },
+    { id: "stopwatch", label: "Chrono", icon: Timer },
+    { id: "pomodoro", label: "Pomodoro", icon: Repeat },
   ];
 
   let tab = $derived(selectedTab(tile.id));
@@ -28,9 +30,11 @@
       id="{tile.id}-tab-{item.id}"
       aria-selected={tab === item.id}
       aria-controls="{tile.id}-panel-{item.id}"
+      title={item.label}
       onclick={() => selectTab(tile.id, item.id)}
     >
-      {item.label}
+      <span class="tab-icon" aria-hidden="true"><item.icon size={13} /></span>
+      <span class="tab-label">{item.label}</span>
     </button>
   {/each}
 </div>
@@ -61,7 +65,10 @@
 </div>
 
 <style>
+  /* Dans une tuile étroite (1×1), les onglets n'affichent que leur icône :
+     le nom reste dans l'infobulle et pour les lecteurs d'écran. */
   .tabs {
+    container-type: inline-size;
     display: flex;
     gap: 0.15rem;
     margin-bottom: 0.4rem;
@@ -71,7 +78,11 @@
   }
 
   .tabs button {
+    display: inline-flex;
     flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
     min-width: 0;
     padding: 0.1rem 0.2rem;
     overflow: hidden;
@@ -84,6 +95,25 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  .tab-icon {
+    display: none;
+  }
+
+  @container (max-width: 200px) {
+    .tab-icon {
+      display: inline-flex;
+    }
+
+    .tab-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .tabs button[aria-selected="true"] {
