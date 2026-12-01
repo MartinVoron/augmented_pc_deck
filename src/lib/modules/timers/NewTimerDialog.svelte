@@ -2,11 +2,7 @@
   Création d'un compte à rebours : un nom et une durée (avec des durées toutes prêtes).
 -->
 <script lang="ts">
-  import { portal } from "../../actions/portal";
-  import { X } from "@lucide/svelte";
-  import { fade, popFrom } from "../../transitions";
-  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
-  const opener = document.activeElement;
+  import Dialog from "../../components/Dialog.svelte";
 
   let {
     onsave,
@@ -31,105 +27,57 @@
   }
 </script>
 
-<svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
+<Dialog title="Nouveau minuteur" {onclose} width="22rem">
+  <form onsubmit={submit}>
+    <label>
+      <span>Nom</span>
+      <!-- svelte-ignore a11y_autofocus -->
+      <input bind:value={name} placeholder="Thé, lessive, pause…" autofocus />
+    </label>
 
-<div class="backdrop" use:portal transition:fade|global>
-  <div
-    class="dialog"
-    role="dialog"
-    transition:popFrom|global={{ from: opener }}
-    aria-modal="true"
-    aria-label="Nouveau minuteur"
-  >
-    <form onsubmit={submit}>
-      <header>
-        <h2>Nouveau minuteur</h2>
-        <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>
-          <X size={18} />
-        </button>
-      </header>
-
+    <div class="duration">
       <label>
-        <span>Nom</span>
-        <!-- svelte-ignore a11y_autofocus -->
-        <input bind:value={name} placeholder="Thé, lessive, pause…" autofocus />
+        <span>Minutes</span>
+        <input type="number" min="0" max="1440" bind:value={minutes} />
       </label>
+      <label>
+        <span>Secondes</span>
+        <input type="number" min="0" max="59" bind:value={seconds} />
+      </label>
+    </div>
 
-      <div class="duration">
-        <label>
-          <span>Minutes</span>
-          <input type="number" min="0" max="1440" bind:value={minutes} />
-        </label>
-        <label>
-          <span>Secondes</span>
-          <input type="number" min="0" max="59" bind:value={seconds} />
-        </label>
-      </div>
+    <div class="presets" role="group" aria-label="Durées toutes prêtes">
+      {#each PRESETS as preset (preset)}
+        <button
+          class="key"
+          type="button"
+          aria-pressed={minutes === preset && seconds === 0}
+          onclick={() => {
+            minutes = preset;
+            seconds = 0;
+          }}
+        >
+          {preset} min
+        </button>
+      {/each}
+    </div>
 
-      <div class="presets" role="group" aria-label="Durées toutes prêtes">
-        {#each PRESETS as preset (preset)}
-          <button
-            class="key"
-            type="button"
-            aria-pressed={minutes === preset && seconds === 0}
-            onclick={() => {
-              minutes = preset;
-              seconds = 0;
-            }}
-          >
-            {preset} min
-          </button>
-        {/each}
-      </div>
+    {#if !valid}
+      <p class="hint">La durée doit être comprise entre 1 seconde et 24 heures.</p>
+    {/if}
 
-      {#if !valid}
-        <p class="hint">La durée doit être comprise entre 1 seconde et 24 heures.</p>
-      {/if}
-
-      <div class="actions">
-        <button class="key" type="button" onclick={onclose}>Annuler</button>
-        <button type="submit" class="key primary" disabled={!valid}>Créer</button>
-      </div>
-    </form>
-  </div>
-</div>
+    <div class="actions">
+      <button class="key" type="button" onclick={onclose}>Annuler</button>
+      <button type="submit" class="key primary" disabled={!valid}>Créer</button>
+    </div>
+  </form>
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: rgb(0 0 0 / 55%);
-  }
-
   form {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-  }
-
-  .dialog {
-    width: min(22rem, 100%);
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--tile-radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.875rem;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1rem;
   }
 
   label {
@@ -184,12 +132,6 @@
   button:not(.key):disabled {
     opacity: 0.4;
     cursor: default;
-  }
-
-  .icon-button {
-    display: inline-flex;
-    padding: 0.25rem;
-    color: var(--color-text-muted);
   }
 
   .hint {
