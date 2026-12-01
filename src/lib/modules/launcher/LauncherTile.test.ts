@@ -1,15 +1,18 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isUrl } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import LauncherTile from "./LauncherTile.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/webview", () => ({
   getCurrentWebview: () => ({ onDragDropEvent: () => Promise.resolve(() => {}) }),
 }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const tile: TileConfig = {
   id: "launcher-1",
@@ -24,19 +27,11 @@ const tile: TileConfig = {
 
 describe("LauncherTile", () => {
   beforeEach(() => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "launcher_icon") return Promise.resolve(null);
-      if (command === "launcher_launch") {
-        const { target } = args as { target: string };
-        return target.includes("parti")
-          ? Promise.reject({
-              code: "not_found",
-              message: "« D:\\Jeux\\parti.exe » est introuvable",
-            })
-          : Promise.resolve(null);
-      }
-      return Promise.reject({ code: "other", message: command });
+    backend = useFakeBackend({
+      launcher_launch: ({ target }) =>
+        target.includes("parti")
+          ? fail("not_found", "« D:\\Jeux\\parti.exe » est introuvable")
+          : undefined,
     });
   });
 
@@ -45,7 +40,7 @@ describe("LauncherTile", () => {
 
     await fireEvent.click(screen.getByRole("button", { name: "Bloc-notes" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: "C:\\Windows\\notepad.exe",
       args: "notes.txt",
     });
