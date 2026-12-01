@@ -36,6 +36,9 @@ use crate::modules::settings::ConfigStore;
 use crate::window::MAIN;
 
 mod drag;
+mod hover;
+
+use hover::{Event as HoverEvent, HoverMachine, Order as HoverOrder};
 
 use drag::{DragMachine, Event as DragEvent, Order as DragOrder};
 
@@ -868,25 +871,22 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
     let spawned = thread::Builder::new()
         .name("suivi-encoche".into())
         .spawn(move || {
-            let mut hover = Hover::default();
-            let mut clock: u64 = 0;
-            let mut shrink_at: Option<u64> = None;
+            let mut hover = HoverMachine::new(CLICK_THROUGH);
             let mut placement = Placement::default();
             loop {
                 thread::sleep(Duration::from_millis(POLL_MS));
-                clock += POLL_MS;
                 let Some(window) = app.get_webview_window(MAIN) else {
                     return;
                 };
                 let actual = window_rect(&window);
-                let (zone, pointer_inside, target) = {
+                let (zone, pointer_inside, target, expanded) = {
                     let inner = app.state::<DockState>().inner().lock();
                     if inner.generation != generation {
                         return;
                     }
-                    hover.expanded = inner.expanded;
                     let zone = actual.and_then(|r| inner.hover_rect(r));
-                    (zone, inner.pointer_inside, inner.target(CLICK_THROUGH))
+                    let target = inner.target(CLICK_THROUGH);
+                    (zone, inner.pointer_inside, target, inner.expanded)
                 };
                 // Sous Wayland, la position n'est pas connue : le layer shell la tient.
                 let placed_by_app = !crate::display::native_wayland();
@@ -905,33 +905,27 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                         }
                     }
                 }
-                if !window.is_visible().unwrap_or(false) {
-                    continue;
-                }
-                let inside = if CLICK_THROUGH {
-                    let Ok(cursor) = app.cursor_position() else {
-                        continue;
-                    };
-                    zone.is_some_and(|r| r.contains(cursor.x, cursor.y))
+                // Souris inconnue (fenêtre cachée, position illisible) : le tic ne
+                // compte pas pour le survol.
+                let inside = if !window.is_visible().unwrap_or(false) {
+                    None
+                } else if CLICK_THROUGH {
+                    app.cursor_position()
+                        .ok()
+                        .map(|cursor| zone.is_some_and(|r| r.contains(cursor.x, cursor.y)))
                 } else {
-                    pointer_inside
+                    Some(pointer_inside)
                 };
-                match hover.update(inside, POLL_MS) {
-                    Some(true) => {
-                        shrink_at = None;
-                        set_expanded(&app, generation, true);
-                    }
-                    Some(false) => {
-                        if !CLICK_THROUGH {
-                            shrink_at = Some(clock + CLOSE_ANIMATION_MS);
-                        }
-                        set_expanded(&app, generation, false);
-                    }
-                    None => {}
-                }
-                if shrink_at.is_some_and(|at| clock >= at) {
-                    shrink_at = None;
-                    shrink(&app, generation);
+                let tick = HoverEvent::Tick {
+                    elapsed_ms: POLL_MS,
+                    expanded,
+                    inside,
+                };
+                match hover.handle(tick) {
+                    HoverOrder::Expand => set_expanded(&app, generation, true),
+                    HoverOrder::Collapse => set_expanded(&app, generation, false),
+                    HoverOrder::Shrink => shrink(&app, generation),
+                    HoverOrder::Nothing => {}
                 }
             }
         });
