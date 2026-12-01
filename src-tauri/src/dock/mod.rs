@@ -35,6 +35,10 @@ use crate::modules::settings::config::{DockEdge, WindowSettings};
 use crate::modules::settings::ConfigStore;
 use crate::window::MAIN;
 
+mod drag;
+
+use drag::{DragMachine, Event as DragEvent, Order as DragOrder};
+
 /// Événement envoyé à l'interface à chaque changement (bord, ouverture).
 pub const EVENT: &str = "dock-state";
 
@@ -278,7 +282,7 @@ pub struct DockStatus {
 }
 
 /// Taille et position de la fenêtre normale, pour y revenir en la détachant.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Restore {
     position: PhysicalPosition<i32>,
     size: PhysicalSize<u32>,
@@ -300,15 +304,11 @@ struct Inner {
     generation: u64,
     /// Réglage `window.dockOnDrag`.
     dock_on_drag: bool,
-    /// Glisser de la fenêtre normale en cours.
-    drag: Option<Drag>,
+    /// Glisser de la fenêtre normale (voir [`drag`]).
+    drag: DragMachine,
     /// Taille et position d'avant le dernier glisser, à retenir si celui-ci ancre la
     /// fenêtre (Windows a pu l'« aimanter » entre-temps).
     drag_restore: Option<Restore>,
-    /// Position de la fenêtre normale à la fin du dernier glisser (ou au détachement) :
-    /// le point de départ du glisser suivant. Certains systèmes ne signalent le
-    /// déplacement qu'une fois la fenêtre lâchée.
-    settled: Option<PhysicalPosition<i32>>,
     /// Jusqu'à quand ignorer les déplacements faits par l'ancrage lui-même.
     ignore_moves_until: Option<Instant>,
     /// Souris dans la fenêtre, d'après l'interface (sans `CLICK_THROUGH`).
@@ -322,13 +322,6 @@ struct Inner {
     /// La fenêtre principale est en train d'être remplacée : l'application ne
     /// doit pas se fermer faute de fenêtre (voir [`recreating`]).
     recreating: bool,
-}
-
-/// Glisser de la fenêtre normale en cours.
-#[derive(Debug, Clone, Copy)]
-struct Drag {
-    last_move: Instant,
-    start: Option<Restore>,
 }
 
 impl Inner {
@@ -406,7 +399,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         inner.started.get_or_insert_with(Instant::now);
         inner.dock_on_drag = settings.dock_on_drag;
         if inner.edge != next {
-            inner.drag = None;
+            inner.drag.handle(DragEvent::Cancel, Instant::now());
             inner.ignore_moves_until = Some(Instant::now() + Duration::from_millis(SELF_MOVE_MS));
         }
         (inner.edge, fresh)
@@ -437,7 +430,10 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let screen = screen_of(&window);
         let restore = restore.map(|r| keep_visible(&window, r, screen));
         let position = leave_dock(&window, restore, screen);
-        state.lock().settled = position;
+        state
+            .lock()
+            .drag
+            .handle(DragEvent::Settled(position), Instant::now());
         if fresh {
             let _ = window.show();
         }
@@ -948,97 +944,90 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
 /// normale, réglage actif), on attend la fin du glisser : bouton de la souris lâché
 /// et plus de mouvement. Si la souris est alors collée à un bord de l'écran, la
 /// fenêtre s'ancre à ce bord, et le réglage est enregistré.
+///
+/// Les décisions sont prises par la machine du glisser ([`drag`]) ; cette fonction
+/// ne fait que lui donner ce qu'elle demande et exécuter ses ordres.
 pub fn on_moved<R: Runtime>(app: &AppHandle<R>) {
     let Some(window) = app.get_webview_window(MAIN) else {
         return;
     };
-    // Sous Wayland, même par XWayland, la souris et la fenêtre sont souvent lues
-    // en 0,0, contre le bord : glisser la fenêtre ne peut pas l'ancrer.
-    if crate::display::wayland_session() {
+    let state = app.state::<DockState>();
+    let order = {
+        let mut inner = state.lock();
+        let context = drag::Context {
+            wayland: crate::display::wayland_session(),
+            edge: inner.edge,
+            dock_on_drag: inner.dock_on_drag,
+            started: inner.started,
+            ignore_moves_until: inner.ignore_moves_until,
+        };
+        inner.drag.handle(DragEvent::Moved(context), Instant::now())
+    };
+    if order != DragOrder::Watch {
         return;
     }
-    let now = Instant::now();
-    let state = app.state::<DockState>();
-    {
-        let mut inner = state.lock();
-        // Au démarrage, le bureau place lui-même la fenêtre : ce n'est pas un glisser.
-        let starting = inner.started.is_some_and(|at| at.elapsed() < STARTUP_GRACE);
-        let ignored = starting || inner.ignore_moves_until.is_some_and(|until| now < until);
-        if inner.edge != DockEdge::None || !inner.dock_on_drag || ignored {
-            return;
-        }
-        if let Some(drag) = inner.drag.as_mut() {
-            drag.last_move = now;
-            return;
-        }
-    }
     // Premier mouvement d'un glisser : on retient la fenêtre telle qu'elle était.
-    let mut start = current_geometry(&window);
-    if let (Some(geometry), Some(position)) = (start.as_mut(), state.lock().settled) {
-        geometry.position = position;
-    }
-    state.lock().drag = Some(Drag {
-        last_move: now,
-        start,
-    });
+    let start = current_geometry(&window);
+    state
+        .lock()
+        .drag
+        .handle(DragEvent::Grabbed(start), Instant::now());
     let app = app.clone();
     let spawned = thread::Builder::new()
         .name("glisser-fenetre".into())
         .spawn(move || loop {
             thread::sleep(Duration::from_millis(POLL_MS * 2));
             let state = app.state::<DockState>();
-            let drag = {
-                let mut inner = state.inner().lock();
-                let Some(drag) = inner.drag else {
-                    return;
-                };
-                let quiet = drag.last_move.elapsed() >= Duration::from_millis(DRAG_QUIET_MS);
-                if !quiet || mouse_button_down() {
-                    continue;
-                }
-                inner.drag = None;
-                drag
+            let tick = DragEvent::Tick {
+                button_down: mouse_button_down(),
             };
-            finish_drag(&app, drag);
+            let order = state.inner().lock().drag.handle(tick, Instant::now());
+            match order {
+                DragOrder::Wait => continue,
+                DragOrder::Release => finish_drag(&app),
+                _ => {}
+            }
             return;
         });
     if let Err(e) = spawned {
         log::warn!("impossible de suivre le glisser de la fenêtre : {e}");
-        state.lock().drag = None;
+        state.lock().drag.handle(DragEvent::Cancel, Instant::now());
     }
 }
 
-/// Fin d'un glisser : ancre la fenêtre si la souris est contre un bord de l'écran.
-fn finish_drag<R: Runtime>(app: &AppHandle<R>, drag: Drag) {
+/// Fin d'un glisser : donne la souris, la fenêtre et l'écran à la machine, et ancre
+/// la fenêtre si elle le demande.
+fn finish_drag<R: Runtime>(app: &AppHandle<R>) {
     let Ok(cursor) = app.cursor_position() else {
         return;
     };
-    // Un vrai glisser tient la fenêtre par sa barre de titre : la souris est dessus.
-    // Sinon (souris inconnue, lue en 0,0 sous XWayland), ce n'est pas un glisser.
-    let on_window = app
-        .get_webview_window(MAIN)
-        .and_then(|window| window_rect(&window))
-        .is_some_and(|rect| grown(rect, DRAG_WINDOW_MARGIN).contains(cursor.x, cursor.y));
-    if !on_window {
-        return;
-    }
-    let Ok(Some(monitor)) = app.monitor_from_point(cursor.x, cursor.y) else {
+    let window = app.get_webview_window(MAIN);
+    let monitor = app
+        .monitor_from_point(cursor.x, cursor.y)
+        .ok()
+        .flatten()
+        .map(|monitor| Rect {
+            x: monitor.position().x,
+            y: monitor.position().y,
+            width: monitor.size().width,
+            height: monitor.size().height,
+        });
+    let released = DragEvent::Released {
+        cursor: (cursor.x, cursor.y),
+        window: window.as_ref().and_then(window_rect),
+        monitor,
+        position: window
+            .as_ref()
+            .and_then(|window| window.outer_position().ok()),
+    };
+    let order = app
+        .state::<DockState>()
+        .lock()
+        .drag
+        .handle(released, Instant::now());
+    let DragOrder::Dock { edge, start } = order else {
         return;
     };
-    let bounds = Rect {
-        x: monitor.position().x,
-        y: monitor.position().y,
-        width: monitor.size().width,
-        height: monitor.size().height,
-    };
-    let edge = edge_at(bounds, cursor.x, cursor.y, DRAG_EDGE_MARGIN);
-    if edge == DockEdge::None {
-        let position = app
-            .get_webview_window(MAIN)
-            .and_then(|window| window.outer_position().ok());
-        app.state::<DockState>().lock().settled = position;
-        return;
-    }
     // Ne change que le bord, sous le verrou de la configuration : un enregistrement
     // de l'interface au même moment ne peut pas l'écraser.
     let mut docked = false;
@@ -1052,7 +1041,7 @@ fn finish_drag<R: Runtime>(app: &AppHandle<R>, drag: Drag) {
     match result {
         Ok(_) if !docked => {}
         Ok(saved) => {
-            app.state::<DockState>().lock().drag_restore = drag.start;
+            app.state::<DockState>().lock().drag_restore = start;
             log::info!("fenêtre lâchée contre le bord {edge:?} de l'écran");
             apply(app, &saved.window);
         }
