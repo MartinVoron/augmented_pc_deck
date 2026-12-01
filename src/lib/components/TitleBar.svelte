@@ -2,9 +2,10 @@
   Barre de titre de l'application, à la place de celle de Windows.
   - On la saisit pour déplacer la fenêtre, et un double-clic l'agrandit
     (attribut data-tauri-drag-region).
-  - Trois ronds façon macOS : rouge pour fermer (la fenêtre est masquée dans la
-    zone de notification), jaune pour réduire, vert pour agrandir.
-  - À droite, un bouton ancre la fenêtre en encoche au bord gauche de l'écran,
+  - Trois ronds façon macOS, toujours en haut à droite (rouge pour fermer, dans le
+    coin comme sous Windows : la fenêtre est masquée dans la zone de notification ;
+    jaune pour réduire, vert pour agrandir).
+  - Juste avant, un bouton ancre la fenêtre en encoche au bord gauche de l'écran,
     centrée en hauteur (réglage window.dock).
 -->
 <script lang="ts">
@@ -34,16 +35,17 @@
 </script>
 
 <header class="titlebar" data-tauri-drag-region>
+  <span class="title" data-tauri-drag-region>{title}</span>
+  <button
+    type="button"
+    class="dock"
+    aria-label="Ancrer en encoche à gauche de l'écran"
+    title="Ancrer à gauche"
+    onclick={dockLeft}
+  >
+    <PanelLeftDashed size={14} />
+  </button>
   <div class="dots">
-    <button
-      type="button"
-      class="dot close"
-      aria-label="Fermer (masquer dans la zone de notification)"
-      title="Fermer"
-      onclick={() => run("close")}
-    >
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 3l4 4M7 3l-4 4" /></svg>
-    </button>
     <button
       type="button"
       class="dot minimize"
@@ -62,17 +64,16 @@
     >
       <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 2.5v5M2.5 5h5" /></svg>
     </button>
+    <button
+      type="button"
+      class="dot close"
+      aria-label="Fermer (masquer dans la zone de notification)"
+      title="Fermer"
+      onclick={() => run("close")}
+    >
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 3l4 4M7 3l-4 4" /></svg>
+    </button>
   </div>
-  <span class="title" data-tauri-drag-region>{title}</span>
-  <button
-    type="button"
-    class="dock"
-    aria-label="Ancrer en encoche à gauche de l'écran"
-    title="Ancrer à gauche"
-    onclick={dockLeft}
-  >
-    <PanelLeftDashed size={14} />
-  </button>
 </header>
 
 <style>
