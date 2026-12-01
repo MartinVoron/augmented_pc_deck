@@ -5,13 +5,21 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Appelé par le workflow « Version » pour vérifier la PR de version avant de la fusionner.
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit à vérifier"
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 # Un nouvel envoi sur la même PR annule la vérification en cours.
+# Appelé par « Version », le groupe porte le commit vérifié, pour ne pas annuler la CI de main.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,6 +50,9 @@ jobs:
         run: git config --global core.autocrlf false
 
       - uses: actions/checkout@v4
+        with:
+          # Vide hors appel par « Version » : le commit de l'événement, comme d'habitude.
+          ref: ${{ inputs.ref }}
 
       # Bibliothèques de Tauri sous Linux (fenêtre, zone de notification, D-Bus).
       - name: Installer les bibliothèques Linux
