@@ -93,7 +93,8 @@
           aria-valuenow={Math.round(progress)}
           aria-valuetext="{formatTime(position)} sur {formatTime(track.durationMs)}"
         >
-          <span class="glow" style:width="{progress}%"></span>
+          <span class="glow" style:transform="scaleX({Math.min(100, Math.max(0, progress)) / 100})"
+          ></span>
         </span>
         <span class="times">
           <span>{formatTime(position)}</span>
@@ -236,8 +237,10 @@
     height: 0.35rem;
   }
 
+  /* Progression par l'échelle (pas la largeur) : rien n'est recalculé dans la page. */
   .glow {
-    transition: width 0.25s linear;
+    transform-origin: left;
+    transition: transform 0.25s linear;
   }
 
   .times {

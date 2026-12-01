@@ -19,7 +19,7 @@
     aria-valuemax={100}
     aria-valuetext={detail}
   >
-    <span class="glow" style:width="{value}%"></span>
+    <span class="glow" style:transform="scaleX({Math.min(100, Math.max(0, value)) / 100})"></span>
   </span>
   <span class="detail">{detail}</span>
 </div>
@@ -48,7 +48,9 @@
     text-align: right;
   }
 
+  /* Remplissage par l'échelle (pas la largeur) : rien n'est recalculé dans la page. */
   .glow {
-    transition: width 0.4s ease;
+    transform-origin: left;
+    transition: transform var(--duration-move) var(--spring-calm);
   }
 </style>
