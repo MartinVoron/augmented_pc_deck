@@ -17,6 +17,7 @@
     type SortKey,
   } from ".";
   import { poll } from "../../polling";
+  import { fade, slideFrom } from "../../transitions";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -82,8 +83,14 @@
   }}
 />
 
-<div class="backdrop" use:portal>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="processes-title">
+<div class="backdrop" use:portal transition:fade|global>
+  <div
+    class="dialog"
+    role="dialog"
+    transition:slideFrom|global={{ edge: "right" }}
+    aria-modal="true"
+    aria-labelledby="processes-title"
+  >
     <header>
       <h2 id="processes-title">Processus</h2>
       <label class="search">
@@ -182,7 +189,9 @@
     inset: 0;
     z-index: 10;
     display: grid;
-    place-items: center;
+    /* Panneau collé au bord droit, d'où il glisse. */
+    justify-items: end;
+    align-items: stretch;
     padding: 1rem;
     background: rgb(0 0 0 / 55%);
   }
@@ -193,7 +202,7 @@
     gap: 0.6rem;
     width: min(44rem, 100%);
     /* 100 % ne limiterait rien : la grille du fond n'a pas de hauteur fixée. */
-    height: min(36rem, calc(100vh - 2rem));
+    height: calc(100vh - 2rem);
     padding: 1rem;
     border: 1px solid var(--color-border);
     border-radius: var(--tile-radius);

@@ -7,11 +7,16 @@
   import { Palette, Settings, X } from "@lucide/svelte";
   import type { Component } from "svelte";
   import { TILE_KINDS, TILES } from "../../grid/registry";
+  import { popFrom } from "../../transitions";
   import AppearanceSection from "./AppearanceSection.svelte";
   import GeneralSection from "./GeneralSection.svelte";
   import { settings } from "./state.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
+
+  /** Bouton Paramètres qui a ouvert l'écran : l'écran naît de lui. La fermeture est
+      immédiate, pour que les tuiles reviennent sans attendre. */
+  const opener = document.activeElement;
 
   /** Sections fixes, puis une par module qui déclare des réglages dans le registre. */
   const sections: { id: string; label: string; icon: Component; content: Component }[] = [
@@ -27,7 +32,7 @@
   let section = $derived(sections.find((s) => s.id === current)!);
 </script>
 
-<div class="screen">
+<div class="screen" in:popFrom|global={{ from: opener }}>
   <header>
     <h1>Paramètres</h1>
     <button type="button" class="close" aria-label="Fermer les paramètres" onclick={onclose}>

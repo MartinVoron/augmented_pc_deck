@@ -8,6 +8,9 @@
   import { DEFAULT_PLACE, searchPlaces, type Place } from ".";
   import { findTile, updateTile } from "../../grid/state";
   import { settings } from "../settings/state.svelte";
+  import { fade, popFrom } from "../../transitions";
+  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
+  const opener = document.activeElement;
 
   let { tileId, onclose }: { tileId: string; onclose: () => void } = $props();
 
@@ -43,8 +46,14 @@
 
 <svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
 
-<div class="backdrop" use:portal>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="city-title">
+<div class="backdrop" use:portal transition:fade|global>
+  <div
+    class="dialog"
+    role="dialog"
+    transition:popFrom|global={{ from: opener }}
+    aria-modal="true"
+    aria-labelledby="city-title"
+  >
     <header>
       <h2 id="city-title">Ville de la météo</h2>
       <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>

@@ -9,6 +9,9 @@
   import { sanitizePages } from "../grid/layout";
   import { addPage, MAX_PAGE_NAME, PAGE_TEMPLATES, type PageTemplate } from "../grid/pages";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
+  import { fade, popFrom } from "../transitions";
+  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
+  const opener = document.activeElement;
 
   let { onclose, oncreate }: { onclose: () => void; oncreate: (pageId: string) => void } = $props();
 
@@ -32,8 +35,14 @@
 
 <svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
 
-<div class="backdrop" use:portal>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-page-title">
+<div class="backdrop" use:portal transition:fade|global>
+  <div
+    class="dialog"
+    role="dialog"
+    transition:popFrom|global={{ from: opener }}
+    aria-modal="true"
+    aria-labelledby="new-page-title"
+  >
     <form onsubmit={create}>
       <header>
         <h2 id="new-page-title">Nouvelle page</h2>

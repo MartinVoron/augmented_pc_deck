@@ -14,3 +14,27 @@ if (typeof window.matchMedia !== "function") {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// jsdom ne connaît pas non plus `element.animate`, dont se servent les transitions de
+// Svelte : une animation factice qui se termine tout de suite.
+if (typeof Element.prototype.animate !== "function") {
+  Element.prototype.animate = function animate() {
+    const animation = {
+      currentTime: 0,
+      playState: "finished",
+      effect: null,
+      onfinish: null as null | (() => void),
+      oncancel: null,
+      finished: Promise.resolve(),
+      cancel() {},
+      finish() {},
+      play() {},
+      pause() {},
+      reverse() {},
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    setTimeout(() => animation.onfinish?.(), 0);
+    return animation as unknown as Animation;
+  };
+}
