@@ -38,6 +38,9 @@ use crate::window::MAIN;
 mod drag;
 mod hover;
 mod placement;
+mod setting;
+
+use setting::{Change, Order as SettingOrder};
 
 use placement::{Event as PlacementEvent, Order as PlacementOrder, PlacementMachine};
 
@@ -410,45 +413,49 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         }
         (inner.edge, fresh)
     };
-    if previous == next {
-        if fresh && next == DockEdge::None {
-            let _ = window.show();
+    let change = Change {
+        previous,
+        next,
+        fresh,
+        native_wayland: crate::display::native_wayland(),
+    };
+    let entering = match setting::decide(change) {
+        SettingOrder::Keep { show } => {
+            if show {
+                let _ = window.show();
+            }
+            return next != DockEdge::None;
         }
-        return next != DockEdge::None;
-    }
-
-    // Sous Wayland, seule une fenêtre jamais affichée peut se coller au bord, et
-    // une fenêtre collée ne redevient pas ordinaire : pour ancrer ou détacher en
-    // cours de route, la fenêtre est remplacée par une neuve.
-    let crosses = (previous == DockEdge::None) != (next == DockEdge::None);
-    if crosses && crate::display::native_wayland() && !fresh {
-        recreate_window(app, settings.clone());
-        return next != DockEdge::None;
-    }
-    if next == DockEdge::None {
-        let restore = {
-            let mut inner = state.lock();
-            inner.edge = DockEdge::None;
-            inner.expanded = false;
-            inner.generation += 1;
-            inner.restore.take()
-        };
-        let screen = screen_of(&window);
-        let restore = restore.map(|r| keep_visible(&window, r, screen));
-        let position = leave_dock(&window, restore, screen);
-        state
-            .lock()
-            .drag
-            .handle(DragEvent::Settled(position), Instant::now());
-        if fresh {
-            let _ = window.show();
+        SettingOrder::Recreate => {
+            recreate_window(app, settings.clone());
+            return next != DockEdge::None;
         }
-        log::info!("fenêtre détachée du bord de l'écran");
-        emit(app, state.lock().status());
-        return false;
-    }
+        SettingOrder::Undock { show } => {
+            let restore = {
+                let mut inner = state.lock();
+                inner.edge = DockEdge::None;
+                inner.expanded = false;
+                inner.generation += 1;
+                inner.restore.take()
+            };
+            let screen = screen_of(&window);
+            let restore = restore.map(|r| keep_visible(&window, r, screen));
+            let position = leave_dock(&window, restore, screen);
+            state
+                .lock()
+                .drag
+                .handle(DragEvent::Settled(position), Instant::now());
+            if show {
+                let _ = window.show();
+            }
+            log::info!("fenêtre détachée du bord de l'écran");
+            emit(app, state.lock().status());
+            return false;
+        }
+        SettingOrder::Dock { entering } => entering,
+    };
 
-    let generation = if previous == DockEdge::None {
+    let generation = if entering {
         let captured = capture(&window);
         let screen = screen_of(&window);
         enter_dock(&window);
