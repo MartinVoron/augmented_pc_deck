@@ -1,0 +1,41 @@
+/*
+  Animations « Ressort » partagées (voir motion.ts et DESIGN.md). Les durées et les
+  courbes sont les variables --duration-*, --spring et --spring-calm de theme.css.
+  Seules la position, l'échelle et l'opacité bougent ; avec « Réduire les animations »,
+  --motion vaut 0 et les arrivées deviennent de simples fondus.
+*/
+
+/* Arrivée : monte de 10 px et grandit un peu en apparaissant. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+/* Arrivée depuis le bord de l'encoche (rail de l'encoche ouverte). */
+@keyframes enter-slide {
+  from {
+    opacity: 0;
+    transform: translate(var(--enter-x, 0), var(--enter-y, 0));
+  }
+}
+
+/* Mouvement réduit : seulement un fondu. */
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Élément qui arrive en cascade : --i est son rang (0, 1, 2…). */
+.enter-cascade {
+  animation: enter-rise var(--duration-move) var(--spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-cascade {
+    animation-name: enter-fade;
+  }
+}
