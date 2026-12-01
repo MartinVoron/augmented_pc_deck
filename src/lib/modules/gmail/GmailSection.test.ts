@@ -1,11 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GUIDE_URL } from ".";
 import GmailSection from "./GmailSection.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 let email: string | null;
 let finishLogin: (() => void) | null;
@@ -13,29 +16,20 @@ let finishLogin: (() => void) | null;
 beforeEach(() => {
   email = null;
   finishLogin = null;
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command, args) => {
-    const a = args as Record<string, unknown> | undefined;
-    switch (command) {
-      case "gmail_account":
-        return Promise.resolve(email ? { email } : null);
-      case "gmail_connect":
-        if (a?.clientSecret === "mauvais") {
-          return Promise.reject({
-            code: "invalid_input",
-            message: "donnée invalide : l'identifiant OAuth est incorrect",
-          });
-        }
-        // La connexion attend que l'utilisateur ait fini dans le navigateur.
-        return new Promise((resolve) => {
-          finishLogin = () => resolve({ email: "moi@gmail.com" });
-        });
-      case "gmail_disconnect":
-        email = null;
-        return Promise.resolve();
-      default:
-        return Promise.resolve();
-    }
+  backend = useFakeBackend({
+    gmail_account: () => (email ? { email } : null),
+    gmail_connect: ({ clientSecret }) => {
+      if (clientSecret === "mauvais") {
+        return fail("invalid_input", "donnée invalide : l'identifiant OAuth est incorrect");
+      }
+      // La connexion attend que l'utilisateur ait fini dans le navigateur.
+      return new Promise((resolve) => {
+        finishLogin = () => resolve({ email: "moi@gmail.com" });
+      });
+    },
+    gmail_disconnect: () => {
+      email = null;
+    },
   });
 });
 
@@ -54,7 +48,7 @@ describe("GmailSection", () => {
     render(GmailSection);
 
     await fill("GOCSPX-secret");
-    expect(mockedInvoke).toHaveBeenCalledWith("gmail_connect", {
+    expect(backend.callsTo("gmail_connect")).toContainEqual({
       clientId: "123.apps.googleusercontent.com",
       clientSecret: "GOCSPX-secret",
     });
@@ -77,7 +71,7 @@ describe("GmailSection", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: "Guide pas à pas" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", { target: GUIDE_URL, args: "" });
+    expect(backend.callsTo("launcher_launch")).toContainEqual({ target: GUIDE_URL, args: "" });
   });
 });
 
@@ -88,6 +82,6 @@ describe("GmailSection, compte connecté", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: "Se reconnecter" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("gmail_connect", { clientId: "", clientSecret: "" });
+    expect(backend.callsTo("gmail_connect")).toContainEqual({ clientId: "", clientSecret: "" });
   });
 });

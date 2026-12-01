@@ -11,6 +11,8 @@
    Do instead: mettre en forme la documentation à la main ; `npm run lint:front` ne la vérifie pas.
 2. **[2026-11-30] WebKitGTK ignore un `calc()` en pourcentage dans `rgb()`**
    Do instead: écrire les opacités calculées comme des nombres (`0.38`), voir `src/lib/theme.css`.
+3. **[2026-12-01] Un test vitest qui appelle le Rust passe par le faux moteur partagé**
+   Do instead: `vi.mock("@tauri-apps/api/core", …)` puis `useFakeBackend(overrides, config)` (`src/lib/testing/vitest.ts`) ; lire `backend.config` et `backend.callsTo(…)` ; envelopper dans `vi.waitFor` une vérification du DOM qui suit un enregistrement. Pas de `switch (command)` à la main.
 
 ## Shell & Command Reliability
 1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**

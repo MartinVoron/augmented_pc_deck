@@ -1,53 +1,28 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Config } from ".";
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
 import SettingsScreen from "./SettingsScreen.svelte";
 import { loadSettings } from "./state.svelte";
-import { answerUpdate } from "./testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 
-function makeConfig(): Config {
-  return {
-    version: 1,
-    general: { language: "fr", notificationsEnabled: true },
-    window: { alwaysOnTop: false, fullscreen: false },
-    layout: { pages: [] },
-  };
-}
-
-// Faux Rust : répond selon la commande appelée.
-function fakeBackend(command: string, args?: Record<string, unknown>): Promise<unknown> {
-  switch (command) {
-    case "settings_get":
-      return Promise.resolve(makeConfig());
-    case "settings_update":
-      return Promise.resolve(answerUpdate(args));
-    case "window_autostart_get":
-      return Promise.resolve(false);
-    case "window_autostart_set":
-      return Promise.resolve();
-    case "claude_status":
-      return Promise.resolve({
-        server: { state: "listening" },
-        port: 47821,
-        scriptPath: "C:\\deck\\claude-hook.ps1",
-        scriptInstalled: false,
-        settingsSnippet: "{}",
-        settingsFile: "~/.claude/settings.json",
-      });
-    default:
-      return Promise.reject({ code: "other", message: `commande inconnue : ${command}` });
-  }
-}
+let backend: FakeBackend;
 
 describe("SettingsScreen", () => {
   beforeEach(async () => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) =>
-      fakeBackend(command, args as Record<string, unknown>),
+    backend = useFakeBackend(
+      {
+        claude_status: {
+          server: { state: "listening" },
+          port: 47821,
+          scriptPath: "C:\\deck\\claude-hook.ps1",
+          scriptInstalled: false,
+          settingsSnippet: "{}",
+          settingsFile: "~/.claude/settings.json",
+        },
+      },
+      { window: { alwaysOnTop: false, fullscreen: false } },
     );
     await loadSettings();
   });
@@ -68,7 +43,7 @@ describe("SettingsScreen", () => {
     expect((toggle as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(toggle);
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+    expect(backend.callsTo("settings_update")).toContainEqual({
       section: "general",
       value: { language: "fr", notificationsEnabled: false },
     });
@@ -78,7 +53,7 @@ describe("SettingsScreen", () => {
     render(SettingsScreen, { onclose: () => {} });
 
     await fireEvent.click(screen.getByRole("switch", { name: "Toujours au premier plan" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+    expect(backend.callsTo("settings_update")).toContainEqual({
       section: "window",
       value: { alwaysOnTop: true, fullscreen: false },
     });
@@ -86,7 +61,7 @@ describe("SettingsScreen", () => {
     const autostart = screen.getByRole("switch", { name: "Lancer à l'ouverture de la session" });
     await vi.waitFor(() => expect((autostart as HTMLInputElement).disabled).toBe(false));
     await fireEvent.click(autostart);
-    expect(mockedInvoke).toHaveBeenCalledWith("window_autostart_set", { enabled: true });
+    expect(backend.callsTo("window_autostart_set")).toEqual([{ enabled: true }]);
   });
 
   it("affiche la mise en place du hook de Claude", async () => {

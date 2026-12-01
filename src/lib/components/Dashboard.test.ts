@@ -1,23 +1,19 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TileConfig } from "../grid/defaultLayout";
-import type { Config } from "../modules/settings";
 import { loadSettings } from "../modules/settings/state.svelte";
+import type { FakeBackend } from "../testing/fakeBackend";
+import { onePage, useFakeBackend } from "../testing/vitest";
 import Dashboard from "./Dashboard.svelte";
-import { answerUpdate } from "../modules/settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
-
-let startTiles: TileConfig[];
 
 const defaultTiles: TileConfig[] = [
   { id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" },
   { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
 ];
 
-let saved: Config | null;
+let backend: FakeBackend;
 
 /** Titres des tuiles, dans l'ordre de la grille. */
 function tileTitles(): string[] {
@@ -26,28 +22,12 @@ function tileTitles(): string[] {
 
 /** Dernière disposition envoyée au Rust. */
 function savedTiles(): TileConfig[] {
-  return (saved?.layout.pages[0].tiles ?? []) as TileConfig[];
+  return backend.config.layout.pages[0].tiles as TileConfig[];
 }
 
 describe("Dashboard", () => {
   beforeEach(async () => {
-    saved = null;
-    startTiles = defaultTiles;
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "settings_get") {
-        return Promise.resolve({
-          version: 1,
-          general: { language: "fr", notificationsEnabled: true },
-          layout: { pages: [{ id: "page-1", name: "Principal", tiles: startTiles }] },
-        });
-      }
-      if (command === "settings_update") {
-        saved = answerUpdate(args);
-        return Promise.resolve(saved);
-      }
-      return Promise.reject({ code: "other", message: command });
-    });
+    backend = useFakeBackend({}, onePage(defaultTiles));
     await loadSettings();
   });
 
@@ -84,7 +64,7 @@ describe("Dashboard", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Déplacer Minuteurs après" }));
 
     expect(savedTiles().map((t) => t.id)).toEqual(["music-1", "timers-1"]);
-    expect(tileTitles()).toEqual(["Musique", "Minuteurs"]);
+    await vi.waitFor(() => expect(tileTitles()).toEqual(["Musique", "Minuteurs"]));
   });
 
   it("déplace une tuile par glisser-déposer", async () => {
@@ -107,15 +87,18 @@ describe("Dashboard", () => {
     });
 
     expect(savedTiles()[0].size).toBe("2x1");
-    expect(timers.dataset.size).toBe("2x1");
+    await vi.waitFor(() => expect(timers.dataset.size).toBe("2x1"));
   });
 
   it("affiche les options propres à chaque module en mode édition", async () => {
-    startTiles = [
-      { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
-      { id: "weather-1", kind: "weather", title: "Météo", size: "1x1" },
-      { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "1x1" },
-    ];
+    backend = useFakeBackend(
+      {},
+      onePage([
+        { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
+        { id: "weather-1", kind: "weather", title: "Météo", size: "1x1" },
+        { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "1x1" },
+      ]),
+    );
     await loadSettings();
     render(Dashboard, { editing: true });
 

@@ -1,11 +1,10 @@
-import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Config } from "../modules/settings";
 import { loadSettings, settings } from "../modules/settings/state.svelte";
+import type { FakeBackend } from "../testing/fakeBackend";
+import { useFakeBackend } from "../testing/vitest";
 import { dock, watchDock } from "./state.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 
 /** Rappel donné à `listen` : il reçoit les événements du Rust. */
 let handler: ((event: { payload: unknown }) => void) | undefined;
@@ -16,29 +15,14 @@ vi.mock("@tauri-apps/api/event", () => ({
   },
 }));
 
-function makeConfig(edge: "none" | "top"): Config {
-  return {
-    version: 3,
-    general: { language: "fr", notificationsEnabled: true },
-    window: { alwaysOnTop: false, fullscreen: false, dock: edge },
-    layout: { pages: [] },
-  };
-}
-
-let stored: Config;
+let backend: FakeBackend;
 
 describe("watchDock", () => {
   beforeEach(async () => {
-    stored = makeConfig("none");
     handler = undefined;
     dock.edge = "none";
     dock.expanded = false;
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command) => {
-      if (command === "settings_get") return Promise.resolve(stored);
-      if (command === "dock_status") return Promise.resolve({ edge: "none", expanded: false });
-      return Promise.resolve();
-    });
+    backend = useFakeBackend();
     await loadSettings();
   });
 
@@ -65,13 +49,13 @@ describe("watchDock", () => {
   it("suit le bord choisi par le Rust sans relire la configuration", async () => {
     const stop = watchDock();
     await vi.waitFor(() => expect(handler).toBeDefined());
-    mockedInvoke.mockClear();
+    const reads = backend.callsTo("settings_get").length;
 
     // La fenêtre a été lâchée contre le bord haut : le Rust l'a enregistré.
     handler?.({ payload: { edge: "top", expanded: false } });
 
     expect(settings.config?.window.dock).toBe("top");
-    expect(mockedInvoke).not.toHaveBeenCalledWith("settings_get", undefined);
+    expect(backend.callsTo("settings_get")).toHaveLength(reads);
     stop();
   });
 

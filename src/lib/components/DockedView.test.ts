@@ -1,4 +1,3 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,27 +8,31 @@ import { dock } from "../dock/state.svelte";
 import type { TileConfig } from "../grid/defaultLayout";
 import type { Config } from "../modules/settings";
 import { loadSettings } from "../modules/settings/state.svelte";
+import type { FakeBackend, Overrides } from "../testing/fakeBackend";
+import { useFakeBackend } from "../testing/vitest";
 import DockedView from "./DockedView.svelte";
-import { answerUpdate } from "../modules/settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 
 const tiles: TileConfig[] = [
   { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
   { id: "todos-1", kind: "todos", title: "Tâches", size: "2x2" },
 ];
 
-function makeConfig(notchStyle: "logo" | "black" = "logo"): Config {
+function makeConfig(notchStyle: "logo" | "black" = "logo"): Partial<Config> {
   return {
-    version: 3,
-    general: { language: "fr", notificationsEnabled: true },
     window: { alwaysOnTop: false, fullscreen: false, dock: "top", notchStyle },
     layout: { pages: [{ id: "home", name: "Accueil", home: true, tiles }] },
   };
 }
 
-let config: Config;
+let backend: FakeBackend;
+
+/** Faux moteur sans musique en cours, avec `overrides` en plus. */
+async function start(overrides: Overrides = {}, notchStyle: "logo" | "black" = "logo") {
+  backend = useFakeBackend({ music_now_playing: null, ...overrides }, makeConfig(notchStyle));
+  await loadSettings();
+}
 
 function root(): HTMLElement {
   return document.querySelector(".dock") as HTMLElement;
@@ -37,16 +40,9 @@ function root(): HTMLElement {
 
 describe("DockedView", () => {
   beforeEach(async () => {
-    config = makeConfig();
     dock.edge = "top";
     dock.expanded = false;
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
-      return Promise.resolve();
-    });
-    await loadSettings();
+    await start();
   });
 
   it("replié, n'affiche que l'encoche avec le logo", () => {
@@ -61,8 +57,7 @@ describe("DockedView", () => {
   });
 
   it("l'encoche noire n'a pas de logo", async () => {
-    config = makeConfig("black");
-    await loadSettings();
+    await start({}, "black");
     render(DockedView, { pageId: "home", onselect: () => {} });
 
     expect(document.querySelector(".notch img")).toBeNull();
@@ -87,7 +82,7 @@ describe("DockedView", () => {
 
     // Le panneau, plus les oreilles et la marge du rebond.
     const expected = windowForPanel("top", panelLayout(["1x1", "2x2"], "top"));
-    expect(mockedInvoke).toHaveBeenCalledWith("dock_set_panel", {
+    expect(backend.callsTo("dock_set_panel")).toContainEqual({
       width: expected.width,
       height: expected.height,
     });
@@ -95,33 +90,28 @@ describe("DockedView", () => {
     dock.edge = "left";
     await tick();
     const vertical = windowForPanel("left", panelLayout(["1x1", "2x2"], "left"));
-    expect(mockedInvoke).toHaveBeenLastCalledWith("dock_set_panel", {
+    expect(backend.callsTo("dock_set_panel").at(-1)).toEqual({
       width: vertical.width,
       height: vertical.height,
     });
   });
 
   it("montre le morceau en cours dans l'encoche repliée", async () => {
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
-      if (command === "music_now_playing") {
-        return Promise.resolve({
-          title: "Clair de lune",
-          artist: "Debussy",
-          album: "",
-          source: "Spotify",
-          status: "playing",
-          positionMs: 0,
-          durationMs: 300000,
-          updatedAt: 0,
-          thumbnail: null,
-          canPlayPause: true,
-          canNext: true,
-          canPrevious: true,
-        });
-      }
-      return Promise.resolve();
+    await start({
+      music_now_playing: {
+        title: "Clair de lune",
+        artist: "Debussy",
+        album: "",
+        source: "Spotify",
+        status: "playing",
+        positionMs: 0,
+        durationMs: 300000,
+        updatedAt: 0,
+        thumbnail: null,
+        canPlayPause: true,
+        canNext: true,
+        canPrevious: true,
+      },
     });
     render(DockedView, { pageId: "home", onselect: () => {} });
 
@@ -130,27 +120,22 @@ describe("DockedView", () => {
     ).toBeTruthy();
     // L'encoche s'allonge pour la pochette, le titre et l'égaliseur.
     await vi.waitFor(() =>
-      expect(mockedInvoke).toHaveBeenCalledWith("dock_set_notch", { length: NOTCH_ACTIVE_LENGTH }),
+      expect(backend.callsTo("dock_set_notch")).toContainEqual({ length: NOTCH_ACTIVE_LENGTH }),
     );
     expect(document.querySelector(".notch img[src='/favicon.png']")).toBeNull();
   });
 
   it("montre le minuteur qui tourne dans l'encoche repliée", async () => {
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
-      if (command === "timers_list") {
-        return Promise.resolve({
-          "t:1": {
-            name: "Thé",
-            status: "running",
-            durationMs: 180000,
-            remainingMs: 180000,
-            endsAt: Date.now() + 125000,
-          },
-        });
-      }
-      return Promise.resolve(null);
+    await start({
+      timers_list: {
+        "t:1": {
+          name: "Thé",
+          status: "running",
+          durationMs: 180000,
+          remainingMs: 180000,
+          endsAt: Date.now() + 125000,
+        },
+      },
     });
     render(DockedView, { pageId: "home", onselect: () => {} });
 
@@ -176,9 +161,6 @@ describe("DockedView", () => {
     await fireEvent.click(
       screen.getByRole("button", { name: "Détacher la fenêtre du bord de l'écran" }),
     );
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
-      section: "window",
-      value: expect.objectContaining({ dock: "none" }),
-    });
+    await vi.waitFor(() => expect(backend.config.window.dock).toBe("none"));
   });
 });

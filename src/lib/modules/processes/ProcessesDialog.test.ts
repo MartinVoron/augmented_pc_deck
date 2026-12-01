@@ -1,11 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { filterProcesses, sortProcesses, type ProcessInfo } from ".";
 import ProcessesDialog from "./ProcessesDialog.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 const MO = 1024 ** 2;
 
 const list: ProcessInfo[] = [
@@ -23,16 +26,10 @@ function names(): string[] {
 
 describe("ProcessesDialog", () => {
   beforeEach(() => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "processes_list") return Promise.resolve(list);
-      if (command === "processes_kill") {
-        const { name } = args as { name: string };
-        return name === "svchost.exe"
-          ? Promise.reject({ code: "permission_denied", message: "Windows refuse d'arrêter" })
-          : Promise.resolve(null);
-      }
-      return Promise.reject({ code: "other", message: command });
+    backend = useFakeBackend({
+      processes_list: list,
+      processes_kill: ({ name }) =>
+        name === "svchost.exe" ? fail("permission_denied", "Windows refuse d'arrêter") : undefined,
     });
   });
 
@@ -53,10 +50,10 @@ describe("ProcessesDialog", () => {
   it("arrête un processus seulement après confirmation", async () => {
     render(ProcessesDialog, { onclose: () => {} });
     await fireEvent.click(await screen.findByRole("button", { name: "Arrêter chrome.exe" }));
-    expect(mockedInvoke).not.toHaveBeenCalledWith("processes_kill", expect.anything());
+    expect(backend.callsTo("processes_kill")).toEqual([]);
 
     await fireEvent.click(screen.getByRole("button", { name: "Oui, arrêter" }));
-    expect(mockedInvoke).toHaveBeenCalledWith("processes_kill", { pid: 10, name: "chrome.exe" });
+    expect(backend.callsTo("processes_kill")).toContainEqual({ pid: 10, name: "chrome.exe" });
     expect((await screen.findByRole("status")).textContent).toContain("a été arrêté");
   });
 

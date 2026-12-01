@@ -1,68 +1,39 @@
-import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Config } from "../settings";
 import { loadSettings } from "../settings/state.svelte";
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { onePage, useFakeBackend } from "../../testing/vitest";
 import ShortcutsDialog from "./ShortcutsDialog.svelte";
-import { answerUpdate } from "../settings/testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 vi.mock("@tauri-apps/api/webview", () => ({
   getCurrentWebview: () => ({ onDragDropEvent: () => Promise.resolve(() => {}) }),
 }));
-const mockedInvoke = vi.mocked(invoke);
 const mockedOpen = vi.mocked(open);
 
-let saved: Config | null;
+let backend: FakeBackend;
 
 function savedShortcuts() {
-  return saved?.layout.pages[0].tiles[0].shortcuts ?? [];
+  return backend.config.layout.pages[0].tiles[0].shortcuts ?? [];
 }
 
 describe("ShortcutsDialog", () => {
   beforeEach(async () => {
-    saved = null;
-    mockedInvoke.mockReset();
     mockedOpen.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      switch (command) {
-        case "settings_get":
-          return Promise.resolve({
-            version: 1,
-            general: { language: "fr", notificationsEnabled: true },
-            window: { alwaysOnTop: false, fullscreen: false },
-            layout: {
-              pages: [
-                {
-                  id: "page-1",
-                  name: "Principal",
-                  tiles: [
-                    {
-                      id: "launcher-1",
-                      kind: "launcher",
-                      title: "Raccourcis",
-                      size: "2x1",
-                      shortcuts: [
-                        { id: "raccourci-1", name: "Bloc-notes", target: "C:\\notepad.exe" },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          });
-        case "settings_update":
-          saved = answerUpdate(args);
-          return Promise.resolve(saved);
-        case "launcher_icon":
-          return Promise.resolve(null);
-        case "launcher_read_image":
-          return Promise.resolve("data:image/png;base64,AQID");
-      }
-      return Promise.reject({ code: "other", message: command });
-    });
+    backend = useFakeBackend(
+      {},
+      onePage([
+        {
+          id: "launcher-1",
+          kind: "launcher",
+          title: "Raccourcis",
+          size: "2x1",
+          shortcuts: [{ id: "raccourci-1", name: "Bloc-notes", target: "C:\\notepad.exe" }],
+        },
+      ]),
+    );
     await loadSettings();
   });
 
