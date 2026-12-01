@@ -8,14 +8,15 @@ le code gagne et ce document doit être mis à jour.
 
 - **Une grille de tuiles**, façon Stream Deck et widgets de macOS : chaque fonction
   (lanceur, processus, minuteur, tâches, musique, GitHub, Gmail, Claude) vit dans une tuile.
-- **Calme et lisible** : fonds neutres, une seule couleur d'accent par famille de tuiles,
-  pas de décoration gratuite.
+- **Calme et lisible** : fonds neutres, un seul accent, pas de décoration gratuite.
 - **Tout passe par les variables CSS** de `theme.css`. Jamais de couleur, de rayon ou
   d'ombre en dur dans un composant.
 - **Trois thèmes, mêmes variables** : un thème ne fait que redéfinir des variables
   (`data-theme` sur la racine, voir `src/lib/appearance`).
-- **Un seul accent** (cyan) pour les actions et la sélection. Les couleurs de famille
-  (vert, orange, rouge, violet) servent aux icônes des tuiles et aux états.
+- **Un seul accent** (cyan) pour les actions, la sélection et tout l'intérieur des tuiles
+  (`--tile-color` vaut `--color-accent`). La couleur de famille (`--tile-family` : vert,
+  orange, rouge, violet) ne colore que l'icône et le liseré de la tuile ; orange et rouge
+  restent aussi pour les alertes (jauge pleine, phase du Pomodoro).
 - Interface **en français**, textes courts.
 
 ## Thèmes
@@ -43,17 +44,15 @@ La fenêtre ancrée en encoche reste en Sombre.
 | Texte                  | `--color-text`          | `#eceef2` | `#fff`       | `#101218` |
 | Texte secondaire       | `--color-text-muted`    | `#9ba1ac` | blanc 68 %   | `#5a616d` |
 | Accent (cyan)          | `--color-accent`        | `#7ce0ff` | `#7ce0ff`    | `#0a7ea4` |
-| Texte sur l'accent     | `--color-on-accent`     | `#06121a` | `#06121a`    | `#fff`    |
 | Réussite (vert)        | `--color-success`       | `#3ddc84` | `#3ddc84`    | `#18794e` |
 | Avertissement (orange) | `--color-warning`       | `#ffb340` | `#ffb340`    | `#b45309` |
 | Danger (rouge)         | `--color-danger`        | `#ff6961` | `#ff6961`    | `#c8221a` |
-| Texte sur le danger    | `--color-on-danger`     | `#1a0606` | `#1a0606`    | `#fff`    |
 | Violet                 | `--color-purple`        | `#c084fc` | `#c084fc`    | `#7e3fc4` |
 | Messages               | `--color-danger-bg/-text`, `--color-success-bg/-text` | fond teinté + texte contrasté |
 
 Règles :
-- Un bouton plein prend `--color-accent` en fond et `--color-on-accent` pour son texte
-  (`--color-on-danger` pour un bouton de suppression).
+- Pas de bouton plein : un bouton est une touche en relief (`.key`), le bouton principal
+  porte un voyant d'accent (`.key.primary`), un bouton destructeur un texte rouge (`.key.danger`).
 - Rouge réservé aux erreurs et aux actions destructrices, vert aux réussites.
 - Contraste du texte d'au moins 4,5:1 dans les **trois** thèmes : vérifier le Clair,
   le plus exigeant.
@@ -62,6 +61,9 @@ Règles :
 
 - Police : `"Segoe UI Variable Text", "Segoe UI", system-ui`, espacement −0,005em.
 - Base 16px, interligne 1,5.
+- Chiffres géants (horloge, minuteurs, météo, compteurs) : classe `.digits`, police
+  `--font-digits` (Barlow Condensed 600, paquet `@fontsource/barlow-condensed`, importée dans
+  `main.ts` : aucun téléchargement au lancement).
 - Titre de tuile : `--tile-title-size` (0,85rem), couleur `--tile-title-color` (texte secondaire).
 - Pas de texte de contenu sous 12px.
 
@@ -78,12 +80,37 @@ Règles :
 
 ## Profondeur
 
-- Sombre : **plat**, ni ombre ni flou (`--tile-shadow: none`).
+- Sombre : tuiles **plates**, ni ombre ni flou (`--tile-shadow: none`) ; seules les touches
+  et les rainures ont du relief.
 - Clair : ombre douce en deux couches, sans flou.
 - Verre macOS : `--tile-backdrop` (flou + saturation) et `--tile-shadow` (ombre + liseré
   intérieur clair). Le fond `--app-bg` est un dégradé radial violet, rose et sarcelle.
 - Opacités calculées avec `--glass-level` : écrire des nombres (`0.38`), pas des pourcentages
   dans `calc()` — WebKitGTK les ignore dans `rgb()`.
+
+## Touches en relief (`src/lib/keys.css`)
+
+Composants partagés par toute l'interface, réglés par les variables `--key-*`, `--groove-*`
+et `--glow-strength` de `theme.css`. Ne pas recopier ces styles dans un composant : ajouter
+la classe, et ne garder dans le composant que la mise en page (marges, taille dans la tuile).
+
+| Classe              | Rendu                                                                    |
+| ------------------- | ------------------------------------------------------------------------ |
+| `.key`              | touche bombée qui s'enfonce de `--key-press` (2px) au clic               |
+| `.key.primary`      | voyant d'accent devant le texte                                          |
+| `.key.danger`       | texte rouge                                                              |
+| `.key.small`        | touche basse dans une tuile (zone de clic gardée à 44px)                 |
+| `.key.icon`         | touche carrée avec une seule icône (`aria-label` obligatoire)            |
+| `.key.round`        | touche ronde de 44px, icône d'accent (lecture, démarrer)                 |
+| `[aria-pressed="true"]` sur `.key` | reste enfoncée, texte d'accent (compteurs GitHub, durées) |
+| `.groove > .glow`   | jauge : rainure creusée, remplissage lumineux (`--glow-color` pour une alerte) |
+| case à cocher       | creusée, coche d'accent lumineuse (style global, sans classe)            |
+| `Toggle.svelte`     | interrupteur : rainure creusée, bouton bombé, s'allume en accent         |
+| `.led`              | voyant lumineux de la couleur du texte, avant une pastille d'état        |
+| `.digits`           | chiffres géants : Barlow Condensed 600 (embarquée, licence OFL), chiffres de largeur fixe |
+
+Les petits boutons discrets à l'intérieur des listes (actions d'une tâche, actualiser,
+fermer un dialogue) restent plats : la touche est pour les actions principales.
 
 ## Composants
 
@@ -107,5 +134,6 @@ Règles :
   plutôt qu'une valeur en dur.
 - ✅ Tester chaque changement d'interface dans les trois thèmes.
 - ✅ Garder le focus clavier visible, cibles d'au moins 44×44px pour les boutons.
-- ❌ Couleurs en dur, nouvelles polices, ombres dans le thème Sombre.
+- ❌ Couleurs en dur, autre police que celles de `theme.css`, ombre sur les tuiles du
+  thème Sombre (seules les touches et les rainures y ont du relief).
 - ❌ Animations longues : transitions de 150 à 250 ms, et respecter `prefers-reduced-motion`.
