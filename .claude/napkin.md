@@ -15,7 +15,9 @@
    Do instead: `vi.mock("@tauri-apps/api/core", …)` puis `useFakeBackend(overrides, config)` (`src/lib/testing/vitest.ts`) ; lire `backend.config` et `backend.callsTo(…)` ; envelopper dans `vi.waitFor` une vérification du DOM qui suit un enregistrement. Pas de `switch (command)` à la main.
 4. **[2026-12-01] Sous Playwright, l'encoche ouverte reste à sa taille repliée**
    Do instead: le ressort de `DockedView` n'avance pas ; mesurer `.panel` et ses enfants (ils ont leur taille même cachés), et pour une capture forcer `.island { width: var(--panel-width); height: var(--panel-height) }`.
-5. **[2026-12-01] Les transitions Svelte demandent `element.animate`, absent de jsdom**
+5. **[2026-12-01] En mode édition, le contenu des tuiles n'est pas monté**
+   Do instead: dans un test Playwright, vérifier l'effet d'un réglage de tuile (ville, raccourcis) après `page.reload()` : le faux moteur garde la configuration et la page revient hors édition.
+6. **[2026-12-01] Les transitions Svelte demandent `element.animate`, absent de jsdom**
    Do instead: `src/test-setup.ts` fournit une animation factice qui finit tout de suite ; une fenêtre avec `transition:…|global` disparaît donc au tick suivant dans vitest.
 
 ## Shell & Command Reliability
