@@ -1,4 +1,7 @@
-<!-- Interrupteur marche/arrêt accessible (case à cocher avec le rôle « switch »). -->
+<!--
+  Interrupteur marche/arrêt accessible (case à cocher avec le rôle « switch ») :
+  rainure creusée qui s'allume en accent, bouton en relief.
+-->
 <script lang="ts">
   interface Props {
     label: string;
@@ -39,25 +42,33 @@
     height: 1.4rem;
     margin: 0;
     border-radius: 999px;
-    background: var(--color-border);
+    background: var(--groove-bg);
+    box-shadow: var(--groove-shadow);
     cursor: pointer;
-    transition: background-color 0.15s;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
   }
 
   input::after {
     content: "";
     position: absolute;
-    top: 0.2rem;
-    left: 0.2rem;
-    width: 1rem;
-    height: 1rem;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid var(--key-border);
     border-radius: 50%;
-    background: var(--color-text);
+    background: var(--key-bg);
+    box-shadow: var(--key-shadow);
     transition: transform 0.15s;
   }
 
   input:checked {
     background: var(--color-accent);
+    box-shadow:
+      var(--groove-shadow),
+      0 0 10px color-mix(in srgb, var(--color-accent) var(--glow-strength), transparent);
   }
 
   input:checked::after {
