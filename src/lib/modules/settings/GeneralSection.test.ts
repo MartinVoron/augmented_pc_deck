@@ -1,30 +1,18 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Config } from ".";
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
 import GeneralSection from "./GeneralSection.svelte";
 import { loadSettings } from "./state.svelte";
-import { answerUpdate } from "./testing";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
 
-const config: Config = {
-  version: 3,
-  general: { language: "fr", notificationsEnabled: true },
-  window: { alwaysOnTop: false, fullscreen: false },
-  layout: { pages: [] },
-};
+let backend: FakeBackend;
 
 describe("GeneralSection : encoche", () => {
   beforeEach(async () => {
-    mockedInvoke.mockReset();
-    mockedInvoke.mockImplementation((command, args) => {
-      if (command === "settings_get") return Promise.resolve(config);
-      if (command === "settings_update") return Promise.resolve(answerUpdate(args));
-      if (command === "window_autostart_get") return Promise.resolve(false);
-      return Promise.resolve();
-    });
+    // Fenêtre jamais ancrée : les réglages de l'encoche gardent leur valeur par défaut.
+    backend = useFakeBackend({}, { window: { alwaysOnTop: false, fullscreen: false } });
     await loadSettings();
   });
 
@@ -44,7 +32,7 @@ describe("GeneralSection : encoche", () => {
       target: { value: "left" },
     });
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+    expect(backend.callsTo("settings_update")).toContainEqual({
       section: "window",
       value: { alwaysOnTop: false, fullscreen: false, dock: "left" },
     });
@@ -59,7 +47,7 @@ describe("GeneralSection : encoche", () => {
     expect((toggle as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(toggle);
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+    expect(backend.callsTo("settings_update")).toContainEqual({
       section: "window",
       value: { alwaysOnTop: false, fullscreen: false, dockOnDrag: false },
     });
@@ -72,7 +60,7 @@ describe("GeneralSection : encoche", () => {
       target: { value: "black" },
     });
 
-    expect(mockedInvoke).toHaveBeenCalledWith("settings_update", {
+    expect(backend.callsTo("settings_update")).toContainEqual({
       section: "window",
       value: { alwaysOnTop: false, fullscreen: false, notchStyle: "black" },
     });
