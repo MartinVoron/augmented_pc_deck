@@ -6,6 +6,7 @@
   - En mode édition : nombre de tuiles par page et bouton « Nouvelle page ».
   - `thin` : rail vertical fin, en icônes seules (panneau de l'encoche).
   - `actions` : boutons placés au bout du rail (disposition, paramètres, Détacher…).
+  - La pastille de la page active glisse d'une page à l'autre (ressort, transform seul).
 -->
 <script lang="ts">
   import { House, Plus } from "@lucide/svelte";
@@ -43,6 +44,37 @@
     if (!editing) creating = false;
   });
 
+  /** Liste des pages, et place de la pastille sous la page active. */
+  let list = $state<HTMLElement>();
+  let pill = $state<{ x: number; y: number; width: number; height: number } | null>(null);
+  /** La pastille glisse seulement une fois posée : pas de glissement depuis le coin. */
+  let pillReady = $state(false);
+
+  $effect(() => {
+    const id = current.id;
+    void editing;
+    void compact;
+    void pages.length;
+    if (!list) return;
+    const measure = () => {
+      const tab = document.getElementById(`tab-${id}`);
+      if (!tab || tab.offsetWidth === 0) return;
+      pill = {
+        x: tab.offsetLeft,
+        y: tab.offsetTop,
+        width: tab.offsetWidth,
+        height: tab.offsetHeight,
+      };
+      requestAnimationFrame(() => (pillReady = true));
+    };
+    void tick().then(measure);
+    // La taille du rail change (fenêtre redimensionnée, nom de page) : on remesure.
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => observer.disconnect();
+  });
+
   /** Flèches pour passer d'une page à l'autre, dans les deux sens du rail. */
   function onkeydown(event: KeyboardEvent) {
     const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
@@ -59,13 +91,25 @@
 <nav class="rail" data-edge={edge} data-compact={compact || undefined} aria-label="Pages">
   {#if editing || pages.length > 1}
     <div
+      bind:this={list}
       class="pages"
+      data-pill={pill ? "" : undefined}
       role="tablist"
       aria-label="Pages de tuiles"
       aria-orientation={vertical ? "vertical" : "horizontal"}
       tabindex="-1"
       {onkeydown}
     >
+      {#if pill}
+        <span
+          class="pill"
+          data-ready={pillReady || undefined}
+          aria-hidden="true"
+          style:width="{pill.width}px"
+          style:height="{pill.height}px"
+          style:transform="translate({pill.x}px, {pill.y}px)"
+        ></span>
+      {/if}
       {#each pages as page (page.id)}
         <button
           type="button"
@@ -143,6 +187,7 @@
   }
 
   .pages {
+    position: relative;
     display: flex;
     flex: 1;
     gap: 0.25rem;
@@ -223,6 +268,39 @@
   [role="tab"][aria-selected="true"]:hover {
     background: var(--tab-active-bg);
     color: var(--tab-active-color);
+  }
+
+  /* Pastille de la page active, sous les boutons : elle glisse d'une page à l'autre.
+     Tant qu'elle n'est pas mesurée, l'onglet actif garde son propre fond. */
+  .pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border: 1px solid var(--tab-active-border);
+    border-radius: calc(var(--rail-radius) - var(--tabs-padding));
+    background: var(--tab-active-bg);
+    box-shadow: var(--tab-active-shadow);
+    pointer-events: none;
+  }
+
+  [data-compact] .pill {
+    border-radius: 999px;
+  }
+
+  .pill[data-ready] {
+    transition: transform var(--duration-move) var(--spring);
+  }
+
+  .pages > :global(button) {
+    z-index: 1;
+  }
+
+  [data-pill] [role="tab"][aria-selected="true"],
+  [data-pill] [role="tab"][aria-selected="true"]:hover {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
   }
 
   .glyph {
