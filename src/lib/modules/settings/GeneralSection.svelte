@@ -124,6 +124,9 @@
     disabled={autostart === null}
     onchange={changeAutostart}
   />
+  <p class="hint">
+    L'application démarre alors dans la zone de notification, sans ouvrir la fenêtre.
+  </p>
   {#if autostartError}<p class="hint" role="alert">{autostartError}</p>{/if}
 {/if}
 

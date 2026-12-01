@@ -142,7 +142,9 @@ Les réglages et la disposition des tuiles sont enregistrés dans
 - La taille, la position et l'écran de la fenêtre sont retenus d'un lancement à l'autre
   (pratique pour la laisser sur un second écran).
 - Paramètres > Général > Fenêtre : « Toujours au premier plan » et « Plein écran ».
-- Paramètres > Général > Démarrage : « Lancer à l'ouverture de la session ».
+- Paramètres > Général > Démarrage : « Lancer à l'ouverture de la session ». L'application
+  démarre alors masquée dans la zone de notification ; un lancement depuis le menu Démarrer
+  affiche la fenêtre.
 - La barre de titre de Windows est remplacée par une barre sombre avec trois ronds :
   rouge pour fermer, jaune pour réduire, vert pour agrandir. On déplace la fenêtre en
   la tenant par cette barre, et un double-clic l'agrandit.
