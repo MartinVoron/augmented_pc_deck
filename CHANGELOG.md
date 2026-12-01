@@ -4,6 +4,18 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.7.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.6.0...v0.7.0) - 2026-12-01
+
+### Nouveautés
+
+- **interface :** ajouter les initiales d'une page pour le rail ([b0a44e7](https://github.com/MartinVoron/augmented_pc_deck/commit/b0a44e7d1308b57a7e1bce1247f6b24b84cb04ae))
+- **interface :** remplacer les onglets par un rail latéral ([b8ea363](https://github.com/MartinVoron/augmented_pc_deck/commit/b8ea36345e8b6223a10719ec327f8f1a08374817))
+- **interface :** ajouter les touches en relief partagées ([d1e1131](https://github.com/MartinVoron/augmented_pc_deck/commit/d1e11319cf712ad6ad33ba83a4ba731d6a867dd2))
+- **interface :** ajouter les courbes et durées du mouvement ressort ([7e402c6](https://github.com/MartinVoron/augmented_pc_deck/commit/7e402c619d383f04538543b77460ce4e7abd84b0))
+- **interface :** faire arriver les tuiles en cascade ([19e70ad](https://github.com/MartinVoron/augmented_pc_deck/commit/19e70adb4698c18fab9438554d8f95cc9d37abb9))
+- **interface :** faire glisser la pastille du rail ([b6b5bdc](https://github.com/MartinVoron/augmented_pc_deck/commit/b6b5bdc9ab47317d14262b52adba354ccd4c07db))
+- **interface :** faire naître les fenêtres du bouton qui les ouvre ([2697ee5](https://github.com/MartinVoron/augmented_pc_deck/commit/2697ee5fa09af80f0d9acf48620ac85e4cdc6324))
+
 ## [0.6.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.5.0...v0.6.0) - 2026-12-01
 
 ### Nouveautés
