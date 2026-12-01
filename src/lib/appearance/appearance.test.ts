@@ -4,29 +4,36 @@ import {
   applyToDocument,
   clampBlur,
   DEFAULT_APPEARANCE,
-  resolveScheme,
+  resolveTheme,
   sanitizeAppearance,
 } from ".";
 
 describe("apparence", () => {
-  it("prend le thème Classique pour une ancienne configuration", () => {
+  it("prend le thème Sombre pour une configuration absente ou inconnue", () => {
     expect(sanitizeAppearance(undefined)).toEqual(DEFAULT_APPEARANCE);
-    expect(sanitizeAppearance({ theme: "neon" as never, mode: "sepia" as never })).toEqual(
-      DEFAULT_APPEARANCE,
-    );
+    expect(DEFAULT_APPEARANCE.theme).toBe("dark");
+    expect(sanitizeAppearance({ theme: "neon", mode: "sepia" })).toEqual(DEFAULT_APPEARANCE);
   });
 
-  it("garde le Classique en sombre, quel que soit le mode", () => {
-    const classic = { ...DEFAULT_APPEARANCE, mode: "light" as const };
-    expect(resolveScheme(classic, false)).toBe("dark");
+  it("passe les anciens thèmes au thème le plus proche", () => {
+    expect(sanitizeAppearance({ theme: "classic", mode: "light" }).theme).toBe("dark");
+    expect(sanitizeAppearance({ theme: "glass", mode: "dark" }).theme).toBe("glass");
+    expect(sanitizeAppearance({ theme: "glass", mode: "system" }).theme).toBe("glass");
+    expect(sanitizeAppearance({ theme: "glass", mode: "light" }).theme).toBe("light");
   });
 
-  it("suit Windows en mode « Comme Windows »", () => {
-    const glass = { theme: "glass" as const, mode: "system" as const, blur: 100 };
-    expect(resolveScheme(glass, true)).toBe("dark");
-    expect(resolveScheme(glass, false)).toBe("light");
-    expect(resolveScheme({ ...glass, mode: "light" }, true)).toBe("light");
-    expect(resolveScheme({ ...glass, mode: "dark" }, false)).toBe("dark");
+  it("n'enregistre plus le mode clair ou sombre", () => {
+    expect(sanitizeAppearance({ theme: "glass", mode: "dark", blur: 30 })).toEqual({
+      theme: "glass",
+      blur: 30,
+    });
+  });
+
+  it("suit Windows avec « Comme Windows »", () => {
+    const system = { theme: "system" as const, blur: 100 };
+    expect(resolveTheme(system, true)).toBe("dark");
+    expect(resolveTheme(system, false)).toBe("light");
+    expect(resolveTheme({ ...system, theme: "glass" }, false)).toBe("glass");
   });
 
   it("garde le niveau de flou entre 0 et 100, 100 par défaut", () => {
@@ -38,17 +45,22 @@ describe("apparence", () => {
     expect(sanitizeAppearance({ theme: "glass", blur: 30 }).blur).toBe(30);
   });
 
-  it("transmet le niveau de flou choisi", () => {
+  it("affiche le Verre macOS en sombre et le Clair en clair", () => {
     expect(appliedAppearance({ theme: "glass", blur: 40 }, false, false)).toEqual({
       theme: "glass",
-      scheme: "light",
+      scheme: "dark",
       blur: 40,
+    });
+    expect(appliedAppearance({ theme: "light" }, true, false)).toEqual({
+      theme: "light",
+      scheme: "light",
+      blur: 100,
     });
   });
 
-  it("revient au Classique quand la fenêtre est ancrée en encoche", () => {
-    expect(appliedAppearance({ theme: "glass", mode: "light", blur: 0 }, false, true)).toEqual({
-      theme: "classic",
+  it("revient au Sombre quand la fenêtre est ancrée en encoche", () => {
+    expect(appliedAppearance({ theme: "light", blur: 0 }, false, true)).toEqual({
+      theme: "dark",
       scheme: "dark",
       blur: 100,
     });
@@ -56,13 +68,13 @@ describe("apparence", () => {
 
   it("pose les attributs lus par theme.css", () => {
     const root = document.createElement("html");
-    applyToDocument(root, { theme: "glass", scheme: "light", blur: 40 });
-    expect(root.dataset.theme).toBe("glass");
+    applyToDocument(root, { theme: "light", scheme: "light", blur: 40 });
+    expect(root.dataset.theme).toBe("light");
     expect(root.dataset.scheme).toBe("light");
     expect(root.style.getPropertyValue("--glass-level")).toBe("0.4");
 
-    applyToDocument(root, { theme: "classic", scheme: "dark", blur: 100 });
-    expect(root.dataset.theme).toBe("classic");
+    applyToDocument(root, { theme: "glass", scheme: "dark", blur: 100 });
+    expect(root.dataset.theme).toBe("glass");
     expect(root.style.getPropertyValue("--glass-level")).toBe("1");
   });
 });

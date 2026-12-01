@@ -184,7 +184,7 @@
   .primary {
     border-color: var(--color-accent);
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-accent);
   }
 
   .link {

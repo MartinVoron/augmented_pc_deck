@@ -21,8 +21,8 @@
    Do instead: créer issues et PR avec `gh`, en français ; voir `docs/agents/issue-tracker.md`.
 
 ## Domain Behavior Guardrails
-1. **[2026-11-30] Pas de valeur visuelle en dur**
-   Do instead: utiliser les variables de `theme.css` et vérifier les thèmes Classique, Verre sombre et Verre clair.
+1. **[2026-12-01] Pas de valeur visuelle en dur**
+   Do instead: utiliser les variables de `theme.css` et vérifier les thèmes Sombre, Verre macOS et Clair.
 
 ## User Directives
 1. **[2026-11-30] Tout en français, simple et lisible**

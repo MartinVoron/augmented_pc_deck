@@ -327,7 +327,7 @@
   button.danger {
     border-color: var(--color-danger);
     background: var(--color-danger);
-    color: #fff;
+    color: var(--color-on-danger);
   }
 
   .icon-button {

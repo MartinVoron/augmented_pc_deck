@@ -1,176 +1,166 @@
 /*
   Palette et dimensions communes de l'interface.
   Tous les composants utilisent ces variables plutôt que des couleurs en dur.
-  Ce bloc est le thème « Classique » (sombre) ; les autres thèmes, plus bas,
-  ne font que redéfinir des variables (attributs data-theme et data-scheme
-  posés sur la racine, voir src/lib/appearance).
+  Ce bloc est le thème « Sombre » ; les thèmes « Verre macOS » et « Clair », plus bas,
+  ne font que redéfinir des variables (attribut data-theme posé sur la racine,
+  voir src/lib/appearance).
 */
 :root {
   color-scheme: dark;
 
   /* Fonds, du plus sombre au plus clair */
-  --color-bg: #121418;
-  --color-surface: #1c1f25;
-  --color-surface-hover: #242830;
-  --color-border: #2e333c;
+  --color-bg: #0a0b0e;
+  --color-surface: #14161b;
+  --color-surface-hover: #1c1f26;
+  --color-border: #262a33;
 
   /* Texte */
-  --color-text: #e6e8eb;
-  --color-text-muted: #9aa0a6;
+  --color-text: #eceef2;
+  --color-text-muted: #9ba1ac;
 
-  /* Couleurs d'accent, une par famille de tuiles */
-  --color-accent: #4f8cff;
-  --color-success: #34c759;
-  --color-warning: #ff9f0a;
-  --color-danger: #ff5c5c;
-  --color-purple: #bf5af2;
+  /* Accent unique (cyan) et texte posé dessus */
+  --color-accent: #7ce0ff;
+  --color-on-accent: #06121a;
+
+  /* Couleurs des familles de tuiles (icônes) et des états */
+  --color-success: #3ddc84;
+  --color-warning: #ffb340;
+  --color-danger: #ff6961;
+  --color-on-danger: #1a0606;
+  --color-purple: #c084fc;
 
   /* Messages d'erreur et de réussite (fond et texte) */
-  --color-danger-bg: #2a1a1a;
-  --color-danger-text: #f1c4c4;
-  --color-success-bg: #1a2a1f;
-  --color-success-text: #bfe8c9;
+  --color-danger-bg: #2a1517;
+  --color-danger-text: #ffc2bd;
+  --color-success-bg: #12261b;
+  --color-success-text: #b9f0cc;
 
   /* Grille de tuiles */
   --tile-unit: 140px;
   --tile-gap: 12px;
-  --tile-radius: 14px;
+  --tile-radius: 18px;
 
-  /* Fond de la fenêtre, barre de titre */
-  --app-bg: var(--color-bg);
-  --titlebar-bg: var(--color-bg);
-  --titlebar-border: var(--color-border);
+  /* Fond de la fenêtre (une lueur violette très discrète), barre de titre */
+  --app-bg:
+    radial-gradient(60% 70% at 10% 0%, rgb(107 47 208 / 16%) 0%, transparent 70%), var(--color-bg);
+  --titlebar-bg: transparent;
+  --titlebar-border: transparent;
 
-  /* Tuiles : fond, bordure, bandeau de couleur en haut, ombre, flou */
+  /* Tuiles : fond, bordure, liseré du haut, ombre, flou */
   --tile-bg: var(--color-surface);
   --tile-bg-hover: var(--color-surface-hover);
   --tile-border: var(--color-border);
-  --tile-accent-width: 3px;
+  --tile-accent-width: 1px;
+  --tile-accent-color: var(--tile-border);
   --tile-shadow: none;
   --tile-backdrop: none;
-  --tile-title-size: 0.9rem;
-  --tile-title-color: inherit;
+  --tile-title-size: 0.85rem;
+  --tile-title-color: var(--color-text-muted);
   --tile-title-transform: none;
   --tile-title-spacing: normal;
 
-  /* Onglets des pages */
-  --tabs-bg: transparent;
-  --tabs-padding: 0;
-  --tabs-radius: 0;
+  /* Onglets des pages : pilule contrastée pour la page active */
+  --tabs-bg: var(--color-surface);
+  --tabs-padding: 4px;
+  --tabs-radius: 999px;
   --tab-radius: 999px;
-  --tab-active-bg: var(--color-surface);
-  --tab-active-border: var(--color-border);
+  --tab-active-bg: var(--color-text);
+  --tab-active-color: var(--color-bg);
+  --tab-active-border: transparent;
   --tab-active-shadow: none;
-  --tab-hover-bg: var(--color-surface);
+  --tab-hover-bg: var(--color-surface-hover);
 
   /* Boutons du bas de la fenêtre */
-  --button-bg: transparent;
-  --button-radius: 0.5rem;
+  --button-bg: var(--color-surface);
+  --button-radius: 999px;
 
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
+  letter-spacing: -0.005em;
   color: var(--color-text);
   background: var(--app-bg);
 }
 
 /*
-  Thème « Verre » : tuiles translucides et floutées sur un fond coloré,
-  façon widgets de macOS. Existe en sombre et en clair.
+  Thème « Verre macOS » : fond « Verre ambiant » profond et coloré, tuiles en verre fumé
+  floutées. Toujours sombre.
 */
 :root[data-theme="glass"] {
-  --tile-radius: 22px;
-  --tile-gap: 14px;
-  --tile-accent-width: 1px;
+  color-scheme: dark;
   /* Niveau de flou de 0 à 1, réglé dans Paramètres → Apparence (1 par défaut).
      Les opacités calculées avec lui restent des nombres (0,38 et non 38 %) :
      WebKitGTK ignore un calc() en pourcentage dans rgb(). */
   --glass-level: 1;
-  --tile-backdrop: blur(calc(var(--glass-level) * 36px))
-    saturate(calc(1 + var(--glass-level) * 0.8));
-  --tile-title-size: 0.75rem;
-  --tile-title-transform: uppercase;
-  --tile-title-spacing: 0.05em;
-  --titlebar-border: transparent;
-  --tabs-padding: 3px;
-  --tabs-radius: 12px;
-  --tab-radius: 9px;
-  --tab-active-border: transparent;
-  --button-radius: 999px;
 
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  letter-spacing: -0.01em;
-}
-
-:root[data-theme="glass"][data-scheme="dark"] {
-  color-scheme: dark;
-  --color-bg: rgb(0 0 0 / 22%);
-  --color-surface: #1f1b30;
-  --color-surface-hover: rgb(255 255 255 / 12%);
-  --color-border: rgb(255 255 255 / 14%);
+  --color-bg: #0b0a14;
+  --color-surface: #1a1726;
+  --color-surface-hover: rgb(255 255 255 / 10%);
+  --color-border: rgb(255 255 255 / 12%);
   --color-text: #fff;
-  --color-text-muted: rgb(235 235 245 / 65%);
-  --color-accent: #0a84ff;
-  --color-success: #30d158;
-  --color-warning: #ffd60a;
-  --color-danger: #ff453a;
-  --color-purple: #bf5af2;
-  --color-danger-bg: rgb(255 69 58 / 16%);
-  --color-danger-text: #ffb4ae;
-  --color-success-bg: rgb(48 209 88 / 16%);
-  --color-success-text: #b5f0c4;
+  --color-text-muted: rgb(235 235 245 / 68%);
 
   --app-bg:
-    radial-gradient(60% 70% at 10% 10%, #e0568a 0%, transparent 60%),
-    radial-gradient(50% 60% at 90% 15%, #4f6cf0 0%, transparent 60%),
-    radial-gradient(70% 70% at 70% 100%, #10a88c 0%, transparent 60%),
-    radial-gradient(60% 60% at 15% 95%, #8a4ff0 0%, transparent 60%), #1b1533;
-  --titlebar-bg: transparent;
-  --tile-bg: rgb(30 28 48 / calc(0.06 + var(--glass-level) * 0.32));
-  --tile-bg-hover: rgb(40 38 62 / calc(0.1 + var(--glass-level) * 0.34));
-  --tile-border: rgb(255 255 255 / 16%);
-  --tile-accent-color: rgb(255 255 255 / 30%);
-  --tile-shadow: 0 10px 40px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 10%);
-  --tile-title-color: rgb(255 255 255 / 72%);
-  --tabs-bg: rgb(0 0 0 / 22%);
-  --tab-active-bg: rgb(255 255 255 / 20%);
-  --tab-active-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+    radial-gradient(55% 65% at 8% 8%, #6b2fd0 0%, transparent 62%),
+    radial-gradient(45% 60% at 95% 5%, #c2356f 0%, transparent 60%),
+    radial-gradient(65% 70% at 70% 105%, #0c8a8a 0%, transparent 62%),
+    radial-gradient(50% 55% at 10% 100%, #3a1d8f 0%, transparent 60%), var(--color-bg);
+
+  --tile-radius: 22px;
+  --tile-gap: 14px;
+  --tile-bg: rgb(12 10 24 / calc(0.2 + var(--glass-level) * 0.38));
+  --tile-bg-hover: rgb(28 24 48 / calc(0.26 + var(--glass-level) * 0.36));
+  --tile-border: rgb(255 255 255 / 9%);
+  --tile-accent-color: rgb(255 255 255 / 16%);
+  --tile-shadow: 0 10px 30px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --tile-backdrop: blur(calc(var(--glass-level) * 28px))
+    saturate(calc(1 + var(--glass-level) * 0.6));
+
+  --tabs-bg: rgb(0 0 0 / 35%);
+  --tab-active-bg: #fff;
+  --tab-active-color: var(--color-bg);
   --tab-hover-bg: rgb(255 255 255 / 10%);
-  --button-bg: rgb(255 255 255 / 12%);
+  --button-bg: rgb(255 255 255 / 10%);
 }
 
-:root[data-theme="glass"][data-scheme="light"] {
+/* Thème « Clair » : fond pâle légèrement teinté, tuiles blanches opaques. */
+:root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: rgb(118 118 128 / 12%);
-  --color-surface: #fbfbfd;
-  --color-surface-hover: rgb(0 0 0 / 6%);
-  --color-border: rgb(0 0 0 / 10%);
-  --color-text: #1d1d1f;
-  --color-text-muted: #6e6e73;
-  --color-accent: #007aff;
-  --color-success: #248a3d;
-  --color-warning: #c93400;
-  --color-danger: #d70015;
-  --color-purple: #8944ab;
-  --color-danger-bg: rgb(255 59 48 / 12%);
-  --color-danger-text: #b3261e;
-  --color-success-bg: rgb(52 199 89 / 14%);
-  --color-success-text: #1e6b31;
+
+  --color-bg: #eef0f4;
+  --color-surface: #fff;
+  --color-surface-hover: #f4f5f8;
+  --color-border: rgb(16 24 40 / 10%);
+  --color-text: #101218;
+  --color-text-muted: #5a616d;
+
+  /* Couleurs assombries pour garder un contraste de 4,5:1 sur fond blanc */
+  --color-accent: #0a7ea4;
+  --color-on-accent: #fff;
+  --color-success: #18794e;
+  --color-warning: #b45309;
+  --color-danger: #c8221a;
+  --color-on-danger: #fff;
+  --color-purple: #7e3fc4;
+
+  --color-danger-bg: rgb(200 34 26 / 10%);
+  --color-danger-text: #9f1c15;
+  --color-success-bg: rgb(24 121 78 / 12%);
+  --color-success-text: #145c3b;
 
   --app-bg:
-    radial-gradient(50% 60% at 0% 0%, #ffd3e6 0%, transparent 70%),
-    radial-gradient(50% 60% at 100% 10%, #cfe0ff 0%, transparent 70%),
-    radial-gradient(60% 60% at 60% 100%, #d2f3e8 0%, transparent 70%), #f2f2f7;
-  --titlebar-bg: transparent;
-  --tile-bg: rgb(255 255 255 / calc(0.14 + var(--glass-level) * 0.54));
-  --tile-bg-hover: rgb(255 255 255 / calc(0.24 + var(--glass-level) * 0.58));
-  --tile-border: rgb(255 255 255 / 85%);
-  --tile-accent-color: rgb(255 255 255 / 95%);
-  --tile-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 12px 32px rgb(0 0 0 / 8%);
-  --tile-title-color: #3a3a3c;
-  --tabs-bg: rgb(118 118 128 / 12%);
-  --tab-active-bg: #fff;
-  --tab-active-shadow: 0 3px 8px rgb(0 0 0 / 12%), 0 0 1px rgb(0 0 0 / 10%);
-  --tab-hover-bg: rgb(0 0 0 / 5%);
-  --button-bg: rgb(255 255 255 / 70%);
+    radial-gradient(55% 60% at 5% 0%, #e6dcff 0%, transparent 65%),
+    radial-gradient(50% 60% at 100% 0%, #ffdbe8 0%, transparent 65%),
+    radial-gradient(60% 60% at 70% 110%, #d3f4f1 0%, transparent 65%), var(--color-bg);
+
+  --tile-bg: var(--color-surface);
+  --tile-bg-hover: #fbfbfd;
+  --tile-border: rgb(16 24 40 / 8%);
+  --tile-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 6px 20px rgb(16 24 40 / 6%);
+
+  --tabs-bg: rgb(16 24 40 / 6%);
+  --tab-active-bg: var(--color-text);
+  --tab-active-color: #fff;
+  --tab-hover-bg: rgb(16 24 40 / 6%);
+  --button-bg: var(--color-surface);
 }
