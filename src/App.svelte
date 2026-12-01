@@ -4,7 +4,8 @@
   import Dashboard from "./lib/components/Dashboard.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
   import { dock, watchDock } from "./lib/dock/state.svelte";
-  import PageTabs from "./lib/components/PageTabs.svelte";
+  import PageActions from "./lib/components/PageActions.svelte";
+  import Rail from "./lib/components/Rail.svelte";
   import { pageToShow, sanitizePages } from "./lib/grid/layout";
   import TitleBar from "./lib/components/TitleBar.svelte";
   import { getAppVersion } from "./lib/modules/app";
@@ -20,6 +21,12 @@
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
   let currentPageId = $derived(pageToShow(pages, pageId).id);
+
+  /** Affiche une page, en quittant les paramètres s'ils sont ouverts. */
+  function selectPage(id: string) {
+    pageId = id;
+    showSettings = false;
+  }
 
   // Vérifie que l'interface et le Rust communiquent bien.
   getAppVersion()
@@ -52,44 +59,55 @@
         <button type="button" onclick={() => (dock.refused = false)}>OK</button>
       </p>
     {/if}
-    <div class="content">
-      {#if showSettings}
-        <SettingsScreen onclose={() => (showSettings = false)} />
-      {:else}
-        <main>
-          {#if editing || pages.length > 1}
-            <PageTabs currentId={currentPageId} {editing} onselect={(id) => (pageId = id)} />
-          {/if}
-          <Dashboard {editing} pageId={currentPageId} />
+    <div class="body">
+      <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
+      <Rail edge="left" currentId={currentPageId} {editing} onselect={selectPage}>
+        {#snippet actions()}
+          <button
+            type="button"
+            aria-label={editing ? undefined : "Modifier la disposition"}
+            aria-pressed={editing}
+            onclick={() => {
+              editing = !editing;
+              showSettings = false;
+            }}
+          >
+            {#if editing}
+              <Check size={18} /> Terminé
+            {:else}
+              <LayoutGrid size={18} /> Disposition
+            {/if}
+          </button>
+          <button
+            type="button"
+            aria-label="Ouvrir les paramètres"
+            onclick={() => (showSettings = true)}
+          >
+            <Settings size={18} />
+            Paramètres
+          </button>
+        {/snippet}
+      </Rail>
+      <div class="content">
+        {#if showSettings}
+          <SettingsScreen onclose={() => (showSettings = false)} />
+        {:else}
+          <main>
+            {#if editing}
+              <PageActions currentId={currentPageId} onselect={selectPage} />
+            {/if}
+            <Dashboard {editing} pageId={currentPageId} />
 
-          <footer>
-            <span>
+            <footer>
               {#if version}
                 Augmented PC Deck {version}
               {:else if error}
                 Le moteur Tauri n'est pas joignable : {error}
               {/if}
-            </span>
-            <span class="buttons">
-              <button type="button" aria-pressed={editing} onclick={() => (editing = !editing)}>
-                {#if editing}
-                  <Check size={16} /> Terminé
-                {:else}
-                  <LayoutGrid size={16} /> Modifier la disposition
-                {/if}
-              </button>
-              <button
-                type="button"
-                aria-label="Ouvrir les paramètres"
-                onclick={() => (showSettings = true)}
-              >
-                <Settings size={16} />
-                Paramètres
-              </button>
-            </span>
-          </footer>
-        </main>
-      {/if}
+            </footer>
+          </main>
+        {/if}
+      </div>
     </div>
   </div>
 {/if}
@@ -124,9 +142,19 @@
     height: 100%;
   }
 
-  .content {
+  .body {
+    display: flex;
     flex: 1;
     min-height: 0;
+  }
+
+  .body > :global(.rail) {
+    margin: var(--tile-gap) 0 var(--tile-gap) var(--tile-gap);
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
     overflow: auto;
   }
 
@@ -137,41 +165,9 @@
   }
 
   footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
     margin-top: auto;
     padding: 0.5rem var(--tile-gap);
     color: var(--color-text-muted);
     font-size: 0.75rem;
-  }
-
-  footer button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--button-radius);
-    background: var(--button-bg);
-    color: var(--color-text-muted);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  footer button[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    color: var(--color-text);
-  }
-
-  footer button:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-text);
-  }
-
-  .buttons {
-    display: flex;
-    gap: 0.5rem;
   }
 </style>

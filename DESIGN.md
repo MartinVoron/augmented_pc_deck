@@ -72,7 +72,9 @@ Règles :
 | Grille         | `--tile-unit`, `--tile-gap`            | 140px, 12px         | 140px, 14px         |
 | Tuile          | `--tile-radius`, `--tile-accent-width` | 18px, liseré 1px    | 22px, liseré 1px    |
 | Onglets        | `--tabs-radius`, `--tab-radius`        | pilule, pilule      | pilule, pilule      |
-| Boutons du bas | `--button-radius`, `--button-bg`       | pilule, surface     | pilule, translucide |
+| Rail des pages | `--rail-width`, `--rail-thickness`     | 76px, 44px          | 76px, 44px          |
+| Rail (coins)   | `--rail-radius`                        | 22px                | 26px                |
+| Boutons        | `--button-radius`, `--button-bg`       | pilule, surface     | pilule, translucide |
 
 ## Profondeur
 
@@ -87,7 +89,14 @@ Règles :
 
 - **Tuile** : fond `--tile-bg` (survol `--tile-bg-hover`), bordure `--tile-border`, liseré
   `--tile-accent-color` en haut, titre court, contenu dense mais aéré.
-- **Onglets de pages** : pilule active contrastée `--tab-active-bg` / `--tab-active-color`.
+- **Rail des pages** (`Rail.svelte`) : collé au bord de l'encoche. Fenêtre normale : à
+  gauche, vertical, icône et nom de chaque page, puis « Disposition » et « Paramètres » en bas.
+  Encoche : vertical fin à gauche ou à droite, horizontal en haut ou en bas, icônes seules
+  (le nom reste dans `title` et pour les lecteurs d'écran), avec le bouton Détacher au bout.
+  Page active en pilule contrastée `--tab-active-bg` / `--tab-active-color`. Les actions sur
+  la page (renommer, déplacer, supprimer) s'affichent au-dessus des tuiles en mode édition.
+- **Boutons de fenêtre** : trois ronds façon macOS, toujours en haut à droite de la barre de
+  titre (réduire, agrandir, puis fermer dans le coin). Le rail ne passe jamais dessous.
 - **Icônes** : `@lucide/svelte` uniquement, pas d'emoji comme icône. Bouton avec seule icône →
   `aria-label` en français.
 - **Messages** : erreur et réussite avec les couleurs `*-bg` / `*-text`, placés près de l'élément concerné.

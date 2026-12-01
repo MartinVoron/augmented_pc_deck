@@ -104,3 +104,17 @@ export function movePage(pages: PageConfig[], id: string, offset: -1 | 1): PageC
   [result[from], result[to]] = [result[to], result[from]];
   return result;
 }
+
+/**
+ * Lettres qui représentent une page dans le rail : l'initiale d'un nom d'un mot,
+ * les initiales des deux premiers mots sinon (« Mes jeux » → « MJ »).
+ */
+export function pageInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  return words
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join("")
+    .toUpperCase();
+}

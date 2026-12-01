@@ -35,6 +35,18 @@ describe("TitleBar", () => {
     expect(screen.getByRole("banner").hasAttribute("data-tauri-drag-region")).toBe(true);
   });
 
+  it("place les ronds en haut à droite, le rouge dans le coin", () => {
+    render(TitleBar);
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Ancrer en encoche à gauche de l'écran",
+      "Réduire",
+      "Agrandir",
+      "Fermer (masquer dans la zone de notification)",
+    ]);
+  });
+
   it("ferme la fenêtre avec le rond rouge", async () => {
     render(TitleBar);
 

@@ -69,6 +69,11 @@
   --tab-active-border: transparent;
   --tab-active-shadow: none;
   --tab-hover-bg: var(--color-surface-hover);
+  /* Rail des pages : largeur à gauche ou à droite, épaisseur en haut ou en bas
+     (PANEL_BAR dans dock/panel.ts). */
+  --rail-width: 76px;
+  --rail-thickness: 44px;
+  --rail-radius: calc(var(--tile-radius) + 4px);
 
   /* Boutons du bas de la fenêtre */
   --button-bg: var(--color-surface);

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PageConfig } from "./defaultLayout";
-import { addPage, cleanPageName, movePage, PAGE_TEMPLATES, removePage, renamePage } from "./pages";
+import {
+  addPage,
+  cleanPageName,
+  movePage,
+  PAGE_TEMPLATES,
+  pageInitials,
+  removePage,
+  renamePage,
+} from "./pages";
 
 const pages: PageConfig[] = [
   {
@@ -63,5 +71,14 @@ describe("pages", () => {
     expect(movePage(pages, "page-2", -1).map((p) => p.id)).toEqual(["page-2", "page-1"]);
     expect(movePage(pages, "page-1", -1)).toBe(pages);
     expect(movePage(pages, "page-2", 1)).toBe(pages);
+  });
+});
+
+describe("pageInitials", () => {
+  it("prend l'initiale d'un mot, ou des deux premiers mots", () => {
+    expect(pageInitials("Travail")).toBe("T");
+    expect(pageInitials("mes jeux du soir")).toBe("MJ");
+    expect(pageInitials("  Été ")).toBe("É");
+    expect(pageInitials("")).toBe("?");
   });
 });

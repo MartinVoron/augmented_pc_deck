@@ -30,7 +30,7 @@ function tileTitles(): string[] {
   return screen.getAllByRole("region").map((tile) => tile.getAttribute("aria-label") ?? "");
 }
 
-describe("pages de tuiles", () => {
+describe("rail des pages de tuiles", () => {
   beforeEach(() => {
     usePages(startPages);
   });
@@ -44,7 +44,7 @@ describe("pages de tuiles", () => {
     await screen.findByText("Augmented PC Deck 0.1.0");
   }
 
-  it("passe d'une page à l'autre avec les onglets", async () => {
+  it("passe d'une page à l'autre avec le rail", async () => {
     await openApp();
     expect(tileTitles()).toEqual(["Minuteurs"]);
 
@@ -53,9 +53,37 @@ describe("pages de tuiles", () => {
     expect(screen.getByRole("tab", { name: "Musique" }).getAttribute("aria-selected")).toBe("true");
 
     await fireEvent.keyDown(screen.getByRole("tablist", { name: "Pages de tuiles" }), {
-      key: "ArrowLeft",
+      key: "ArrowUp",
     });
     expect(tileTitles()).toEqual(["Minuteurs"]);
+    await fireEvent.keyDown(screen.getByRole("tablist", { name: "Pages de tuiles" }), {
+      key: "ArrowDown",
+    });
+    expect(tileTitles()).toEqual(["Horloge"]);
+  });
+
+  it("place le rail vertical à gauche dans la fenêtre normale", async () => {
+    await openApp();
+    const rail = screen.getByRole("navigation", { name: "Pages" });
+    expect(rail.dataset.edge).toBe("left");
+    expect(
+      screen.getByRole("tablist", { name: "Pages de tuiles" }).getAttribute("aria-orientation"),
+    ).toBe("vertical");
+    // Les boutons de la disposition et des paramètres sont au bout du rail.
+    expect(rail.contains(screen.getByRole("button", { name: "Modifier la disposition" }))).toBe(
+      true,
+    );
+    expect(rail.contains(screen.getByRole("button", { name: "Ouvrir les paramètres" }))).toBe(true);
+  });
+
+  it("quitte les paramètres quand on choisit une page", async () => {
+    await openApp();
+    await fireEvent.click(screen.getByRole("button", { name: "Ouvrir les paramètres" }));
+    expect(screen.getByRole("heading", { name: "Paramètres", level: 1 })).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole("tab", { name: "Musique" }));
+    expect(screen.queryByRole("heading", { name: "Paramètres", level: 1 })).toBeNull();
+    expect(tileTitles()).toEqual(["Horloge"]);
   });
 
   it("crée une page à partir d'un modèle et l'affiche", async () => {
@@ -91,7 +119,9 @@ describe("pages de tuiles", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Valider le nom" }));
     await vi.waitFor(() => expect(savedPages()[1].name).toBe("Soirée"));
 
-    await fireEvent.click(screen.getByRole("button", { name: "Déplacer la page Soirée à gauche" }));
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Déplacer la page Soirée vers le haut" }),
+    );
     await vi.waitFor(() => expect(savedPages().map((p) => p.id)).toEqual(["page-2", "page-1"]));
 
     await fireEvent.click(screen.getByRole("button", { name: "Supprimer la page Soirée" }));
@@ -129,11 +159,12 @@ describe("pages de tuiles", () => {
     expect(remove.getAttribute("title")).toBe("L'écran d'accueil ne peut pas être supprimé");
   });
 
-  it("cache les onglets quand il n'y a qu'une page", async () => {
+  it("cache la liste des pages quand il n'y a qu'une page, pas les boutons", async () => {
     usePages([startPages[0]]);
     await openApp();
     await vi.waitFor(() =>
       expect(screen.queryByRole("tablist", { name: "Pages de tuiles" })).toBeNull(),
     );
+    expect(screen.getByRole("button", { name: "Ouvrir les paramètres" })).toBeTruthy();
   });
 });
