@@ -10,6 +10,8 @@
 //       Écrit la nouvelle version dans tous les fichiers et complète CHANGELOG.md.
 //   node scripts/version/version.mjs notes X.Y.Z
 //       Affiche les notes de la version X.Y.Z, tirées de CHANGELOG.md.
+//   node scripts/version/version.mjs release X.Y.Z
+//       Affiche le texte court de la Release GitHub : un résumé et un lien vers CHANGELOG.md.
 //   node scripts/version/version.mjs verifier
 //       Vérifie que tous les fichiers portent le même numéro de version.
 //
@@ -195,6 +197,62 @@ export function extraireNotes(journal, version) {
   const suite = journal.slice(trouve.index + trouve[0].length);
   const fin = suite.search(/^## /m);
   return (fin === -1 ? suite : suite.slice(0, fin)).trim();
+}
+
+/**
+ * Ancre GitHub d'un titre Markdown : texte visible en minuscules, sans ponctuation,
+ * espaces remplacées par des tirets. « [0.6.0](lien) - 2026-12-01 » → « 060---2026-12-01 ».
+ */
+export function ancreGitHub(titre) {
+  return titre
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+/**
+ * Texte court d'une Release GitHub : combien de nouveautés et de corrections, puis un lien
+ * vers la section de la version dans CHANGELOG.md. Renvoie null si la version n'y est pas.
+ * @param {string} journal contenu de CHANGELOG.md
+ * @param {string} version numéro X.Y.Z
+ * @param {string|null} depot adresse du dépôt (https://github.com/proprietaire/nom)
+ */
+export function texteDeRelease(journal, version, depot = null) {
+  const echappee = version.replace(/\./g, "\\.");
+  const titre = new RegExp(`^## (\\[?${echappee}\\]?(?:\\(|[ \\t]|$).*)$`, "m").exec(journal ?? "");
+  const notes = extraireNotes(journal, version);
+  if (!titre || notes === null) return null;
+
+  const compter = (rubrique) => {
+    const debut = notes.search(new RegExp(`^### ${rubrique}\\s*$`, "m"));
+    if (debut === -1) return 0;
+    const suite = notes.slice(debut).split(/\r?\n/).slice(1);
+    const fin = suite.findIndex((ligne) => ligne.startsWith("### "));
+    return (fin === -1 ? suite : suite.slice(0, fin)).filter((l) => l.startsWith("- ")).length;
+  };
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const parties = [];
+  const cassants = compter("⚠ Changements cassants");
+  const nouveautes = compter("Nouveautés");
+  const corrections = compter("Corrections");
+  if (cassants) parties.push(`${cassants} changement${cassants > 1 ? "s cassants" : " cassant"}`);
+  if (nouveautes) parties.push(pluriel(nouveautes, "nouveauté"));
+  if (corrections) parties.push(pluriel(corrections, "correction"));
+  const resume = parties.length
+    ? `Cette version apporte ${parties.join(", ").replace(/, ([^,]*)$/, " et $1")}.`
+    : "Version de maintenance, sans changement visible.";
+
+  const ancre = ancreGitHub(titre[1]);
+  const fichier = depot ? `${depot}/blob/main/CHANGELOG.md#${ancre}` : `CHANGELOG.md#${ancre}`;
+  return [
+    resume,
+    "",
+    `Le détail de ce qu'elle ajoute et de ce qu'elle corrige est dans le journal des versions : [CHANGELOG.md](${fichier}).`,
+    "",
+    "Installateurs : `.exe` ou `.msi` pour Windows, `.deb` ou `.AppImage` pour Linux (ci-dessous).",
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -397,7 +455,10 @@ export function etat(racine, { forcer = null } = {}) {
 
   if (!forcer && !etiquetteExiste(racine, `v${actuelle}`)) {
     const notes = extraireNotes(journal, actuelle);
-    if (notes !== null) return { action: "publier", version: actuelle, notes };
+    if (notes !== null) {
+      const release = texteDeRelease(journal, actuelle, adresseDuDepot());
+      return { action: "publier", version: actuelle, notes, release };
+    }
   }
 
   const etiquette = derniereEtiquette(racine);
@@ -473,7 +534,12 @@ function principal(args) {
         if (r.modifies) console.log(`Fichiers mis à jour : ${r.modifies.join(", ")}`);
         console.log(`\n${r.section}`);
       }
-      sortieActions({ action: r.action, version: r.version, notes: r.notes ?? r.section });
+      sortieActions({
+        action: r.action,
+        version: r.version,
+        notes: r.notes ?? r.section,
+        release: r.release,
+      });
       return 0;
     }
     case "notes": {
@@ -485,6 +551,17 @@ function principal(args) {
         return 1;
       }
       console.log(notes);
+      return 0;
+    }
+    case "release": {
+      const version = reste[0];
+      const journal = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
+      const texte = version ? texteDeRelease(journal, version, adresseDuDepot()) : null;
+      if (texte === null) {
+        console.error(`✖ Aucune section pour la version « ${version ?? ""} » dans CHANGELOG.md`);
+        return 1;
+      }
+      console.log(texte);
       return 0;
     }
     case "verifier": {
@@ -504,7 +581,9 @@ function principal(args) {
       return 0;
     }
     default:
-      console.error("Usage : node scripts/version/version.mjs <etat|preparer|notes|verifier>");
+      console.error(
+        "Usage : node scripts/version/version.mjs <etat|preparer|notes|release|verifier>",
+      );
       return 2;
   }
 }

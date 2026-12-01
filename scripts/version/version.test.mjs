@@ -9,6 +9,7 @@ import { test } from "node:test";
 import {
   ajouterAuJournal,
   analyserCommit,
+  ancreGitHub,
   etat,
   extraireNotes,
   monteeDesCommits,
@@ -18,6 +19,7 @@ import {
   remplacerVersionCargo,
   remplacerVersionJson,
   remplacerVersionVerrouCargo,
+  texteDeRelease,
   verifierVersions,
 } from "./version.mjs";
 
@@ -106,6 +108,44 @@ test("ajoute les sections en tête du journal et les relit", () => {
   assert.equal(extraireNotes(journal, "0.1"), null);
 });
 
+test("calcule l'ancre GitHub d'un titre de version", () => {
+  assert.equal(
+    ancreGitHub("[0.6.0](https://x/compare/v0.5.0...v0.6.0) - 2026-12-01"),
+    "060---2026-12-01",
+  );
+  assert.equal(ancreGitHub("[0.1.0] - 2026-01-01"), "010---2026-01-01");
+});
+
+test("rédige un texte de Release court qui renvoie vers le journal", () => {
+  const journal = [
+    "# Journal des modifications",
+    "",
+    "## [0.3.0](https://github.com/moi/depot/compare/v0.2.0...v0.3.0) - 2026-03-01",
+    "",
+    "### Nouveautés",
+    "",
+    "- a",
+    "- b",
+    "",
+    "### Corrections",
+    "",
+    "- c",
+    "",
+    "## [0.2.0] - 2026-02-01",
+    "",
+    "Aucun changement visible : version de maintenance.",
+    "",
+  ].join("\n");
+  const texte = texteDeRelease(journal, "0.3.0", "https://github.com/moi/depot");
+  assert.match(texte, /^Cette version apporte 2 nouveautés et 1 correction\./);
+  assert.ok(
+    texte.includes("(https://github.com/moi/depot/blob/main/CHANGELOG.md#030---2026-03-01)"),
+  );
+  assert.ok(!texte.includes("- a"), "la liste des changements ne doit pas être recopiée");
+  assert.match(texteDeRelease(journal, "0.2.0"), /^Version de maintenance/);
+  assert.equal(texteDeRelease(journal, "0.4.0"), null);
+});
+
 test("change la version sans toucher à la mise en forme", () => {
   const conf = '{\n  "productName": "X",\n  "version": "0.1.0",\n  "targets": ["nsis", "msi"]\n}\n';
   assert.equal(
@@ -173,6 +213,7 @@ test("prépare la première version, la publie, puis calcule la suivante", (t) =
   assert.equal(r2.action, "publier");
   assert.equal(r2.version, "0.1.0");
   assert.match(r2.notes, /initialiser l'application/);
+  assert.match(r2.release, /CHANGELOG\.md#010---/);
   git("tag", "v0.1.0");
   assert.equal(etat(racine).action, "rien");
 
