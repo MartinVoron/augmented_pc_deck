@@ -1,11 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { missingScopes, NEW_TOKEN_URL, type GithubAccount } from ".";
 import GithubSection from "./GithubSection.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const octocat: GithubAccount = {
   login: "octocat",
@@ -19,29 +22,21 @@ let connected: GithubAccount | null;
 
 beforeEach(() => {
   connected = null;
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command, args) => {
-    const a = args as Record<string, unknown> | undefined;
-    switch (command) {
-      case "github_account":
-        return Promise.resolve(connected);
-      case "github_connect":
-        if (a?.token === "ghp_bon") {
-          connected = octocat;
-          return Promise.resolve(octocat);
-        }
-        return Promise.reject({
-          code: "permission_denied",
-          message: "accès refusé : GitHub refuse le jeton : il est incorrect, révoqué ou expiré",
-        });
-      case "github_disconnect":
-        connected = null;
-        return Promise.resolve();
-      case "launcher_launch":
-        return Promise.resolve();
-      default:
-        return Promise.reject({ code: "other", message: command });
-    }
+  backend = useFakeBackend({
+    github_account: () => connected,
+    github_connect: ({ token }) => {
+      if (token !== "ghp_bon") {
+        return fail(
+          "permission_denied",
+          "accès refusé : GitHub refuse le jeton : il est incorrect, révoqué ou expiré",
+        );
+      }
+      connected = octocat;
+      return octocat;
+    },
+    github_disconnect: () => {
+      connected = null;
+    },
   });
 });
 
@@ -64,7 +59,7 @@ describe("GithubSection", () => {
     await fireEvent.input(input, { target: { value: "ghp_bon" } });
     await fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("github_connect", { token: "ghp_bon" });
+    expect(backend.callsTo("github_connect")).toContainEqual({ token: "ghp_bon" });
     expect(await screen.findByText("Connecté en tant que @octocat")).toBeTruthy();
   });
 
@@ -83,7 +78,7 @@ describe("GithubSection", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: "Créer un jeton sur GitHub" }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: NEW_TOKEN_URL,
       args: "",
     });

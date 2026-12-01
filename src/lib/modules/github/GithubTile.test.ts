@@ -1,12 +1,15 @@
-import { invoke } from "@tauri-apps/api/core";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clampRefreshMinutes, reasonLabel, type GithubActivity } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import GithubTile from "./GithubTile.svelte";
 
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { useFakeBackend } from "../../testing/vitest";
+
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-const mockedInvoke = vi.mocked(invoke);
+
+let backend: FakeBackend;
 
 const empty = { items: [], total: 0, error: null };
 
@@ -52,15 +55,8 @@ function tile(size: TileConfig["size"]): TileConfig {
   return { id: "github-1", kind: "github", title: "GitHub", size };
 }
 
-let response: () => Promise<unknown>;
-
 beforeEach(() => {
-  response = () => Promise.resolve(activity);
-  mockedInvoke.mockReset();
-  mockedInvoke.mockImplementation((command) => {
-    if (command === "github_activity") return response();
-    return Promise.resolve();
-  });
+  backend = useFakeBackend({ github_activity: activity });
 });
 
 describe("fonctions d'affichage", () => {
@@ -92,7 +88,7 @@ describe("GithubTile", () => {
 
     await fireEvent.click(await screen.findByText("Ajouter le minuteur"));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: "https://github.com/o/r/pull/12",
       args: "",
     });
@@ -112,18 +108,14 @@ describe("GithubTile", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: /PR à relire/ }));
 
-    expect(mockedInvoke).toHaveBeenCalledWith("launcher_launch", {
+    expect(backend.callsTo("launcher_launch")).toContainEqual({
       target: "https://github.com/pulls/review-requested",
       args: "",
     });
   });
 
   it("invite à se connecter sans compte", async () => {
-    response = () =>
-      Promise.reject({
-        code: "not_connected",
-        message: "un message reformulé par le Rust",
-      });
+    backend.set("github_activity", fail("not_connected", "un message reformulé par le Rust"));
     render(GithubTile, { tile: tile("2x2") });
 
     expect(await screen.findByText(/Paramètres › GitHub/)).toBeTruthy();
