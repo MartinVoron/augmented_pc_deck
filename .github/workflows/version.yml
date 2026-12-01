@@ -4,8 +4,11 @@
 # 1. s'il y a des commits ajout, correction, perf ou annulation depuis la dernière version,
 #    le workflow ouvre (ou met à jour) une PR « version/vX.Y.Z » qui change les numéros
 #    de version et complète CHANGELOG.md ;
-# 2. quand cette PR est fusionnée, il crée l'étiquette vX.Y.Z, compile l'application
-#    sous Windows puis sous Linux, et publie les installateurs dans une Release GitHub.
+# 2. le workflow « Fusion de la version » fusionne cette PR tout seul dès que les
+#    vérifications passent sous Windows et sous Linux ;
+# 3. après la fusion, il crée l'étiquette vX.Y.Z, compile l'application sous Windows puis
+#    sous Linux, et publie les installateurs dans une Release GitHub. Le texte de la
+#    Release est court : il renvoie vers la section de la version dans CHANGELOG.md.
 #
 # Lancement à la main (onglet Actions) : permet de forcer un numéro, par exemple 1.0.0.
 
@@ -37,6 +40,7 @@ jobs:
       action: ${{ steps.etat.outputs.action }}
       version: ${{ steps.etat.outputs.version }}
       notes: ${{ steps.etat.outputs.notes }}
+      release: ${{ steps.etat.outputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,8 +92,9 @@ jobs:
           {
             echo "Cette PR a été ouverte automatiquement. Elle prépare la version **$VERSION**."
             echo
-            echo "En la fusionnant (Squash and merge), l'étiquette \`v$VERSION\` est créée et"
-            echo "les installateurs Windows et Linux sont publiés dans une Release GitHub."
+            echo "Elle se fusionne toute seule dès que les vérifications passent sous Windows et"
+            echo "sous Linux. L'étiquette \`v$VERSION\` est alors créée et les installateurs"
+            echo "Windows et Linux sont publiés dans une Release GitHub."
             echo "Tant qu'elle reste ouverte, elle se met à jour à chaque nouvel ajout sur \`main\`."
             echo
             echo "## Notes de version"
@@ -146,7 +151,7 @@ jobs:
         with:
           tagName: v${{ needs.preparer.outputs.version }}
           releaseName: Augmented PC Deck v${{ needs.preparer.outputs.version }}
-          releaseBody: ${{ needs.preparer.outputs.notes }}
+          releaseBody: ${{ needs.preparer.outputs.release }}
           releaseCommitish: ${{ github.sha }}
           releaseDraft: false
           prerelease: false
@@ -187,7 +192,7 @@ jobs:
         with:
           tagName: v${{ needs.preparer.outputs.version }}
           releaseName: Augmented PC Deck v${{ needs.preparer.outputs.version }}
-          releaseBody: ${{ needs.preparer.outputs.notes }}
+          releaseBody: ${{ needs.preparer.outputs.release }}
           releaseCommitish: ${{ github.sha }}
           releaseDraft: false
           prerelease: false
