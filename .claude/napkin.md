@@ -13,6 +13,8 @@
    Do instead: écrire les opacités calculées comme des nombres (`0.38`), voir `src/lib/theme.css`.
 3. **[2026-12-01] Un test vitest qui appelle le Rust passe par le faux moteur partagé**
    Do instead: `vi.mock("@tauri-apps/api/core", …)` puis `useFakeBackend(overrides, config)` (`src/lib/testing/vitest.ts`) ; lire `backend.config` et `backend.callsTo(…)` ; envelopper dans `vi.waitFor` une vérification du DOM qui suit un enregistrement. Pas de `switch (command)` à la main.
+4. **[2026-12-01] Sous Playwright, l'encoche ouverte reste à sa taille repliée**
+   Do instead: le ressort de `DockedView` n'avance pas ; mesurer `.panel` et ses enfants (ils ont leur taille même cachés), et pour une capture forcer `.island { width: var(--panel-width); height: var(--panel-height) }`.
 
 ## Shell & Command Reliability
 1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**
