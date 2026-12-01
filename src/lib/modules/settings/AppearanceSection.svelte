@@ -1,11 +1,9 @@
-<!-- Section « Apparence » : thème, mode clair ou sombre et flou des tuiles. -->
+<!-- Section « Apparence » : thème et flou des tuiles du thème Verre macOS. -->
 <script lang="ts">
   import {
-    MODE_LABELS,
     sanitizeAppearance,
     THEME_LABELS,
     type AppearanceSettings,
-    type ColorMode,
     type Theme,
   } from "../../appearance";
   import { blurPreview } from "../../appearance/state.svelte";
@@ -71,22 +69,6 @@
     {/each}
   </div>
 
-  <label class="field">
-    <span>Clair ou sombre</span>
-    <select
-      value={appearance.mode}
-      disabled={appearance.theme === "classic"}
-      onchange={(event) => change({ mode: event.currentTarget.value as ColorMode })}
-    >
-      {#each Object.entries(MODE_LABELS) as [mode, label] (mode)}
-        <option value={mode}>{label}</option>
-      {/each}
-    </select>
-  </label>
-  {#if appearance.theme === "classic"}
-    <p class="hint">Le thème Classique n'existe qu'en sombre.</p>
-  {/if}
-
   <h3>Flou</h3>
   <div class="field">
     <label for="glass-blur">Flou des tuiles</label>
@@ -120,7 +102,7 @@
     {#if appearance.theme === "glass"}
       100 % : tuiles en verre dépoli. 0 % : tuiles transparentes, sans flou.
     {:else}
-      Le flou ne concerne que le thème Verre.
+      Le flou ne concerne que le thème Verre macOS.
     {/if}
   </p>
 {/if}
@@ -192,26 +174,47 @@
     grid-row: span 2;
   }
 
-  .preview.classic {
-    background: #121418;
-  }
-
-  .preview.classic span {
-    border: 1px solid #2e333c;
-    border-top: 2px solid #4f8cff;
-    background: #1c1f25;
-  }
-
+  /* Les aperçus montrent chaque thème quel que soit le thème affiché :
+     leurs couleurs reprennent celles de theme.css. */
   .preview.glass {
     background:
-      radial-gradient(70% 80% at 0% 0%, #e0568a, transparent 70%),
-      radial-gradient(70% 80% at 100% 100%, #10a88c, transparent 70%), #4f6cf0;
+      radial-gradient(80% 90% at 0% 0%, #6b2fd0, transparent 70%),
+      radial-gradient(70% 80% at 100% 0%, #c2356f, transparent 70%),
+      radial-gradient(80% 80% at 70% 110%, #0c8a8a, transparent 70%), #0b0a14;
   }
 
   .preview.glass span {
-    border: 1px solid rgb(255 255 255 / 35%);
+    border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 6px;
-    background: rgb(255 255 255 / 22%);
+    background: rgb(12 10 24 / 50%);
+  }
+
+  .preview.dark {
+    background: #0a0b0e;
+  }
+
+  .preview.dark span {
+    border: 1px solid #262a33;
+    background: #14161b;
+  }
+
+  .preview.light {
+    background: #eef0f4;
+  }
+
+  .preview.light span {
+    border: 1px solid rgb(16 24 40 / 10%);
+    background: #fff;
+  }
+
+  /* « Comme Windows » : moitié Sombre, moitié Clair. */
+  .preview.system {
+    background: linear-gradient(135deg, #0a0b0e 50%, #eef0f4 50%);
+  }
+
+  .preview.system span {
+    border: 1px solid rgb(127 127 127 / 40%);
+    background: rgb(127 127 127 / 25%);
   }
 
   .blur-sample {
@@ -284,16 +287,6 @@
     padding: 0.5rem 0;
   }
 
-  select {
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface-hover);
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-  }
-
   .slider {
     display: flex;
     align-items: center;
@@ -316,11 +309,6 @@
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
     text-align: right;
-  }
-
-  select:disabled {
-    opacity: 0.5;
-    cursor: default;
   }
 
   .hint {

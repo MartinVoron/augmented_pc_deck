@@ -22,13 +22,34 @@ test.describe("Paramètres", () => {
     await expect.poll(async () => (await savedConfig(page))?.window.alwaysOnTop).toBe(true);
   });
 
-  test("applique le thème Verre à toute l'interface", async ({ page }) => {
-    await page.getByRole("button", { name: "Apparence" }).click();
-    // Le bouton radio est caché sous l'aperçu du thème : on clique l'étiquette, comme un humain.
-    await page.getByRole("radiogroup", { name: "Thème" }).getByText("Verre").click();
+  for (const [label, theme, scheme] of [
+    ["Verre macOS", "glass", "dark"],
+    ["Clair", "light", "light"],
+    ["Sombre", "dark", "dark"],
+  ] as const) {
+    test(`applique le thème ${label} à toute l'interface`, async ({ page }) => {
+      await page.getByRole("button", { name: "Apparence" }).click();
+      // Le bouton radio est caché sous l'aperçu du thème : on clique l'étiquette, comme un humain.
+      const themes = page.getByRole("radiogroup", { name: "Thème" });
+      // Sombre est le thème par défaut : on part d'un autre thème pour le choisir vraiment.
+      if (theme === "dark") await themes.getByText("Clair", { exact: true }).click();
+      await themes.getByText(label, { exact: true }).click();
 
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "glass");
-    await expect.poll(async () => (await savedConfig(page))?.appearance?.theme).toBe("glass");
+      const html = page.locator("html");
+      await expect(html).toHaveAttribute("data-theme", theme);
+      await expect(html).toHaveAttribute("data-scheme", scheme);
+      await expect.poll(async () => (await savedConfig(page))?.appearance?.theme).toBe(theme);
+    });
+  }
+
+  test("suit Windows avec « Comme Windows »", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.getByRole("button", { name: "Apparence" }).click();
+    await page.getByRole("radiogroup", { name: "Thème" }).getByText("Comme Windows").click();
+
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
   test("montre les comptes connectés", async ({ page }) => {

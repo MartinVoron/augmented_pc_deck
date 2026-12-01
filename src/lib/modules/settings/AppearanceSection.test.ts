@@ -22,35 +22,50 @@ describe("AppearanceSection", () => {
     await loadSettings();
   });
 
-  it("propose le thème Classique par défaut, sans mode clair ni flou", () => {
+  it("propose les quatre thèmes, Sombre par défaut, sans flou", () => {
     render(AppearanceSection);
 
-    expect((screen.getByRole("radio", { name: "Classique" }) as HTMLInputElement).checked).toBe(
-      true,
-    );
-    const mode = screen.getByRole("combobox", { name: "Clair ou sombre" }) as HTMLSelectElement;
-    expect(mode.disabled).toBe(true);
+    const names = screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent);
+    expect(names.map((name) => name?.trim())).toEqual([
+      "Verre macOS",
+      "Sombre",
+      "Clair",
+      "Comme Windows",
+    ]);
+    expect((screen.getByRole("radio", { name: "Sombre" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("combobox")).toBeNull();
     const blur = screen.getByRole("slider", { name: "Flou des tuiles" }) as HTMLInputElement;
     expect(blur.disabled).toBe(true);
     expect(blur.value).toBe("100");
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
-  it("enregistre le thème Verre, puis le mode", async () => {
+  it("enregistre le thème choisi", async () => {
     render(AppearanceSection);
 
-    await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
-    expect(savedAppearance()).toEqual({ theme: "glass", mode: "system", blur: 100 });
+    await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
+    expect(savedAppearance()).toEqual({ theme: "glass", blur: 100 });
 
-    const mode = screen.getByRole("combobox", { name: "Clair ou sombre" }) as HTMLSelectElement;
-    await vi.waitFor(() => expect(mode.disabled).toBe(false));
-    await fireEvent.change(mode, { target: { value: "light" } });
-    expect(savedAppearance()?.mode).toBe("light");
+    await fireEvent.click(screen.getByRole("radio", { name: "Comme Windows" }));
+    expect(savedAppearance()).toEqual({ theme: "system", blur: 100 });
+  });
+
+  it("efface le mode d'une ancienne configuration en enregistrant", async () => {
+    backend = useFakeBackend(
+      {},
+      { appearance: { theme: "glass", mode: "light", blur: 60 } as never },
+    );
+    await loadSettings();
+    render(AppearanceSection);
+
+    expect((screen.getByRole("radio", { name: "Clair" }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
+    expect(savedAppearance()).toEqual({ theme: "glass", blur: 60 });
   });
 
   it("affiche le flou en direct et l'enregistre au lâcher du curseur", async () => {
     render(AppearanceSection);
-    await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
+    await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
     const saves = () => backend.callsTo("settings_update").length;
     const before = saves();
 
@@ -64,13 +79,13 @@ describe("AppearanceSection", () => {
     await fireEvent.change(blur, { target: { value: "30" } });
     await vi.waitFor(() => expect(blurPreview.value).toBeNull());
     expect(saves()).toBe(before + 1);
-    expect(savedAppearance()).toEqual({ theme: "glass", mode: "system", blur: 30 });
+    expect(savedAppearance()).toEqual({ theme: "glass", blur: 30 });
     expect(screen.getByText("30 %")).toBeTruthy();
   });
 
   it("descend jusqu'à 0 % (tuiles transparentes)", async () => {
     render(AppearanceSection);
-    await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
+    await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
     const blur = screen.getByRole("slider", { name: "Flou des tuiles" });
     await fireEvent.change(blur, { target: { value: "0" } });
     await vi.waitFor(() => expect(savedAppearance()?.blur).toBe(0));
@@ -80,7 +95,7 @@ describe("AppearanceSection", () => {
     vi.useFakeTimers();
     try {
       render(AppearanceSection);
-      await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
+      await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
       const blur = screen.getByRole("slider", { name: "Flou des tuiles" });
       await fireEvent.input(blur, { target: { value: "40" } });
       await fireEvent.input(blur, { target: { value: "20" } });
@@ -92,10 +107,10 @@ describe("AppearanceSection", () => {
     }
   });
 
-  it("montre un aperçu du flou avec le thème Verre", async () => {
+  it("montre un aperçu du flou avec le thème Verre macOS", async () => {
     const { container } = render(AppearanceSection);
     expect(container.querySelector(".blur-sample")).toBeNull();
-    await fireEvent.click(screen.getByRole("radio", { name: "Verre" }));
+    await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
     await vi.waitFor(() => expect(container.querySelector(".blur-sample")).not.toBeNull());
   });
 });
