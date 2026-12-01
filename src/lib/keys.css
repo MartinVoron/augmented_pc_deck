@@ -28,9 +28,10 @@
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
+  /* Relâchée : la touche remonte avec un petit rebond (ressort). */
   transition:
-    transform 80ms ease-out,
-    box-shadow 80ms ease-out;
+    transform var(--duration-move) var(--spring),
+    box-shadow var(--duration-move) var(--spring);
 }
 
 /* Zone de clic d'au moins 44 × 44 px, même pour une petite touche. */
@@ -51,6 +52,12 @@
 .key[aria-pressed="true"] {
   transform: translateY(var(--key-press));
   box-shadow: var(--key-shadow-pressed);
+}
+
+/* Appuyée : elle s'enfonce tout de suite, sans attendre le ressort. */
+.key:active:not(:disabled) {
+  transition-duration: var(--duration-press);
+  transition-timing-function: ease-out;
 }
 
 .key[aria-pressed="true"] {
@@ -156,7 +163,7 @@ input[type="checkbox"]:not([role="switch"])::after {
   filter: drop-shadow(
     0 0 3px color-mix(in srgb, var(--color-accent) var(--glow-strength), transparent)
   );
-  transition: transform 100ms ease-out;
+  transition: transform var(--duration-move) var(--spring);
 }
 
 input[type="checkbox"]:not([role="switch"]):checked::after {
@@ -200,6 +207,6 @@ input[type="checkbox"]:not([role="switch"]):disabled {
 @media (prefers-reduced-motion: reduce) {
   .key,
   input[type="checkbox"]::after {
-    transition: none;
+    transition-property: opacity;
   }
 }

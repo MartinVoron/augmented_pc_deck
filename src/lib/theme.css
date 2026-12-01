@@ -89,6 +89,71 @@
   --groove-bg: #07080a;
   --groove-shadow: inset 0 1px 3px rgb(0 0 0 / 70%), 0 1px 0 rgb(255 255 255 / 5%);
   --glow-strength: 55%;
+  /* Mouvement « Ressort » (src/lib/motion.ts) : courbes de ressort amorti et durées.
+     Seules la position, l'échelle et l'opacité s'animent. motion.test.ts vérifie que
+     ces valeurs sont celles de motion.ts. */
+  --spring: linear(
+    0,
+    0.171,
+    0.341,
+    0.497,
+    0.635,
+    0.751,
+    0.844,
+    0.916,
+    0.969,
+    1.006,
+    1.03,
+    1.043,
+    1.049,
+    1.05,
+    1.046,
+    1.041,
+    1.035,
+    1.028,
+    1.022,
+    1.016,
+    1.011,
+    1.007,
+    1.004,
+    1.002,
+    1
+  );
+  --spring-calm: linear(
+    0,
+    0.164,
+    0.316,
+    0.449,
+    0.562,
+    0.655,
+    0.731,
+    0.791,
+    0.839,
+    0.877,
+    0.906,
+    0.929,
+    0.947,
+    0.96,
+    0.97,
+    0.978,
+    0.984,
+    0.988,
+    0.992,
+    0.994,
+    0.996,
+    0.998,
+    0.999,
+    0.999,
+    1
+  );
+  --duration-press: 80ms;
+  --duration-fade: 120ms;
+  --duration-move: 240ms;
+  --duration-close: 160ms;
+  --stagger: 20ms;
+  /* Amplitude des mouvements : 0 quand le mouvement est réduit (fondus seuls). */
+  --motion: 1;
+
   /* Chiffres géants : police étroite embarquée, chiffres de largeur fixe */
   --font-digits: "Barlow Condensed", "Segoe UI Variable Display", system-ui, sans-serif;
 
@@ -195,4 +260,16 @@
   --groove-bg: #e2e6ec;
   --groove-shadow: inset 0 1px 3px rgb(16 24 40 / 22%), 0 1px 0 #fff;
   --glow-strength: 30%;
+}
+
+/* « Réduire les animations » de Windows : seulement des fondus courts. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+    --spring: ease-out;
+    --spring-calm: ease-out;
+    --duration-move: var(--duration-fade);
+    --duration-close: var(--duration-fade);
+    --stagger: 0ms;
+  }
 }

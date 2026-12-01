@@ -46,8 +46,8 @@
     box-shadow: var(--groove-shadow);
     cursor: pointer;
     transition:
-      background-color 0.15s,
-      box-shadow 0.15s;
+      background-color var(--duration-fade),
+      box-shadow var(--duration-fade);
   }
 
   input::after {
@@ -61,7 +61,7 @@
     border-radius: 50%;
     background: var(--key-bg);
     box-shadow: var(--key-shadow);
-    transition: transform 0.15s;
+    transition: transform var(--duration-move) var(--spring);
   }
 
   input:checked {

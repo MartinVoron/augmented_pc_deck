@@ -389,8 +389,31 @@
   }
 
   .panel > :global(.rail) {
+    --enter-x: 0px;
+    --enter-y: 0px;
     border-radius: 0;
     background: transparent;
+  }
+
+  /* À l'ouverture, l'encoche s'étire et devient le rail : il glisse depuis le bord. */
+  [data-expanded] .panel > :global(.rail) {
+    animation: enter-slide var(--duration-move) var(--spring) 60ms backwards;
+  }
+
+  [data-edge="top"] .panel > :global(.rail) {
+    --enter-y: -12px;
+  }
+
+  [data-edge="bottom"] .panel > :global(.rail) {
+    --enter-y: 12px;
+  }
+
+  [data-edge="left"] .panel > :global(.rail) {
+    --enter-x: -12px;
+  }
+
+  [data-edge="right"] .panel > :global(.rail) {
+    --enter-x: 12px;
   }
 
   .tiles {
@@ -405,6 +428,10 @@
     .notch,
     .panel {
       transition: none;
+    }
+
+    [data-expanded] .panel > :global(.rail) {
+      animation-name: enter-fade;
     }
   }
 </style>

@@ -112,6 +112,35 @@ la classe, et ne garder dans le composant que la mise en page (marges, taille da
 Les petits boutons discrets à l'intérieur des listes (actions d'une tâche, actualiser,
 fermer un dialogue) restent plats : la touche est pour les actions principales.
 
+## Mouvement « Ressort » (`src/lib/motion.ts`, `src/lib/motion.css`, `src/lib/transitions.ts`)
+
+Les éléments partent vite et se posent avec un léger dépassement, comme un ressort amorti.
+Durées et courbes sont communes (`motion.test.ts` vérifie que `theme.css` suit `motion.ts`) :
+
+| Variable                     | Valeur          | Usage                                              |
+| ---------------------------- | --------------- | -------------------------------------------------- |
+| `--spring`                   | `linear(…)`     | arrivée, rebond d'une touche, pastille du rail (≈5 % de dépassement) |
+| `--spring-calm`              | `linear(…)`     | fermeture, jauges (sans dépassement)               |
+| `--duration-press`           | 80ms            | touche qui s'enfonce                               |
+| `--duration-fade`            | 120ms           | fondu, et seule animation en mouvement réduit      |
+| `--duration-move`            | 240ms           | mouvement principal                                |
+| `--duration-close`           | 160ms           | fermeture, plus courte que l'ouverture             |
+| `--stagger`                  | 20ms            | écart entre deux tuiles de la cascade (8 au plus)  |
+| `--motion`                   | 1 (0 en réduit) | multiplie les déplacements (survol d'une tuile)    |
+
+- **Clic** : la touche s'enfonce en 80 ms, puis remonte avec le ressort au relâchement.
+- **Tuile** : monte de 3px au survol ; à chaque changement de page, les tuiles arrivent en
+  cascade (`.enter-cascade` et `--i`, rang passé par `order`).
+- **Rail** : la pastille de la page active glisse d'une page à l'autre.
+- **Fenêtres** : `popFrom` les fait naître du bouton qui les ouvre et y retourner, plus vite ;
+  `slideFrom` fait glisser le panneau des processus depuis le bord droit ; `fade` pour le fond.
+- **Encoche** : elle s'étire avec un ressort (`svelte/motion`), puis le rail glisse depuis le bord.
+
+Règles : n'animer que `transform` et `opacity` (une jauge se remplit par `scaleX`, pas par
+sa largeur) ; aucune animation ne bloque un clic (les transitions CSS et Svelte
+s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`enter-fade`,
+`--motion: 0`). Exception connue : l'encoche anime encore sa taille, calculée avec le Rust.
+
 ## Composants
 
 - **Tuile** : fond `--tile-bg` (survol `--tile-bg-hover`), bordure `--tile-border`, liseré
@@ -136,4 +165,5 @@ fermer un dialogue) restent plats : la touche est pour les actions principales.
 - ✅ Garder le focus clavier visible, cibles d'au moins 44×44px pour les boutons.
 - ❌ Couleurs en dur, autre police que celles de `theme.css`, ombre sur les tuiles du
   thème Sombre (seules les touches et les rainures y ont du relief).
-- ❌ Animations longues : transitions de 150 à 250 ms, et respecter `prefers-reduced-motion`.
+- ❌ Durées ou courbes en dur, animation de la largeur, de la hauteur ou du flou : utiliser
+  les variables du mouvement et `transform` / `opacity`.

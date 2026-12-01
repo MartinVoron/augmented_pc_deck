@@ -64,6 +64,7 @@
     <Tile
       title={tile.title}
       size={tile.size}
+      order={index}
       accent={TILES[tile.kind].accent}
       icon={TILES[tile.kind].icon}
       draggable={editing}

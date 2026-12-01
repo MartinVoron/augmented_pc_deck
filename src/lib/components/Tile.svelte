@@ -1,11 +1,13 @@
 <!--
   Tuile générique de la grille. Chaque module place son contenu à l'intérieur.
   Le contenu est protégé par TileBoundary : s'il plante, la tuile affiche un message clair.
+  Elle arrive en cascade selon son rang (`order`) et monte un peu au survol.
 -->
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { TILE_SPANS, type TileAccent, type TileSize } from "../grid/types";
+  import { STAGGER_MAX } from "../motion";
   import TileBoundary from "./TileBoundary.svelte";
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
@@ -14,18 +16,29 @@
     accent?: TileAccent;
     /** Icône affichée à côté du titre (un composant de @lucide/svelte). */
     icon?: Component<{ size?: number | string }>;
+    /** Rang dans la page : les tuiles arrivent l'une après l'autre (cascade). */
+    order?: number;
     children?: Snippet;
   }
 
-  let { title, size = "1x1", accent = "accent", icon: Icon, children, ...rest }: Props = $props();
+  let {
+    title,
+    size = "1x1",
+    accent = "accent",
+    icon: Icon,
+    order = 0,
+    children,
+    ...rest
+  }: Props = $props();
 
   let span = $derived(TILE_SPANS[size]);
 </script>
 
 <section
   {...rest}
-  class="tile"
+  class="tile enter-cascade"
   data-size={size}
+  style:--i={Math.min(order, STAGGER_MAX)}
   style:grid-column="span {span.columns}"
   style:grid-row="span {span.rows}"
   style:--tile-family="var(--color-{accent})"
@@ -60,11 +73,15 @@
     box-shadow: var(--tile-shadow);
     backdrop-filter: var(--tile-backdrop);
     overflow: hidden;
-    transition: background-color 0.15s;
+    transition:
+      background-color var(--duration-fade),
+      transform var(--duration-move) var(--spring);
   }
 
+  /* Survol : la tuile monte de quelques pixels (pas en mouvement réduit). */
   .tile:hover {
     background: var(--tile-bg-hover);
+    transform: translateY(calc(var(--motion) * -3px));
   }
 
   header {

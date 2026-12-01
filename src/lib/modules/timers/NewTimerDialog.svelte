@@ -4,6 +4,9 @@
 <script lang="ts">
   import { portal } from "../../actions/portal";
   import { X } from "@lucide/svelte";
+  import { fade, popFrom } from "../../transitions";
+  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
+  const opener = document.activeElement;
 
   let {
     onsave,
@@ -30,8 +33,14 @@
 
 <svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
 
-<div class="backdrop" use:portal>
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Nouveau minuteur">
+<div class="backdrop" use:portal transition:fade|global>
+  <div
+    class="dialog"
+    role="dialog"
+    transition:popFrom|global={{ from: opener }}
+    aria-modal="true"
+    aria-label="Nouveau minuteur"
+  >
     <form onsubmit={submit}>
       <header>
         <h2>Nouveau minuteur</h2>
