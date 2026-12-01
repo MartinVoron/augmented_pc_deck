@@ -1,0 +1,79 @@
+// Table des commandes Tauri : nom, arguments et résultat de chacune.
+// Elle doit correspondre exactement à `generate_handler![…]` dans src-tauri/src/lib.rs
+// (un test le vérifie). `call` n'accepte que ces noms, avec ces arguments.
+import type { DockStatus } from "./dock";
+import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
+import type { GithubAccount, GithubActivity } from "./modules/github";
+import type { GmailAccount, Inbox } from "./modules/gmail";
+import type { MusicAction, NowPlaying } from "./modules/music";
+import type { ProcessInfo, Usage } from "./modules/processes";
+import type { Config, Section } from "./modules/settings";
+import type { TimerAlert, TimerRun, TimerRuns } from "./modules/timers";
+import type { Forecast, Place } from "./modules/weather";
+import type { AppNotification } from "./notifications";
+
+/** Pas d'argument. */
+type None = undefined;
+
+/** Décrit une commande : ses arguments `A` et son résultat `R` (n'existe qu'en type). */
+function command<A, R>(): { args: A; result: R } {
+  return {} as { args: A; result: R };
+}
+
+export const COMMANDS = {
+  app_version: command<None, string>(),
+  notifications_send: command<{ notification: AppNotification }, boolean>(),
+
+  settings_get: command<None, Config>(),
+  settings_update: command<{ section: Section; value: unknown }, Config>(),
+  window_autostart_get: command<None, boolean>(),
+  window_autostart_set: command<{ enabled: boolean }, void>(),
+
+  dock_status: command<None, DockStatus>(),
+  dock_set_notch: command<{ length: number }, void>(),
+  dock_set_panel: command<{ width: number; height: number }, void>(),
+  dock_pointer: command<{ inside: boolean }, void>(),
+
+  launcher_launch: command<{ target: string; args: string }, void>(),
+  launcher_icon: command<{ target: string }, string | null>(),
+  launcher_read_image: command<{ path: string }, string>(),
+
+  processes_usage: command<None, Usage>(),
+  processes_list: command<None, ProcessInfo[]>(),
+  processes_kill: command<{ pid: number; name: string }, void>(),
+
+  timers_list: command<None, TimerRuns>(),
+  timers_start: command<
+    { key: string; name: string; durationMs: number; alert: TimerAlert | null },
+    TimerRun
+  >(),
+  timers_pause: command<{ key: string }, void>(),
+  timers_reset: command<{ key: string }, void>(),
+
+  music_now_playing: command<None, NowPlaying | null>(),
+  music_control: command<{ action: MusicAction }, void>(),
+
+  weather_forecast: command<{ latitude: number; longitude: number }, Forecast>(),
+  weather_search: command<{ name: string }, Place[]>(),
+
+  github_connect: command<{ token: string }, GithubAccount>(),
+  github_account: command<None, GithubAccount | null>(),
+  github_disconnect: command<None, void>(),
+  github_activity: command<None, GithubActivity>(),
+
+  gmail_connect: command<{ clientId: string; clientSecret: string }, GmailAccount>(),
+  gmail_account: command<None, GmailAccount | null>(),
+  gmail_disconnect: command<None, void>(),
+  gmail_unread: command<{ notify: boolean }, Inbox>(),
+
+  claude_status: command<None, ClaudeStatus>(),
+  claude_install_hook: command<None, ClaudeStatus>(),
+  claude_regenerate_token: command<None, ClaudeStatus>(),
+  claude_events: command<None, ClaudeEvent[]>(),
+  claude_clear: command<None, void>(),
+};
+
+export type Commands = typeof COMMANDS;
+export type CommandName = keyof Commands;
+export type CommandArgs<K extends CommandName> = Commands[K]["args"];
+export type CommandResult<K extends CommandName> = Commands[K]["result"];

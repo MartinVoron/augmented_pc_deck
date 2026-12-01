@@ -7,11 +7,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Deserialize;
-use tauri::{AppHandle, Manager, Runtime, State};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_notification::NotificationExt;
 
 use crate::error::{AppError, AppResult};
-use crate::modules::settings::ConfigStore;
 
 /// Son joué avec la notification (sons standards du système).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -133,27 +132,6 @@ pub fn notifications_send<R: Runtime>(
     notification: Notification,
 ) -> AppResult<bool> {
     notify(&app, &notification)
-}
-
-/// Indique si les notifications sont activées.
-#[tauri::command]
-pub fn notifications_is_enabled(settings: State<'_, NotificationSettings>) -> AppResult<bool> {
-    Ok(settings.is_enabled())
-}
-
-/// Active ou coupe toutes les notifications, et enregistre ce choix.
-#[tauri::command]
-pub fn notifications_set_enabled(
-    settings: State<'_, NotificationSettings>,
-    store: State<'_, ConfigStore>,
-    enabled: bool,
-) -> AppResult<()> {
-    store.update(|config| {
-        config.general.notifications_enabled = enabled;
-        Ok(())
-    })?;
-    settings.set_enabled(enabled);
-    Ok(())
 }
 
 #[cfg(test)]

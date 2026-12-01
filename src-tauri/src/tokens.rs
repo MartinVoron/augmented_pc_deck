@@ -16,7 +16,6 @@ use std::fmt;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use tauri::State;
 
 use crate::error::{AppError, AppResult};
 
@@ -195,32 +194,6 @@ impl TokenStore {
         log::info!("jeton {} supprimé", kind.label());
         Ok(())
     }
-
-    /// Indique, pour chaque service, si un jeton est enregistré.
-    pub fn status(&self) -> AppResult<HashMap<TokenKind, bool>> {
-        TokenKind::ALL
-            .into_iter()
-            .map(|kind| Ok((kind, self.backend.get(kind.account())?.is_some())))
-            .collect()
-    }
-}
-
-/// Indique quels jetons sont enregistrés, sans jamais renvoyer leur valeur.
-#[tauri::command]
-pub fn tokens_status(store: State<'_, TokenStore>) -> AppResult<HashMap<TokenKind, bool>> {
-    store.status()
-}
-
-/// Enregistre (ou remplace) un jeton.
-#[tauri::command]
-pub fn tokens_set(store: State<'_, TokenStore>, kind: TokenKind, value: String) -> AppResult<()> {
-    store.set(kind, &value)
-}
-
-/// Supprime un jeton.
-#[tauri::command]
-pub fn tokens_delete(store: State<'_, TokenStore>, kind: TokenKind) -> AppResult<()> {
-    store.delete(kind)
 }
 
 #[cfg(test)]
@@ -244,27 +217,6 @@ mod tests {
 
         store.delete(TokenKind::Github).unwrap();
         assert_eq!(store.get(TokenKind::Github).unwrap(), None);
-    }
-
-    #[test]
-    fn status_tells_which_tokens_exist() {
-        let store = store();
-        store.set(TokenKind::Claude, "jeton").unwrap();
-
-        let status = store.status().unwrap();
-        assert!(status[&TokenKind::Claude]);
-        assert!(!status[&TokenKind::Github]);
-        assert!(!status[&TokenKind::Gmail]);
-    }
-
-    #[test]
-    fn status_sent_to_interface_contains_no_token() {
-        let store = store();
-        store.set(TokenKind::Github, "ghp_secret").unwrap();
-
-        let json = serde_json::to_string(&store.status().unwrap()).unwrap();
-        assert!(!json.contains("ghp_secret"));
-        assert!(json.contains("\"github\":true"));
     }
 
     #[test]

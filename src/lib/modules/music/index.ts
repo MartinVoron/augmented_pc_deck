@@ -25,7 +25,7 @@ export interface NowPlaying {
 
 /** Morceau en cours, ou `null` quand rien ne joue. */
 export function getNowPlaying(): Promise<NowPlaying | null> {
-  return call<NowPlaying | null>("music_now_playing");
+  return call("music_now_playing");
 }
 
 /** Position actuelle : pendant la lecture, elle avance depuis la dernière mise à jour. */
@@ -51,5 +51,5 @@ export type MusicAction = "playPause" | "next" | "previous";
 
 /** Envoie une commande de lecture à l'application qui joue. */
 export function controlMusic(action: MusicAction): Promise<void> {
-  return call<void>("music_control", { action });
+  return call("music_control", { action });
 }

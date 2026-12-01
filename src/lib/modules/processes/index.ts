@@ -18,7 +18,7 @@ export interface Usage {
 
 /** Mesure l'usage actuel du PC. */
 export function getUsage(): Promise<Usage> {
-  return call<Usage>("processes_usage");
+  return call("processes_usage");
 }
 
 const GIGA = 1024 ** 3;
@@ -51,12 +51,12 @@ export type SortDirection = "asc" | "desc";
 
 /** Liste les processus en cours. */
 export function listProcesses(): Promise<ProcessInfo[]> {
-  return call<ProcessInfo[]>("processes_list");
+  return call("processes_list");
 }
 
 /** Arrête un processus (le nom évite d'arrêter un autre programme au même numéro). */
 export function killProcess(process: ProcessInfo): Promise<void> {
-  return call<void>("processes_kill", { pid: process.pid, name: process.name });
+  return call("processes_kill", { pid: process.pid, name: process.name });
 }
 
 /** Garde les processus dont le nom contient `query` (sans tenir compte des majuscules). */

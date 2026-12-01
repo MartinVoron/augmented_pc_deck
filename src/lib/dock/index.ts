@@ -45,7 +45,7 @@ export const BOUNCE_ROOM = 16;
 
 /** Lit l'état actuel de l'ancrage. */
 export function getDockStatus(): Promise<DockStatus> {
-  return call<DockStatus>("dock_status");
+  return call("dock_status");
 }
 
 /** Longueur de l'encoche repliée quand elle montre une activité en direct. */
@@ -53,7 +53,7 @@ export const NOTCH_ACTIVE_LENGTH = 300;
 
 /** Donne au Rust la longueur de l'encoche repliée, en pixels logiques. */
 export function setDockNotch(length: number): Promise<void> {
-  return call<void>("dock_set_notch", { length });
+  return call("dock_set_notch", { length });
 }
 
 /**
@@ -61,7 +61,7 @@ export function setDockNotch(length: number): Promise<void> {
  * à la taille de l'écran si besoin.
  */
 export function setDockPanel(width: number, height: number): Promise<void> {
-  return call<void>("dock_set_panel", { width, height });
+  return call("dock_set_panel", { width, height });
 }
 
 /**
@@ -69,5 +69,5 @@ export function setDockPanel(width: number, height: number): Promise<void> {
  * suivre la souris lui-même : c'est ce qui ouvre et replie le panneau.
  */
 export function setDockPointer(inside: boolean): Promise<void> {
-  return call<void>("dock_pointer", { inside });
+  return call("dock_pointer", { inside });
 }

@@ -43,8 +43,6 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app::app_version,
             notifications::notifications_send,
-            notifications::notifications_is_enabled,
-            notifications::notifications_set_enabled,
             settings::settings_get,
             settings::settings_update,
             window::window_autostart_get,
@@ -53,9 +51,6 @@ pub fn run() {
             dock::dock_set_notch,
             dock::dock_pointer,
             window::window_autostart_set,
-            tokens::tokens_status,
-            tokens::tokens_set,
-            tokens::tokens_delete,
             launcher::launcher_launch,
             launcher::launcher_icon,
             launcher::launcher_read_image,

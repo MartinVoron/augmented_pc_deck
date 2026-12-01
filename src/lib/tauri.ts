@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { CommandArgs, CommandName, CommandResult } from "./commands";
 
 /**
  * Erreur renvoyée par une commande Tauri (voir `src-tauri/src/error.rs`).
@@ -24,10 +25,15 @@ function toAppError(raw: unknown): AppError {
 /**
  * Appelle une commande Tauri. Toute l'interface passe par cette fonction
  * plutôt que par `invoke` directement, pour recevoir des erreurs homogènes.
+ * Le nom, les arguments et le résultat viennent de la table des commandes
+ * (`commands.ts`) : une commande inconnue ou de mauvais arguments ne compilent pas.
  */
-export async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+export async function call<K extends CommandName>(
+  command: K,
+  ...args: CommandArgs<K> extends undefined ? [] : [CommandArgs<K>]
+): Promise<CommandResult<K>> {
   try {
-    return await invoke<T>(command, args);
+    return await invoke<CommandResult<K>>(command, args[0] as Record<string, unknown> | undefined);
   } catch (raw) {
     throw toAppError(raw);
   }

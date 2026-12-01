@@ -41,27 +41,27 @@ export const GUIDE_URL =
   "https://github.com/MartinVoron/augmented_pc_deck/blob/main/docs/claude-hook.md";
 
 export function getClaudeStatus(): Promise<ClaudeStatus> {
-  return call<ClaudeStatus>("claude_status");
+  return call("claude_status");
 }
 
 /** Crée (ou recrée) le script du hook avec le jeton actuel. */
 export function installHook(): Promise<ClaudeStatus> {
-  return call<ClaudeStatus>("claude_install_hook");
+  return call("claude_install_hook");
 }
 
 /** Remplace le jeton ; le script est réécrit s'il existe. */
 export function regenerateToken(): Promise<ClaudeStatus> {
-  return call<ClaudeStatus>("claude_regenerate_token");
+  return call("claude_regenerate_token");
 }
 
 /** Événements reçus depuis le lancement, du plus récent au plus ancien. */
 export function getClaudeEvents(): Promise<ClaudeEvent[]> {
-  return call<ClaudeEvent[]>("claude_events");
+  return call("claude_events");
 }
 
 /** Efface tous les événements. */
 export function clearClaudeEvents(): Promise<void> {
-  return call<void>("claude_clear");
+  return call("claude_clear");
 }
 
 /**
