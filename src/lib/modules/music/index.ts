@@ -10,6 +10,8 @@ export interface NowPlaying {
   album: string;
   /** Application qui joue (« Spotify », « Chrome »…). */
   source: string;
+  /** Site reconnu quand un navigateur joue (« YouTube », « Twitch »…), sinon `null`. */
+  site?: string | null;
   status: PlaybackStatus;
   /** Position au moment `updatedAt`, en millisecondes. */
   positionMs: number | null;

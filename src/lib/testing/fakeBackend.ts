@@ -185,6 +185,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
       artist: "M83",
       album: "Hurry Up, We're Dreaming",
       source: "Spotify",
+      site: null,
       status: "playing",
       positionMs: 95000,
       durationMs: 243000,
