@@ -17,7 +17,16 @@ Pensé d'abord pour Windows 10 et 11, il marche aussi sous Linux. Construit avec
 [Tauri 2](https://v2.tauri.app/) (Rust) et [Svelte 5](https://svelte.dev/)
 (TypeScript, Vite).
 
-![Augmented PC Deck : page d'accueil avec horloge, météo, Claude, tâches et Gmail](docs/images/accueil.png)
+![Démonstration de 10 secondes : pages, thèmes et encoche](docs/video/demo.gif)
+
+[Vidéo en MP4](docs/video/demo.mp4) ·
+**[Présentation complète de l'application, en images](docs/presentation.md)**
+
+<p>
+  <img src="docs/images/theme-sombre.png" alt="Thème Sombre" width="32%">
+  <img src="docs/images/theme-clair.png" alt="Thème Clair" width="32%">
+  <img src="docs/images/encoche-top-ouverte.png" alt="Encoche ouverte en haut de l'écran" width="32%">
+</p>
 
 ## Ce que fait l'application
 
@@ -54,6 +63,8 @@ bouton « Réessayer ».
   comme les autres, depuis la fenêtre normale.
 
 ### Trois thèmes
+
+![Page d'accueil au thème Verre macOS](docs/images/accueil.png)
 
 Paramètres > Apparence propose **Verre macOS** (tuiles en verre dépoli, flou réglable de
 0 à 100 %), **Sombre** et **Clair**. « Comme Windows » choisit tout seul entre Sombre et
@@ -113,6 +124,8 @@ l'encoche d'un MacBook ou la Dynamic Island d'un iPhone.
   elle s'y ancre, centrée.
 - L'ancrage en lâchant la fenêtre se coupe dans les paramètres (« Ancrer en lâchant la
   fenêtre contre un bord »).
+
+![Encoche repliée en haut de l'écran, avec le morceau en cours](docs/images/encoche-top-repliee.png)
 
 ### Démarrage avec la session
 
@@ -218,6 +231,7 @@ npm install
 | `npm run test:e2e`    | Lance les tests de bout en bout (Playwright, dans Chromium)      |
 | `npm run lint`        | Vérifie le style : ESLint, Prettier, `cargo fmt` et `cargo clippy` |
 | `npm run format`      | Met en forme tout le code (Prettier et `cargo fmt`)              |
+| `npm run visuels`     | Refait les captures et la vidéo de la documentation (Playwright, ffmpeg) |
 | `npm run build`       | Compile seulement l'interface (dossier `dist/`)                  |
 
 Après `npm run tauri build`, on trouve :
@@ -322,6 +336,9 @@ dans le journal et la tuile affiche un message clair avec un bouton « Réessaye
     réponse avec `test.use({ tauri: { commande: valeur } })`.
   - Première fois : `npx playwright install chromium`.
   - `npm run test:e2e` lance les tests ; `npx playwright test --ui` les montre pas à pas.
+  - `npm run visuels` se sert du même faux moteur, avec des données de démonstration
+    (`scripts/visuels/`), pour refaire les images de `docs/images/` et la vidéo de
+    `docs/video/`. Il demande `ffmpeg` pour la vidéo.
   - Limite : la fenêtre native de Tauri (placement de l'encoche au bord de l'écran,
     réduction, plein écran) n'existe pas dans le navigateur. Elle se vérifie dans
     l'application.
