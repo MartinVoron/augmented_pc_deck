@@ -36,7 +36,7 @@ tuiles. Il est découpé en **sections** de premier niveau (`general`, `window`,
 
 **Encoche** : la fenêtre ancrée à un bord de l'écran. Repliée, elle ne montre qu'une petite
 forme contre le bord ; au survol, elle s'ouvre en **panneau** avec les tuiles de la
-**page de l'encoche**.
+**page de l'encoche**. Un clic sur l'encoche ouvre l'application en fenêtre normale.
 _À éviter_ : notch (sauf dans le code), dock.
 
 **Page de l'encoche** : la page de tuiles réservée au panneau de l'encoche (nom provisoire
