@@ -130,14 +130,43 @@ describe("DockedView", () => {
     });
     render(DockedView);
 
-    expect(
-      await screen.findByRole("img", { name: "Lecture en cours : Clair de lune" }),
-    ).toBeTruthy();
-    // L'encoche s'allonge pour la pochette, le titre et l'égaliseur.
+    expect(await screen.findByRole("button", { name: "Mettre en pause" })).toBeTruthy();
+    expect(document.querySelector(".notch")?.textContent).toContain("Clair de lune");
+    // L'encoche s'allonge pour la pochette, le titre et le bouton lecture/pause.
     await vi.waitFor(() =>
       expect(backend.callsTo("dock_set_notch")).toContainEqual({ length: NOTCH_ACTIVE_LENGTH }),
     );
     expect(document.querySelector(".notch img[src='/favicon.png']")).toBeNull();
+  });
+
+  it("met en pause et relance le morceau depuis l'encoche, sans ouvrir l'application", async () => {
+    await start({
+      music_now_playing: {
+        title: "Clair de lune",
+        artist: "Debussy",
+        album: "",
+        source: "Spotify",
+        status: "playing",
+        positionMs: 0,
+        durationMs: 300000,
+        updatedAt: 0,
+        thumbnail: null,
+        canPlayPause: true,
+        canNext: true,
+        canPrevious: true,
+      },
+      music_control: undefined,
+    });
+    render(DockedView);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Mettre en pause" }));
+    expect(backend.callsTo("music_control")).toEqual([{ action: "playPause" }]);
+    // En pause, le morceau reste dans l'encoche avec le bouton lecture.
+    const play = await screen.findByRole("button", { name: "Lecture" });
+    await fireEvent.click(play);
+    expect(backend.callsTo("music_control")).toHaveLength(2);
+    expect(await screen.findByRole("button", { name: "Mettre en pause" })).toBeTruthy();
+    expect(backend.config.window.dock).toBe("top");
   });
 
   it("montre le minuteur qui tourne dans l'encoche repliée", async () => {
