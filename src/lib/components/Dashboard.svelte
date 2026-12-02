@@ -98,6 +98,7 @@
       order={index}
       accent={TILES[tile.kind].accent}
       icon={TILES[tile.kind].icon}
+      showHeader={editing}
       draggable={editing}
       data-editing={editing || undefined}
       data-dragging={draggedId === tile.id || undefined}
