@@ -85,7 +85,7 @@ describe("GithubTile", () => {
   });
 
   it("ouvre un élément dans le navigateur", async () => {
-    render(GithubTile, { tile: tile("2x1") });
+    render(GithubTile, { tile: tile("1x2") });
 
     await fireEvent.click(await screen.findByText("Ajouter le minuteur"));
 
@@ -104,16 +104,23 @@ describe("GithubTile", () => {
     expect(screen.getByRole("button", { name: /PR à relire/ }).textContent).toContain("2");
   });
 
-  it("en 1×1, un compteur ouvre la page GitHub de la liste", async () => {
-    render(GithubTile, { tile: tile("1x1") });
+  it.each(["1x1", "2x1", "3x1"] as const)(
+    "en %s (une seule ligne), un compteur ouvre la page GitHub de la liste",
+    async (size) => {
+      render(GithubTile, { tile: tile(size) });
 
-    await fireEvent.click(await screen.findByRole("button", { name: /PR à relire/ }));
+      await fireEvent.click(await screen.findByRole("button", { name: /PR à relire/ }));
 
-    expect(backend.callsTo("launcher_launch")).toContainEqual({
-      target: "https://github.com/pulls/review-requested",
-      args: "",
-    });
-  });
+      expect(backend.callsTo("launcher_launch")).toContainEqual({
+        target: "https://github.com/pulls/review-requested",
+        args: "",
+      });
+      expect(screen.queryByText("Ajouter le minuteur")).toBeNull();
+      // Les boutons du pied de page restent là, même dans la plus petite tuile.
+      expect(screen.getByRole("button", { name: "Actualiser" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ouvrir sur GitHub" })).toBeTruthy();
+    },
+  );
 
   it("invite à se connecter sans compte", async () => {
     backend.set("github_activity", fail("not_connected", "un message reformulé par le Rust"));
