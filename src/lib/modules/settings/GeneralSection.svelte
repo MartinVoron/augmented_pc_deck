@@ -1,5 +1,6 @@
 <!-- Section « Général » : langue, notifications, fenêtre, encoche et démarrage. -->
 <script lang="ts">
+  import NotchPreview from "../../components/NotchPreview.svelte";
   import Toggle from "../../components/Toggle.svelte";
   import { DOCK_EDGE_LABELS, type DockEdge, type NotchStyle } from "../../dock";
   import {
@@ -207,6 +208,7 @@
       {band.columns} × {band.rows} cases en haut ou en bas, sur deux colonnes sur les côtés
     </span>
   </div>
+  <NotchPreview compact />
   <Toggle
     label="Ancrer en lâchant la fenêtre contre un bord"
     checked={settings.config.window.dockOnDrag ?? true}
