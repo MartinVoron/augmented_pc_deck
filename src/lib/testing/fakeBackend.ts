@@ -60,6 +60,9 @@ export function defaultConfig(): Config {
       dock: "none",
       notchStyle: "logo",
       dockOnDrag: true,
+      windowSize: "medium",
+      notchSize: "small",
+      notchGrid: { columns: 4, rows: 2 },
     },
     layout: {
       pages: [

@@ -36,6 +36,7 @@
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
   import { notchPage, sanitizePages } from "../grid/layout";
+  import { notchBand, notchShape } from "../grid/sizes";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
@@ -44,12 +45,17 @@
   /** Seule la page de l'encoche s'affiche au survol. */
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
+  // Place fixe, d'après le format choisi dans les paramètres (voir grid/sizes.ts).
+  let band = $derived(
+    notchBand(settings.config?.window.notchSize ?? "small", settings.config?.window.notchGrid),
+  );
   let layout = $derived(
-    // Largeur de l'écran inconnue (0 hors de Tauri) : pas de limite.
+    // Taille de l'écran inconnue (0 hors de Tauri) : pas de limite.
     panelLayout(
-      page.tiles.map((tile) => tile.size),
+      notchShape(band, dock.edge === "left" || dock.edge === "right"),
       dock.edge,
       globalThis.screen?.availWidth || undefined,
+      globalThis.screen?.availHeight || undefined,
     ),
   );
 

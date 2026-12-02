@@ -150,6 +150,8 @@ test.describe("Page de l'encoche", () => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Page notch" }).click();
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
+    // Le panneau Petit (4 × 1 cases) est plein : on fait de la place.
+    await page.getByRole("button", { name: "Supprimer Musique" }).click();
     await page
       .getByRole("combobox", { name: "Module de la nouvelle tuile" })
       .selectOption("timers");
@@ -157,6 +159,6 @@ test.describe("Page de l'encoche", () => {
     await page.getByRole("button", { name: "Terminé" }).click();
 
     await expect(page.getByRole("region", { name: "Minuteurs" })).toBeVisible();
-    await expect(page.getByRole("region")).toHaveCount(3);
+    await expect(page.getByRole("region")).toHaveCount(2);
   });
 });

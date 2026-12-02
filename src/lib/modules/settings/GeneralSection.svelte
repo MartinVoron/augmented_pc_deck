@@ -2,11 +2,40 @@
 <script lang="ts">
   import Toggle from "../../components/Toggle.svelte";
   import { DOCK_EDGE_LABELS, type DockEdge, type NotchStyle } from "../../dock";
+  import {
+    cleanNotchCustom,
+    NOTCH_CUSTOM_LIMITS,
+    notchBand,
+    notchShape,
+    SIZE_PRESET_LABELS,
+    SIZE_PRESETS,
+    WINDOW_PRESETS,
+    type SizePreset,
+  } from "../../grid/sizes";
+  import { windowGrid } from "../../grid/windowGrid.svelte";
   import { sendNotification } from "../../notifications";
+  import GridPreview from "./GridPreview.svelte";
   import { getAutostart, setAutostart } from ".";
   import { settings, updateSettings } from "./state.svelte";
 
   let testMessage = $state("");
+
+  let windowSize = $derived(settings.config?.window.windowSize ?? "medium");
+  let notchSize = $derived(settings.config?.window.notchSize ?? "small");
+  let notchGrid = $derived(cleanNotchCustom(settings.config?.window.notchGrid));
+  let band = $derived(notchBand(notchSize, notchGrid));
+  /** Grille de la fenêtre : celle du format, ou celle mesurée en Personnalisé. */
+  let windowShape = $derived(
+    windowSize === "custom"
+      ? { columns: windowGrid.columns, rows: windowGrid.rows }
+      : WINDOW_PRESETS[windowSize],
+  );
+
+  function changeNotchGrid(key: "columns" | "rows", value: number) {
+    void updateSettings(
+      (config) => (config.window.notchGrid = cleanNotchCustom({ ...notchGrid, [key]: value })),
+    );
+  }
   let autostart = $state<boolean | null>(null);
   let autostartError = $state("");
 
@@ -77,7 +106,31 @@
     checked={settings.config.window.fullscreen}
     onchange={(enabled) => updateSettings((config) => (config.window.fullscreen = enabled))}
   />
-  <p class="hint">La taille, la position et l'écran de la fenêtre sont retenus automatiquement.</p>
+  <label class="field">
+    <span>Taille de la fenêtre</span>
+    <select
+      value={windowSize}
+      onchange={(event) => {
+        const size = event.currentTarget.value as SizePreset;
+        void updateSettings((config) => (config.window.windowSize = size));
+      }}
+    >
+      {#each SIZE_PRESETS as size (size)}
+        <option value={size}>{SIZE_PRESET_LABELS[size]}</option>
+      {/each}
+    </select>
+  </label>
+  {#if windowShape.columns > 0}
+    <div class="row">
+      <GridPreview shape={windowShape} label="Tuiles de la fenêtre" />
+      <span class="hint">{windowShape.columns} × {windowShape.rows} cases</span>
+    </div>
+  {/if}
+  <p class="hint">
+    {windowSize === "custom"
+      ? "Redimensionnez la fenêtre à la main : sa taille, sa position et son écran sont retenus."
+      : "La fenêtre prend juste la place de ces cases (un peu moins si l'écran est trop petit). Une page pleine refuse une nouvelle tuile."}
+  </p>
 
   <h3>Encoche</h3>
   <label class="field">
@@ -107,6 +160,51 @@
       <option value="black">Entièrement noire</option>
     </select>
   </label>
+  <label class="field">
+    <span>Taille du panneau ouvert</span>
+    <select
+      value={notchSize}
+      onchange={(event) => {
+        const size = event.currentTarget.value as SizePreset;
+        void updateSettings((config) => (config.window.notchSize = size));
+      }}
+    >
+      {#each SIZE_PRESETS as size (size)}
+        <option value={size}>{SIZE_PRESET_LABELS[size]}</option>
+      {/each}
+    </select>
+  </label>
+  {#if notchSize === "custom"}
+    <div class="row">
+      <label class="number">
+        <span>Colonnes</span>
+        <input
+          type="number"
+          min={NOTCH_CUSTOM_LIMITS.columns.min}
+          max={NOTCH_CUSTOM_LIMITS.columns.max}
+          value={notchGrid.columns}
+          onchange={(event) => changeNotchGrid("columns", event.currentTarget.valueAsNumber)}
+        />
+      </label>
+      <label class="number">
+        <span>Lignes</span>
+        <input
+          type="number"
+          min={NOTCH_CUSTOM_LIMITS.rows.min}
+          max={NOTCH_CUSTOM_LIMITS.rows.max}
+          value={notchGrid.rows}
+          onchange={(event) => changeNotchGrid("rows", event.currentTarget.valueAsNumber)}
+        />
+      </label>
+    </div>
+  {/if}
+  <div class="row">
+    <GridPreview shape={band} label="Encoche en haut ou en bas" />
+    <GridPreview shape={notchShape(band, true)} label="Encoche à gauche ou à droite" />
+    <span class="hint">
+      {band.columns} × {band.rows} cases en haut ou en bas, sur deux colonnes sur les côtés
+    </span>
+  </div>
   <Toggle
     label="Ancrer en lâchant la fenêtre contre un bord"
     checked={settings.config.window.dockOnDrag ?? true}
@@ -159,6 +257,22 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.5rem 0;
+  }
+
+  .number {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .number input {
+    width: 4rem;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
   }
 
   .hint {
