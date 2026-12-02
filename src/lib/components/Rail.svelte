@@ -50,6 +50,38 @@
   /** La pastille glisse seulement une fois posée : pas de glissement depuis le coin. */
   let pillReady = $state(false);
 
+  /** La liste défile : un fondu marque le bord où des pages sont cachées. */
+  let fadeStart = $state(false);
+  let fadeEnd = $state(false);
+
+  /** Largeur du fondu, en pixels : la page active est ramenée au-delà. */
+  const FADE = 16;
+
+  function updateFades() {
+    if (!list) return;
+    const [scrolled, size, total] = vertical
+      ? [list.scrollTop, list.clientHeight, list.scrollHeight]
+      : [list.scrollLeft, list.clientWidth, list.scrollWidth];
+    fadeStart = scrolled > 0.5;
+    fadeEnd = scrolled + size < total - 0.5;
+  }
+
+  /** Fait défiler la liste pour que l'onglet soit entièrement visible, hors des fondus. */
+  function reveal(tab: HTMLElement) {
+    if (!list || tab.offsetWidth === 0) return;
+    const box = list.getBoundingClientRect();
+    const item = tab.getBoundingClientRect();
+    const [start, end, itemStart, itemEnd] = vertical
+      ? [box.top, box.bottom, item.top, item.bottom]
+      : [box.left, box.right, item.left, item.right];
+    let delta = 0;
+    if (itemStart < start + FADE) delta = itemStart - start - FADE;
+    else if (itemEnd > end - FADE) delta = itemEnd - end + FADE;
+    if (Math.abs(delta) < 0.5) return;
+    if (vertical) list.scrollTop += delta;
+    else list.scrollLeft += delta;
+  }
+
   $effect(() => {
     const id = current.id;
     void editing;
@@ -58,16 +90,25 @@
     if (!list) return;
     const measure = () => {
       const tab = document.getElementById(`tab-${id}`);
-      if (!tab || tab.offsetWidth === 0) return;
+      if (!list || !tab || tab.offsetWidth === 0) return;
+      // Position au demi-pixel près (offsetTop arrondit) : à 125 % ou 150 %, la
+      // pastille arrondie dépassait de l'onglet.
+      const box = list.getBoundingClientRect();
+      const item = tab.getBoundingClientRect();
       pill = {
-        x: tab.offsetLeft,
-        y: tab.offsetTop,
-        width: tab.offsetWidth,
-        height: tab.offsetHeight,
+        x: item.left - box.left - list.clientLeft + list.scrollLeft,
+        y: item.top - box.top - list.clientTop + list.scrollTop,
+        width: item.width,
+        height: item.height,
       };
       requestAnimationFrame(() => (pillReady = true));
+      updateFades();
     };
-    void tick().then(measure);
+    void tick().then(() => {
+      const tab = document.getElementById(`tab-${id}`);
+      if (tab) reveal(tab);
+      measure();
+    });
     // La taille du rail change (fenêtre redimensionnée, nom de page) : on remesure.
     if (typeof ResizeObserver !== "function") return;
     const observer = new ResizeObserver(measure);
@@ -94,6 +135,9 @@
       bind:this={list}
       class="pages"
       data-pill={pill ? "" : undefined}
+      data-fade-start={fadeStart || undefined}
+      data-fade-end={fadeEnd || undefined}
+      onscroll={updateFades}
       role="tablist"
       aria-label="Pages de tuiles"
       aria-orientation={vertical ? "vertical" : "horizontal"}
@@ -200,6 +244,38 @@
   [data-edge="left"] .pages,
   [data-edge="right"] .pages {
     flex-direction: column;
+  }
+
+  /* Trop de pages pour la place : la liste défile sans barre. Un fondu remplace la
+     coupe nette contre le bord du rail ou ses boutons. */
+  .pages[data-fade-start],
+  .pages[data-fade-end] {
+    --fade-size: 16px;
+    mask-image: linear-gradient(
+      var(--fade-direction, to right),
+      var(--fade-start),
+      #000 var(--fade-size),
+      #000 calc(100% - var(--fade-size)),
+      var(--fade-end)
+    );
+  }
+
+  .pages {
+    --fade-start: #000;
+    --fade-end: #000;
+  }
+
+  .pages[data-fade-start] {
+    --fade-start: transparent;
+  }
+
+  .pages[data-fade-end] {
+    --fade-end: transparent;
+  }
+
+  [data-edge="left"] .pages,
+  [data-edge="right"] .pages {
+    --fade-direction: to bottom;
   }
 
   .actions {
