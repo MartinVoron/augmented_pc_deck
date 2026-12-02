@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { formatBytes, getUsage, percent, type Usage } from ".";
+  import { fitItems } from "../../actions/fitItems";
   import { poll } from "../../polling";
   import { ListTree } from "@lucide/svelte";
   import ProcessesDialog from "./ProcessesDialog.svelte";
@@ -36,7 +37,7 @@
 
 <div class="processes">
   {#if usage}
-    <div class="usage">
+    <div class="usage" use:fitItems>
       <UsageBar label="Processeur" value={usage.cpu} detail="{Math.round(usage.cpu)} %" />
       <UsageBar
         label="Mémoire"
@@ -67,8 +68,8 @@
 {/if}
 
 <style>
-  /* Le bouton reste toujours visible en bas ; seules les mesures défilent
-     quand il y a beaucoup de disques. */
+  /* Le bouton reste toujours visible en bas ; les disques qui ne tiennent pas
+     sont cachés (une tuile ne défile jamais). */
   .processes {
     display: flex;
     flex-direction: column;
@@ -79,7 +80,7 @@
   .usage {
     flex: 0 1 auto;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
     display: grid;
     grid-template-columns: auto minmax(2rem, 1fr) auto;
     align-items: center;

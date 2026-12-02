@@ -10,11 +10,15 @@
   import type { TileConfig } from "../../grid/defaultLayout";
   import { openInBrowser } from "../../browser";
   import ConnectPrompt from "../../components/ConnectPrompt.svelte";
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import { createFeed } from "../../feed.svelte";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   /** Erreur d'ouverture dans le navigateur, effacée à la réussite suivante du flux. */
   let openError = $state("");
@@ -82,7 +86,7 @@
       {#if inbox.messages.length === 0}
         <p class="hint">Aucun e-mail non lu.</p>
       {:else}
-        <ul>
+        <ul use:fitItems={(n) => (hidden = n)}>
           {#each inbox.messages as message (message.id)}
             <li>
               <button type="button" class="message" onclick={() => open(message.url)}>
@@ -98,6 +102,7 @@
             </li>
           {/each}
         </ul>
+        <HiddenCount count={hidden} />
       {/if}
     {/if}
   {/if}
@@ -173,7 +178,7 @@
     min-height: 0;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
+    overflow: hidden;
     list-style: none;
   }
 

@@ -3,6 +3,8 @@
   si elle n'existe plus, un message clair s'affiche dans la tuile.
 -->
 <script lang="ts">
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
   import type { AppError } from "../../tauri";
   import { Plus } from "@lucide/svelte";
@@ -15,6 +17,8 @@
   import { updateShortcuts } from "./state";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   let shortcuts = $derived(tile.shortcuts ?? []);
   let error = $state("");
@@ -54,7 +58,7 @@
       </button>
     </div>
   {:else}
-    <ul>
+    <ul use:fitItems={(n) => (hidden = n)}>
       {#each shortcuts as shortcut (shortcut.id)}
         <li>
           <button
@@ -71,6 +75,7 @@
         </li>
       {/each}
     </ul>
+    <HiddenCount count={hidden} />
   {/if}
 
   {#if error}
@@ -85,15 +90,21 @@
 <style>
   .launcher {
     position: relative;
-    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    align-content: start;
     gap: 0.4rem;
+    flex: 1;
+    min-height: 0;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     list-style: none;
   }
 

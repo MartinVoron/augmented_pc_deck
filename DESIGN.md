@@ -164,6 +164,10 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   titre (réduire, agrandir, puis fermer dans le coin). Le rail ne passe jamais dessous.
 - **Icônes** : `@lucide/svelte` uniquement, pas d'emoji comme icône. Bouton avec seule icône →
   `aria-label` en français.
+- **Défilement** : une tuile ne défile jamais. Ses listes passent par l'action `fitItems`
+  (`src/lib/actions/fitItems.ts`) : seuls les éléments entiers qui tiennent s'affichent, suivis
+  de « + N autres » (`HiddenCount.svelte`). La page, le panneau de l'encoche, les paramètres et
+  les dialogues gardent une barre fine aux couleurs du thème (`--scrollbar-thumb`, `app.css`).
 - **Messages** : erreur et réussite avec les couleurs `*-bg` / `*-text`, placés près de l'élément concerné.
 
 ## À faire / à éviter

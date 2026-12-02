@@ -7,10 +7,14 @@
   import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from "@lucide/svelte";
   import { tick } from "svelte";
   import { addTodo, clearDone, editTodo, moveTodo, removeTodo, toggleTodo, type Todo } from ".";
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { updateTodos, updateTodosTile } from "./state";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   let todos = $derived(tile.todos ?? []);
   let hideDone = $derived(tile.hideDone ?? false);
@@ -78,7 +82,7 @@
     {/if}
   </div>
 
-  <ul>
+  <ul use:fitItems={(n) => (hidden = n)}>
     {#each visible as todo, index (todo.id)}
       <li data-done={todo.done || undefined}>
         <input
@@ -143,6 +147,7 @@
       </li>
     {/each}
   </ul>
+  <HiddenCount count={hidden} />
 
   {#if todos.length === 0}
     <p class="empty">Rien à faire pour l'instant.</p>
@@ -163,7 +168,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    min-height: 100%;
+    height: 100%;
   }
 
   .toolbar {
@@ -179,9 +184,12 @@
 
   ul {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    min-height: 0;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     list-style: none;
   }
 

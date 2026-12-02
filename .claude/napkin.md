@@ -22,6 +22,9 @@
 7. **[2026-12-02] La configuration lue a toujours la page de l'encoche (`notch: true`) en dernier**
    Do instead: `withDefaults` l'ajoute si elle manque ; dans un test qui compare les pages enregistrées, attendre « Page notch » à la fin, et compter `regularPages` plutôt que `pages.length`.
 
+7. **[2026-12-02] Une liste de tuile ne défile pas : `use:fitItems` cache ce qui dépasse**
+   Do instead: donner à la liste une hauteur bornée (`flex: 1; min-height: 0; overflow: hidden`) dans un parent en `height: 100%`, puis `use:fitItems={(n) => (hidden = n)}` et `<HiddenCount count={hidden} />` ; `e2e/defilement.spec.ts` vérifie toutes les tuiles remplies.
+
 ## Shell & Command Reliability
 1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**
    Do instead: dans un conteneur neuf, lancer `apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev` (liste de `ci.yml`) avant `cargo test`, et `npm ci` avant vitest.

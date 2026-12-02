@@ -3,7 +3,7 @@
   et remettre à zéro. Le temps s'écoule côté Rust ; la tuile ne fait que l'afficher.
 -->
 <script lang="ts">
-  import { Pause, Play, Plus, RotateCcw, Trash2 } from "@lucide/svelte";
+  import { Pause, Play, RotateCcw, Trash2 } from "@lucide/svelte";
   import { onMount } from "svelte";
   import {
     formatDuration,
@@ -19,16 +19,18 @@
     type TimerStatus,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import NewTimerDialog from "./NewTimerDialog.svelte";
-  import { newTimerId, updateTimers } from "./state";
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
+  import { updateTimers } from "./state";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   let timers = $derived(tile.timers ?? []);
   let runs = $state<TimerRuns>({});
   let now = $state(Date.now());
   let error = $state("");
-  let adding = $state(false);
 
   let anyRunning = $derived(Object.values(runs).some((run) => run.status === "running"));
 
@@ -77,14 +79,9 @@
       await updateTimers(tile.id, (list) => list.filter((t) => t.id !== timer.id));
     });
   }
-
-  function add(name: string, durationSecs: number) {
-    adding = false;
-    void updateTimers(tile.id, (list) => [...list, { id: newTimerId(list), name, durationSecs }]);
-  }
 </script>
 
-<ul>
+<ul use:fitItems={(n) => (hidden = n)}>
   {#each timers as timer (timer.id)}
     {@const key = timerKey(tile.id, timer.id)}
     {@const status = statusOf(key)}
@@ -129,30 +126,26 @@
     </li>
   {/each}
 </ul>
+<HiddenCount count={hidden} />
 
 {#if timers.length === 0}
   <p class="empty">Aucun minuteur.</p>
 {/if}
 
-<button type="button" class="key small add" onclick={() => (adding = true)}>
-  <Plus size={14} /> Minuteur
-</button>
-
 {#if error}
   <p class="error" role="alert">{error}</p>
-{/if}
-
-{#if adding}
-  <NewTimerDialog onsave={add} onclose={() => (adding = false)} />
 {/if}
 
 <style>
   ul {
     display: flex;
+    flex: 0 1 auto;
     flex-direction: column;
     gap: 0.3rem;
+    min-height: 0;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     list-style: none;
   }
 
@@ -212,10 +205,6 @@
 
   .delete:hover {
     color: var(--color-danger);
-  }
-
-  .add {
-    margin-top: 0.4rem;
   }
 
   p {

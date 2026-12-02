@@ -19,6 +19,40 @@ body {
   overflow: hidden;
 }
 
+/* Barres de défilement (page, panneau de l'encoche, paramètres, dialogues) : fines,
+   aux couleurs du thème, plus marquées au survol. Une tuile, elle, ne défile jamais. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*:hover {
+  scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+}
+
+/* Moteurs sans `scrollbar-color` (anciens WebKitGTK) : même rendu. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--scrollbar-thumb) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover) padding-box;
+  }
+}
+
 /* Fenêtre ancrée en encoche : la fenêtre est transparente autour de l'encoche. */
 :root[data-docked] {
   background: transparent;

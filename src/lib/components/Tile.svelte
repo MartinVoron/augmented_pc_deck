@@ -108,10 +108,12 @@
     text-overflow: ellipsis;
   }
 
+  /* Une tuile ne défile jamais : ses listes n'affichent que ce qui tient
+     (action fitItems). */
   .content {
     flex: 1;
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }

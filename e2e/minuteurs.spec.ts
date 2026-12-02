@@ -42,7 +42,7 @@ test.describe("Tuile des minuteurs", () => {
     await page.goto("/");
     const tile = page.getByRole("region", { name: "Minuteurs" });
 
-    await tile.getByRole("button", { name: "Minuteur" }).click();
+    await tile.getByRole("button", { name: "Nouveau minuteur" }).click();
     const dialog = page.getByRole("dialog", { name: "Nouveau minuteur" });
     await dialog.getByRole("textbox", { name: "Nom" }).fill("Lessive");
     await dialog.getByRole("button", { name: "5 min", exact: true }).click();
