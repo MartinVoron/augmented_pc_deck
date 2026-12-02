@@ -80,6 +80,7 @@ impl ConfigStore {
         let mut current = self.lock();
         let mut config = current.clone();
         change(&mut config)?;
+        config.window.remember_dock();
         config.version = CURRENT_VERSION;
         self.write(&config)?;
         *current = config.clone();
@@ -125,6 +126,7 @@ fn backup(path: &Path) -> std::io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modules::settings::config::DockEdge;
 
     fn backups(dir: &Path) -> Vec<PathBuf> {
         fs::read_dir(dir)
@@ -192,6 +194,38 @@ mod tests {
         store.update(|_| Ok(())).unwrap();
 
         assert!(!dir.path().join("config.json.tmp").exists());
+    }
+
+    #[test]
+    fn each_save_remembers_the_last_dock_edge() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = ConfigStore::load(dir.path());
+        assert_eq!(store.get().window.last_dock, DockEdge::Left);
+
+        // Ancrage par la fenêtre lâchée contre un bord (le Rust change le bord seul).
+        store
+            .update(|config| {
+                config.window.dock = DockEdge::Bottom;
+                Ok(())
+            })
+            .unwrap();
+        // Retour en fenêtre normale par l'interface, avec une copie où le bord est ancien.
+        let saved = store
+            .set_section(
+                "window",
+                serde_json::json!({ "dock": "none", "lastDock": "left" }),
+            )
+            .unwrap();
+        assert_eq!(saved.window.last_dock, DockEdge::Bottom);
+
+        let saved = store
+            .set_section("window", serde_json::json!({ "dock": "right" }))
+            .unwrap();
+        assert_eq!(saved.window.last_dock, DockEdge::Right);
+        assert_eq!(
+            ConfigStore::load(dir.path()).get().window.last_dock,
+            DockEdge::Right
+        );
     }
 
     #[test]

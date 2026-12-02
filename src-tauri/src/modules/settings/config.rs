@@ -52,7 +52,13 @@ impl Config {
                 ))
             }
             "general" => self.general = serde_json::from_value(value).map_err(invalid)?,
-            "window" => self.window = serde_json::from_value(value).map_err(invalid)?,
+            "window" => {
+                // Le dernier bord est tenu par le Rust (voir `remember_dock`) : une
+                // copie ancienne de l'interface ne doit pas l'écraser.
+                let last_dock = self.window.last_dock;
+                self.window = serde_json::from_value(value).map_err(invalid)?;
+                self.window.last_dock = last_dock;
+            }
             _ => {
                 self.sections.insert(name.to_string(), value);
             }
@@ -95,6 +101,21 @@ pub struct WindowSettings {
     pub notch_style: NotchStyle,
     /// Lâcher la fenêtre avec la souris contre un bord de l'écran l'y ancre.
     pub dock_on_drag: bool,
+    /// Dernier bord où la fenêtre a été ancrée, repris par le bouton « Ancrer » de la
+    /// barre de titre. Gauche par défaut ; jamais `none` (voir [`Self::remember_dock`]).
+    pub last_dock: DockEdge,
+}
+
+impl WindowSettings {
+    /// Retient le bord actuel comme dernier bord utilisé, quelle que soit la façon
+    /// dont la fenêtre a été ancrée (paramètres, fenêtre lâchée contre un bord…).
+    pub fn remember_dock(&mut self) {
+        if self.dock != DockEdge::None {
+            self.last_dock = self.dock;
+        } else if self.last_dock == DockEdge::None {
+            self.last_dock = DockEdge::Left;
+        }
+    }
 }
 
 impl Default for WindowSettings {
@@ -105,6 +126,7 @@ impl Default for WindowSettings {
             dock: DockEdge::None,
             notch_style: NotchStyle::Logo,
             dock_on_drag: true,
+            last_dock: DockEdge::Left,
         }
     }
 }
@@ -341,6 +363,29 @@ mod tests {
                 .unwrap();
         assert_eq!(odd.window.dock, DockEdge::None);
         assert_eq!(odd.window.notch_style, NotchStyle::Logo);
+    }
+
+    #[test]
+    fn last_dock_is_left_by_default_and_follows_each_docking() {
+        // Ancienne configuration sans ce champ : gauche, sans migration.
+        let mut config = parse(r#"{ "version": 3, "window": {} }"#).unwrap();
+        assert_eq!(config.window.last_dock, DockEdge::Left);
+
+        config.window.dock = DockEdge::Top;
+        config.window.remember_dock();
+        assert_eq!(config.window.last_dock, DockEdge::Top);
+        let written = serde_json::to_string(&config).unwrap();
+        assert!(written.contains(r#""lastDock":"top""#));
+
+        // Revenir en fenêtre normale garde le dernier bord.
+        config.window.dock = DockEdge::None;
+        config.window.remember_dock();
+        assert_eq!(config.window.last_dock, DockEdge::Top);
+
+        // `none` ou une valeur inconnue n'est pas un bord : retour à gauche.
+        let mut odd = parse(r#"{ "version": 3, "window": { "lastDock": "milieu" } }"#).unwrap();
+        odd.window.remember_dock();
+        assert_eq!(odd.window.last_dock, DockEdge::Left);
     }
 
     #[test]
