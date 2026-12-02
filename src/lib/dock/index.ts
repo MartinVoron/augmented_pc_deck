@@ -74,3 +74,11 @@ export function setDockPanel(width: number, height: number): Promise<void> {
 export function setDockPointer(inside: boolean): Promise<void> {
   return call("dock_pointer", { inside });
 }
+
+/**
+ * Replie le panneau ouvert tout de suite (Échap). Il ne se rouvre qu'après une
+ * sortie de la souris.
+ */
+export function collapseDock(): Promise<void> {
+  return call("dock_collapse");
+}

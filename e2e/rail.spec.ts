@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { savedConfig } from "./tauri-mock";
 
 /** Position et taille d'un élément affiché. */
 async function box(locator: Locator) {
@@ -85,12 +86,18 @@ for (const edge of ["top", "bottom", "left", "right"] as const) {
       await expect(page.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
       await expect(page.getByRole("tab")).toHaveCount(0);
 
-      // La bande du bouton Détacher est collée au bord de l'écran, les tuiles à côté.
-      const detach = page.getByRole("button", { name: /Détacher/ });
-      await expect(detach).toBeVisible();
+      // L'encoche reste collée au bord de l'écran, à sa taille repliée, les tuiles à côté.
+      await expect(page.getByRole("button", { name: /Détacher/ })).toHaveCount(0);
+      const notch = page.getByRole("button", { name: "Ouvrir l'application" });
+      await expect(notch).toBeVisible();
       // Le ressort de l'encoche s'arrête avant de mesurer.
       await page.waitForTimeout(800);
-      const band = await box(detach);
+      const band = await box(notch);
+      const viewport = page.viewportSize()!;
+      if (edge === "top") expect(band.y).toBe(0);
+      if (edge === "bottom") expect(band.y + band.height).toBe(viewport.height);
+      if (edge === "left") expect(band.x).toBe(0);
+      if (edge === "right") expect(band.x + band.width).toBe(viewport.width);
       const tiles = await box(page.getByRole("region", { name: "Horloge" }));
 
       if (edge === "top") expect(band.y + band.height).toBeLessThanOrEqual(tiles.y);
@@ -101,11 +108,50 @@ for (const edge of ["top", "bottom", "left", "right"] as const) {
   });
 }
 
+test.describe("Encoche ouverte", () => {
+  test.use({ tauri: { dock_status: { edge: "top", expanded: true } } });
+
+  test("un clic sur l'encoche ouvre l'application, sans animation", async ({ page }) => {
+    await page.goto("/");
+    const notch = page.getByRole("button", { name: "Ouvrir l'application" });
+    await expect(notch).toBeVisible();
+    await page.waitForTimeout(800);
+
+    // Ni ressort, ni enfoncement : l'encoche ne bouge pas quand on appuie dessus.
+    const before = await box(notch);
+    await notch.hover();
+    await page.mouse.down();
+    const style = await notch.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return {
+        transform: css.transform,
+        animation: css.animationName,
+        transition: css.transitionDuration,
+      };
+    });
+    expect(style).toEqual({ transform: "none", animation: "none", transition: "0s" });
+    expect(await box(notch)).toEqual(before);
+    await page.mouse.up();
+
+    await expect.poll(async () => (await savedConfig(page))?.window.dock).toBe("none");
+  });
+
+  test("s'ouvre aussi au clavier", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir l'application" }).focus();
+    await page.keyboard.press("Enter");
+
+    await expect.poll(async () => (await savedConfig(page))?.window.dock).toBe("none");
+  });
+});
+
 test.describe("Page de l'encoche", () => {
   test("se garnit depuis la fenêtre normale", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Page notch" }).click();
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
+    // Le panneau Petit (4 × 1 cases) est plein : on fait de la place.
+    await page.getByRole("button", { name: "Supprimer Musique" }).click();
     await page
       .getByRole("combobox", { name: "Module de la nouvelle tuile" })
       .selectOption("timers");
@@ -113,6 +159,6 @@ test.describe("Page de l'encoche", () => {
     await page.getByRole("button", { name: "Terminé" }).click();
 
     await expect(page.getByRole("region", { name: "Minuteurs" })).toBeVisible();
-    await expect(page.getByRole("region")).toHaveCount(3);
+    await expect(page.getByRole("region")).toHaveCount(2);
   });
 });

@@ -71,6 +71,8 @@
   --rail-width: 76px;
   --rail-thickness: 44px;
   --rail-radius: calc(var(--tile-radius) + 4px);
+  /* Encoche (toujours noire, quel que soit le thème) : fond de son survol, panneau ouvert */
+  --notch-hover: rgb(255 255 255 / 0.1);
 
   /* Barres de défilement fines (app.css) : pouce discret, plus net au survol.
      Dérivées du texte, elles suivent les trois thèmes. */

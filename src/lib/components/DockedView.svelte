@@ -10,16 +10,21 @@
     qui rebondit un peu, et les tuiles de la page de l'encoche apparaissent. C'est
     la seule page affichée : pas de rail.
   - Souris sortie : l'encoche se replie, avec un ressort sans rebond.
+  - Échap (fenêtre active) : le panneau se replie tout de suite, et ne se rouvre
+    qu'une fois la souris sortie de l'encoche puis revenue.
   - Une bande collée au bord de l'écran, à la place de l'encoche repliée, porte le
     bouton Détacher qui remet la fenêtre normale.
+  - L'encoche est elle-même le bouton qui ouvre l'application (la fenêtre normale
+    revient) : repliée comme ouverte, elle reste à sa place contre le bord, sans
+    animation d'appui. Ouverte, le panneau lui laisse une bande de son épaisseur.
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
-  import { PictureInPicture2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
   import {
+    collapseDock,
     NOTCH_ACTIVE_LENGTH,
     NOTCH_LENGTH,
     setDockNotch,
@@ -31,6 +36,7 @@
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
   import { notchPage, sanitizePages } from "../grid/layout";
+  import { notchBand, notchShape } from "../grid/sizes";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
@@ -39,12 +45,17 @@
   /** Seule la page de l'encoche s'affiche au survol. */
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
+  // Place fixe, d'après le format choisi dans les paramètres (voir grid/sizes.ts).
+  let band = $derived(
+    notchBand(settings.config?.window.notchSize ?? "small", settings.config?.window.notchGrid),
+  );
   let layout = $derived(
-    // Largeur de l'écran inconnue (0 hors de Tauri) : pas de limite.
+    // Taille de l'écran inconnue (0 hors de Tauri) : pas de limite.
     panelLayout(
-      page.tiles.map((tile) => tile.size),
+      notchShape(band, dock.edge === "left" || dock.edge === "right"),
       dock.edge,
       globalThis.screen?.availWidth || undefined,
+      globalThis.screen?.availHeight || undefined,
     ),
   );
 
@@ -87,6 +98,24 @@
     };
   });
 
+  /**
+   * Échap replie le panneau ouvert. Un dialogue ouvert, ou un champ en cours de
+   * saisie, prend la touche pour lui : il se ferme ou annule d'abord.
+   */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || event.defaultPrevented || !dock.expanded) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.closest("input, textarea, select"))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    collapseDock().catch((e: unknown) => logError("ancrage", e));
+  }
+
   let folded = $derived(foldedSize(dock.edge, notchLength));
   let target = $derived(
     dock.expanded
@@ -119,10 +148,13 @@
     );
   });
 
+  /** Ouvre l'application : la fenêtre se détache du bord et redevient normale. */
   function popOut() {
     void updateSettings((config) => (config.window.dock = "none"));
   }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div
   class="dock"
@@ -131,6 +163,8 @@
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
   style:--band="{PANEL_BAR}px"
+  style:--notch-width="{folded.width}px"
+  style:--notch-height="{folded.height}px"
 >
   <div
     class="island"
@@ -142,25 +176,8 @@
     <span class="ear start" aria-hidden="true"></span>
     <span class="ear end" aria-hidden="true"></span>
     <div class="body">
-      <div class="notch" aria-hidden={dock.expanded}>
-        {#if activity}
-          <NotchActivity {activity} {vertical} />
-        {:else if logo}
-          <img src="/favicon.png" alt="" width="16" height="16" />
-        {/if}
-      </div>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
-        <div class="band">
-          <button
-            type="button"
-            class="key small icon"
-            aria-label="Détacher la fenêtre du bord de l'écran"
-            title="Détacher"
-            onclick={popOut}
-          >
-            <PictureInPicture2 size={16} />
-          </button>
-        </div>
+        <div class="band" aria-hidden="true"></div>
         <div class="tiles">
           <Dashboard
             pageId={page.id}
@@ -169,6 +186,20 @@
           />
         </div>
       </div>
+      <!-- Placée après le panneau pour rester au-dessus de sa bande. -->
+      <button
+        type="button"
+        class="notch"
+        aria-label="Ouvrir l'application"
+        title="Ouvrir l'application"
+        onclick={popOut}
+      >
+        {#if activity}
+          <NotchActivity {activity} {vertical} />
+        {:else if logo}
+          <img src="/favicon.png" alt="" width="16" height="16" />
+        {/if}
+      </button>
     </div>
   </div>
 </div>
@@ -310,22 +341,82 @@
     background: radial-gradient(circle at 0 100%, var(--cut));
   }
 
+  /*
+    L'encoche, bouton qui ouvre l'application : toujours à la taille de l'encoche
+    repliée, centrée contre le bord. Aucune animation : ni ressort, ni enfoncement,
+    ni transition ; seulement un fond discret au survol du panneau ouvert.
+  */
   .notch {
     position: absolute;
-    inset: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 120ms ease 100ms;
+    width: var(--notch-width);
+    height: var(--notch-height);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-edge="top"] .notch,
+  [data-edge="bottom"] .notch {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  [data-edge="top"] .notch {
+    top: 0;
+  }
+
+  [data-edge="bottom"] .notch {
+    bottom: 0;
+  }
+
+  [data-edge="left"] .notch,
+  [data-edge="right"] .notch {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  [data-edge="left"] .notch {
+    left: 0;
+  }
+
+  [data-edge="right"] .notch {
+    right: 0;
+  }
+
+  [data-edge="top"] .notch {
+    border-radius: 0 0 var(--radius-folded) var(--radius-folded);
+  }
+
+  [data-edge="bottom"] .notch {
+    border-radius: var(--radius-folded) var(--radius-folded) 0 0;
+  }
+
+  [data-edge="left"] .notch {
+    border-radius: 0 var(--radius-folded) var(--radius-folded) 0;
+  }
+
+  [data-edge="right"] .notch {
+    border-radius: var(--radius-folded) 0 0 var(--radius-folded);
+  }
+
+  [data-expanded] .notch:hover {
+    background: var(--notch-hover);
+  }
+
+  .notch:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
   }
 
   .notch img {
     opacity: 0.85;
-  }
-
-  [data-expanded] .notch {
-    opacity: 0;
-    transition-delay: 0s;
   }
 
   /* Le panneau garde sa taille pendant l'animation : l'encoche le découvre. */
@@ -412,7 +503,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .body,
-    .notch,
     .panel {
       transition: none;
     }

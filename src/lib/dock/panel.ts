@@ -1,5 +1,5 @@
-// Taille du panneau ouvert d'une fenêtre ancrée, d'après les tuiles de la page.
-import { TILE_SPANS, type TileSize } from "../grid/types";
+// Taille du panneau ouvert d'une fenêtre ancrée, d'après le format de l'encoche.
+import { cellsToPixels, type GridShape } from "../grid/sizes";
 import { NOTCH_DEPTH, type DockEdge } from ".";
 
 /** Côté d'une case de la grille et écart entre les cases (voir `theme.css`). */
@@ -20,74 +20,32 @@ export interface PanelLayout {
   height: number;
 }
 
-/**
- * Lignes occupées par les tuiles dans une grille de `columns` colonnes, rangées
- * comme le fait le navigateur (`grid-auto-flow: dense`) : chaque tuile prend le
- * premier trou où elle tient, en partant du haut.
- */
-export function packedRows(sizes: TileSize[], columns: number): number {
-  const used: boolean[][] = [];
-  const free = (row: number, column: number) => !used[row]?.[column];
-  let rows = 0;
-  for (const size of sizes) {
-    const span = TILE_SPANS[size];
-    const width = Math.min(span.columns, columns);
-    for (let row = 0; ; row++) {
-      let placed = false;
-      for (let column = 0; column + width <= columns; column++) {
-        let fits = true;
-        for (let r = row; r < row + span.rows && fits; r++) {
-          for (let c = column; c < column + width && fits; c++) fits = free(r, c);
-        }
-        if (!fits) continue;
-        for (let r = row; r < row + span.rows; r++) {
-          used[r] ??= [];
-          for (let c = column; c < column + width; c++) used[r][c] = true;
-        }
-        rows = Math.max(rows, row + span.rows);
-        placed = true;
-        break;
-      }
-      if (placed) break;
-    }
-  }
-  return rows;
-}
-
 function cells(count: number): number {
-  return count * TILE_UNIT + Math.max(0, count - 1) * TILE_GAP + 2 * TILE_GAP;
+  return cellsToPixels(count, TILE_UNIT, TILE_GAP);
 }
 
 /**
- * Disposition du panneau d'une fenêtre ancrée au bord `edge` :
- * - en haut ou en bas, une bande de deux lignes, aussi large que nécessaire
- *   (au plus `maxWidth` pixels : au-delà, des lignes s'ajoutent) ;
- * - à gauche ou à droite, une colonne de deux cases de large.
- * Une page vide garde la place d'un message (2 × 1 cases).
+ * Disposition du panneau d'une fenêtre ancrée au bord `edge`, d'après la grille du
+ * format choisi (voir `notchShape` dans `grid/sizes.ts`) : sa place est fixe, que
+ * la page soit pleine ou non. Elle ne dépasse pas l'écran (`maxWidth` × `maxHeight`
+ * pixels) : des colonnes ou des lignes sont retirées s'il le faut.
  */
 export function panelLayout(
-  sizes: TileSize[],
+  shape: GridShape,
   edge: DockEdge,
   maxWidth = Number.POSITIVE_INFINITY,
+  maxHeight = Number.POSITIVE_INFINITY,
 ): PanelLayout {
-  let columns = 2;
-  if (edge === "top" || edge === "bottom") {
-    const area = sizes.reduce(
-      (sum, size) => sum + TILE_SPANS[size].columns * TILE_SPANS[size].rows,
-      0,
-    );
-    const fitting = Math.floor((maxWidth - TILE_GAP) / (TILE_UNIT + TILE_GAP));
-    const widest = Math.max(2, fitting);
-    columns = Math.max(2, Math.min(Math.ceil(area / 2), widest));
-    // Des trous peuvent pousser une tuile sur une troisième ligne : on élargit.
-    while (columns < widest && packedRows(sizes, columns) > 2) columns++;
-  }
-  const rows = Math.max(1, packedRows(sizes, columns));
   const side = edge === "left" || edge === "right";
+  const barWidth = side ? PANEL_BAR : 0;
+  const barHeight = side ? 0 : PANEL_BAR;
+  let { columns, rows } = shape;
+  while (columns > 2 && barWidth + cells(columns) > maxWidth) columns--;
+  while (rows > 1 && barHeight + cells(rows) > maxHeight) rows--;
   return {
     columns,
     rows,
-    width: (side ? PANEL_BAR : 0) + cells(columns),
-    height: (side ? 0 : PANEL_BAR) + cells(rows),
+    width: barWidth + cells(columns),
+    height: barHeight + cells(rows),
   };
 }

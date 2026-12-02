@@ -42,6 +42,9 @@ pub struct HoverMachine {
     /// La fenêtre garde la taille du panneau et laisse passer les clics (voir
     /// `CLICK_THROUGH`) : rien à rapetisser.
     click_through: bool,
+    /// Panneau replié par une commande (Échap) souris dessus : il ne se rouvre
+    /// pas tant que la souris n'est pas sortie de l'encoche.
+    wait_leave: bool,
 }
 
 impl HoverMachine {
@@ -59,10 +62,24 @@ impl HoverMachine {
             inside,
         } = event;
         self.clock += elapsed_ms;
+        if self.hover.expanded && !expanded {
+            // Replié ailleurs (Échap) : la fenêtre rapetisse après l'animation, et
+            // le panneau attend que la souris sorte pour se rouvrir.
+            self.wait_leave = true;
+            if !self.click_through {
+                self.shrink_at = Some(self.clock + CLOSE_ANIMATION_MS);
+            }
+        }
         self.hover.expanded = expanded;
         let Some(inside) = inside else {
             return Order::Nothing;
         };
+        if self.wait_leave {
+            if inside {
+                return self.shrink_if_due();
+            }
+            self.wait_leave = false;
+        }
         match self.hover.update(inside, elapsed_ms) {
             Some(true) => {
                 self.shrink_at = None;
@@ -76,6 +93,10 @@ impl HoverMachine {
             }
             None => {}
         }
+        self.shrink_if_due()
+    }
+
+    fn shrink_if_due(&mut self) -> Order {
         if self.shrink_at.is_some_and(|at| self.clock >= at) {
             self.shrink_at = None;
             return Order::Shrink;
@@ -156,18 +177,51 @@ mod tests {
         assert_eq!(ticks(&mut machine, 1, Some(false)), [Order::Shrink]);
     }
 
+    /// Replie le panneau ouvert comme le ferait une commande, entre deux tics.
+    fn collapse_elsewhere(machine: &mut HoverMachine, inside: bool) -> Order {
+        machine.handle(Event::Tick {
+            elapsed_ms: TICK,
+            expanded: false,
+            inside: Some(inside),
+        })
+    }
+
     #[test]
-    fn the_panel_closed_elsewhere_is_not_closed_again() {
+    fn the_panel_closed_elsewhere_is_not_closed_again_but_shrinks() {
         let mut machine = HoverMachine::new(false);
         ticks(&mut machine, 10, Some(true));
 
-        // Une commande a replié le panneau entre deux tics.
-        let order = machine.handle(Event::Tick {
-            elapsed_ms: TICK,
-            expanded: false,
-            inside: Some(false),
-        });
-        assert_eq!(order, Order::Nothing);
+        assert_eq!(collapse_elsewhere(&mut machine, false), Order::Nothing);
+        // Pas de second repli, mais la fenêtre rapetisse après l'animation.
+        assert_eq!(ticks(&mut machine, 10, Some(false)), [Order::Shrink]);
         assert_eq!(ticks(&mut machine, 10, Some(false)), []);
+    }
+
+    #[test]
+    fn closed_with_escape_under_the_mouse_it_waits_for_the_mouse_to_leave() {
+        let mut machine = HoverMachine::new(false);
+        ticks(&mut machine, 10, Some(true));
+
+        // Échap, souris toujours sur l'encoche : pas de réouverture.
+        assert_eq!(collapse_elsewhere(&mut machine, true), Order::Nothing);
+        assert_eq!(ticks(&mut machine, 20, Some(true)), [Order::Shrink]);
+
+        // La souris sort puis revient : le panneau se rouvre.
+        assert_eq!(ticks(&mut machine, 1, Some(false)), []);
+        assert_eq!(ticks(&mut machine, 10, Some(true)), [Order::Expand]);
+    }
+
+    #[test]
+    fn closed_with_escape_a_click_through_window_also_waits_and_never_shrinks() {
+        let mut machine = HoverMachine::new(true);
+        ticks(&mut machine, 10, Some(true));
+
+        assert_eq!(collapse_elsewhere(&mut machine, true), Order::Nothing);
+        assert_eq!(ticks(&mut machine, 20, Some(true)), []);
+        // Une souris inconnue ne compte pas comme une sortie.
+        assert_eq!(ticks(&mut machine, 5, None), []);
+        assert_eq!(ticks(&mut machine, 5, Some(true)), []);
+        assert_eq!(ticks(&mut machine, 1, Some(false)), []);
+        assert_eq!(ticks(&mut machine, 10, Some(true)), [Order::Expand]);
     }
 }

@@ -2,6 +2,7 @@
 import type { AppearanceSettings } from "../../appearance";
 import type { DockEdge, NotchStyle } from "../../dock";
 import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
+import type { GridShape, SizePreset } from "../../grid/sizes";
 import { call } from "../../tauri";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
@@ -65,6 +66,12 @@ export interface Config {
      * Tenu par le Rust à chaque enregistrement (gauche si absent).
      */
     lastDock?: DockEdge;
+    /** Format de la fenêtre normale (Moyen si absent ; Personnalisé : taille libre). */
+    windowSize?: SizePreset;
+    /** Format du panneau de l'encoche (Petit si absent). */
+    notchSize?: SizePreset;
+    /** Grille du format personnalisé de l'encoche, en haut ou en bas de l'écran. */
+    notchGrid?: GridShape;
   };
   layout: {
     /** Pages de tuiles, dans l'ordre des onglets. */

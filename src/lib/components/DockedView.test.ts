@@ -65,6 +65,8 @@ describe("DockedView", () => {
     // Le panneau est là pour l'animation, mais inaccessible tant qu'il est replié.
     expect(document.querySelector(".panel")?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.queryByRole("button", { name: /Détacher/ })).toBeNull();
+    // L'encoche est elle-même le bouton qui ouvre l'application.
+    expect(screen.getByRole("button", { name: "Ouvrir l'application" })).toBeTruthy();
   });
 
   it("l'encoche noire n'a pas de logo", async () => {
@@ -87,12 +89,12 @@ describe("DockedView", () => {
     expect(island().style.width).toBe(`${NOTCH_DEPTH}px`);
   });
 
-  it("donne au Rust la taille des tuiles de la page", async () => {
+  it("donne au Rust la taille du panneau, d'après le format de l'encoche", async () => {
     render(DockedView);
     await tick();
 
     // Le panneau, plus les oreilles et la marge du rebond.
-    const expected = windowForPanel("top", panelLayout(["1x1", "2x2"], "top"));
+    const expected = windowForPanel("top", panelLayout({ columns: 4, rows: 1 }, "top"));
     expect(backend.callsTo("dock_set_panel")).toContainEqual({
       width: expected.width,
       height: expected.height,
@@ -100,7 +102,7 @@ describe("DockedView", () => {
 
     dock.edge = "left";
     await tick();
-    const vertical = windowForPanel("left", panelLayout(["1x1", "2x2"], "left"));
+    const vertical = windowForPanel("left", panelLayout({ columns: 2, rows: 2 }, "left"));
     expect(backend.callsTo("dock_set_panel").at(-1)).toEqual({
       width: vertical.width,
       height: vertical.height,
@@ -154,7 +156,7 @@ describe("DockedView", () => {
     expect(timer.textContent?.trim()).toMatch(/^2:0[4-6]$/);
   });
 
-  it("ouvert, affiche les tuiles et se détache avec le bouton", async () => {
+  it("ouvert, affiche les tuiles et ouvre l'application d'un clic sur l'encoche", async () => {
     render(DockedView);
     dock.expanded = true;
     await tick();
@@ -169,9 +171,11 @@ describe("DockedView", () => {
     expect(screen.getByRole("region", { name: "Horloge" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Tâches" })).toBeTruthy();
 
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Détacher la fenêtre du bord de l'écran" }),
-    );
+    expect(screen.queryByRole("button", { name: /Détacher/ })).toBeNull();
+    const notch = screen.getByRole("button", { name: "Ouvrir l'application" });
+    // Pas une touche en relief : aucune animation d'appui.
+    expect(notch.classList.contains("key")).toBe(false);
+    await fireEvent.click(notch);
     await vi.waitFor(() => expect(backend.config.window.dock).toBe("none"));
   });
 
@@ -195,5 +199,51 @@ describe("DockedView", () => {
     await tick();
 
     expect(screen.getByText(/La page de l'encoche est vide/)).toBeTruthy();
+  });
+
+  describe("Échap", () => {
+    beforeEach(() => {
+      dock.expanded = true;
+    });
+
+    it("replie le panneau ouvert", async () => {
+      render(DockedView);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(1);
+    });
+
+    it("ne fait rien sur l'encoche repliée", async () => {
+      dock.expanded = false;
+      render(DockedView);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
+
+    it("laisse un dialogue ouvert se fermer d'abord", async () => {
+      render(DockedView);
+      const dialog = document.createElement("div");
+      dialog.setAttribute("role", "dialog");
+      document.body.append(dialog);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+      dialog.remove();
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
+
+    it("laisse un champ en cours de saisie annuler d'abord", async () => {
+      render(DockedView);
+      const input = document.createElement("input");
+      document.body.append(input);
+
+      await fireEvent.keyDown(input, { key: "Escape" });
+      input.remove();
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
   });
 });

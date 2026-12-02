@@ -52,6 +52,7 @@ pub fn run() {
             dock::dock_set_panel,
             dock::dock_set_notch,
             dock::dock_pointer,
+            dock::dock_collapse,
             window::window_autostart_set,
             launcher::launcher_launch,
             launcher::launcher_icon,

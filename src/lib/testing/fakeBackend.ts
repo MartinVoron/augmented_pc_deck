@@ -73,6 +73,9 @@ export function defaultConfig(): Config {
       notchStyle: "logo",
       dockOnDrag: true,
       lastDock: "left",
+      windowSize: "medium",
+      notchSize: "small",
+      notchGrid: { columns: 4, rows: 2 },
     },
     layout: {
       pages: [
@@ -205,6 +208,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     dock_set_notch: undefined,
     dock_set_panel: undefined,
     dock_pointer: undefined,
+    dock_collapse: undefined,
     launcher_launch: undefined,
     launcher_read_image: "data:image/png;base64,AQID",
     processes_kill: undefined,
