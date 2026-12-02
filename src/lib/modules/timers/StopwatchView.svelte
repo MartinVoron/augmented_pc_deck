@@ -3,6 +3,7 @@
 -->
 <script lang="ts">
   import { Flag, Pause, Play, RotateCcw } from "@lucide/svelte";
+  import { fitItems } from "../../actions/fitItems";
   import { formatStopwatch, lapDuration, stopwatchFor } from "./stopwatch.svelte";
 
   let { tileId }: { tileId: string } = $props();
@@ -46,7 +47,7 @@
   </span>
 
   {#if stopwatch.laps.length > 0}
-    <ol aria-label="Tours">
+    <ol aria-label="Tours" use:fitItems>
       {#each stopwatch.laps.map((total, i) => ({ total, i })).reverse() as { total, i } (i)}
         <li>
           <span>Tour {i + 1}</span>
@@ -63,6 +64,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+    height: 100%;
   }
 
   .time {
@@ -78,7 +80,10 @@
 
   ol {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
     margin: 0;
     padding: 0;
     list-style: none;

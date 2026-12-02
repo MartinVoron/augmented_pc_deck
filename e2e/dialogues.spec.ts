@@ -5,7 +5,7 @@ test.describe("Fenêtres de dialogue", () => {
     await page.goto("/");
     await page
       .getByRole("region", { name: "Minuteurs" })
-      .getByRole("button", { name: "Minuteur" })
+      .getByRole("button", { name: "Nouveau minuteur" })
       .click();
   });
 
@@ -27,7 +27,9 @@ test.describe("Fenêtres de dialogue", () => {
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(
-      page.getByRole("region", { name: "Minuteurs" }).getByRole("button", { name: "Minuteur" }),
+      page
+        .getByRole("region", { name: "Minuteurs" })
+        .getByRole("button", { name: "Nouveau minuteur" }),
     ).toBeFocused();
   });
 
