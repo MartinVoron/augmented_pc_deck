@@ -55,7 +55,12 @@ describe("watchDock", () => {
     handler?.({ payload: { edge: "top", expanded: false } });
 
     expect(settings.config?.window.dock).toBe("top");
+    expect(settings.config?.window.lastDock).toBe("top");
     expect(backend.callsTo("settings_get")).toHaveLength(reads);
+
+    // Revenue en fenêtre normale : le dernier bord reste le haut.
+    handler?.({ payload: { edge: "none", expanded: false } });
+    expect(settings.config?.window.lastDock).toBe("top");
     stop();
   });
 

@@ -60,6 +60,11 @@ export interface Config {
     notchStyle?: NotchStyle;
     /** Lâcher la fenêtre contre un bord de l'écran l'y ancre (oui si absent). */
     dockOnDrag?: boolean;
+    /**
+     * Dernier bord où la fenêtre a été ancrée, repris par le bouton « Ancrer ».
+     * Tenu par le Rust à chaque enregistrement (gauche si absent).
+     */
+    lastDock?: DockEdge;
   };
   layout: {
     /** Pages de tuiles, dans l'ordre des onglets. */
