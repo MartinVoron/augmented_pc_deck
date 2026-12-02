@@ -180,3 +180,19 @@ for (const size of SIZES) {
     });
   });
 }
+
+// Les touches de la musique sont petites et en rectangle arrondi, pas rondes (#243).
+test("Musique : touches basses en rectangle arrondi", async ({ page }) => {
+  await page.goto("/");
+  const controls = page.locator(".music .controls button");
+  await expect(controls).toHaveCount(3);
+  for (const button of await controls.all()) {
+    const shape = await button.evaluate((b) => {
+      const { width, height } = b.getBoundingClientRect();
+      return { width, height, radius: parseFloat(getComputedStyle(b).borderTopLeftRadius) };
+    });
+    expect(shape.height).toBeLessThanOrEqual(28);
+    expect(shape.width).toBeGreaterThan(shape.height);
+    expect(shape.radius).toBeLessThan(shape.height / 2);
+  }
+});
