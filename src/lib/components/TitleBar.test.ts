@@ -47,6 +47,14 @@ describe("TitleBar", () => {
     ]);
   });
 
+  it("garde des ronds pleins, sans symbole à afficher au survol", () => {
+    render(TitleBar);
+
+    for (const name of ["Réduire", "Agrandir", /Fermer/]) {
+      expect(screen.getByRole("button", { name }).childElementCount).toBe(0);
+    }
+  });
+
   it("ferme la fenêtre avec le rond rouge", async () => {
     render(TitleBar);
 
