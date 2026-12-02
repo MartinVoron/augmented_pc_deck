@@ -11,6 +11,7 @@
   import AppearanceSection from "./AppearanceSection.svelte";
   import GeneralSection from "./GeneralSection.svelte";
   import { settings } from "./state.svelte";
+  import { settingsScreen } from "../../navigation/settingsScreen.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -28,7 +29,10 @@
     }),
   ];
 
-  let current = $state("general");
+  // Section demandée à l'ouverture (rail : « Général », tuile déconnectée : son compte).
+  let current = $state(
+    sections.some((s) => s.id === settingsScreen.section) ? settingsScreen.section : "general",
+  );
   let section = $derived(sections.find((s) => s.id === current)!);
 </script>
 

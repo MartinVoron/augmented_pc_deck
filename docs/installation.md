@@ -63,9 +63,8 @@ Fedora 38). Dans la partie **Assets** de la
   ./Augmented.PC.Deck_0.2.0_amd64.AppImage
   ```
 
-La version Linux est récente : quelques modules sont encore en cours de portage. Chaque
-section ci-dessous le précise, et l'avancement est suivi dans
-l'[issue #77](https://github.com/MartinVoron/augmented_pc_deck/issues/77).
+Tous les modules marchent sous Linux. Quand un module s'y comporte autrement que sous
+Windows, sa section ci-dessous le précise.
 
 ## 2. Premiers pas : pages, tuiles et paramètres
 
