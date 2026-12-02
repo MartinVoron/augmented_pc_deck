@@ -273,7 +273,10 @@ test("prépare la première version, la publie, puis calcule la suivante", (t) =
   assert.equal(r2.version, "0.1.0");
   assert.match(r2.notes, /initialiser l'application/);
   assert.match(r2.release, /CHANGELOG\.md#010---/);
-  assert.match(readFileSync(join(racine, "RELEASES.md"), "utf8"), /^\| 0\.1\.0<br>/m);
+  assert.match(
+    readFileSync(join(racine, "RELEASES.md"), "utf8"),
+    /^\| \[?0\.1\.0\]?(?:\([^)]*\))?<br>/m,
+  );
   git("tag", "v0.1.0");
   assert.equal(etat(racine).action, "rien");
 
