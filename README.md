@@ -33,8 +33,8 @@ Pensé d'abord pour Windows 10 et 11, il marche aussi sous Linux. Construit avec
 
 ### Les tuiles
 
-Chaque page est une grille de tuiles, en trois tailles (1×1, 2×1, 2×2). Les tuiles
-disponibles :
+Chaque page est une grille de tuiles, en trois tailles (1×1, 2×1, 2×2) ou en taille
+personnalisée (largeur × hauteur en cases, par exemple 3×2). Les tuiles disponibles :
 
 | Tuile                    | Ce qu'elle montre ou permet                                                       |
 |--------------------------|------------------------------------------------------------------------------------|

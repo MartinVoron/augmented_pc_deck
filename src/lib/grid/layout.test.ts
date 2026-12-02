@@ -58,10 +58,20 @@ describe("disposition de la grille", () => {
     const result = sanitizeTiles([
       { id: "a", kind: "timers", title: "A", size: "1x1" },
       { id: "x", kind: "inconnu", title: "Inconnu", size: "1x1" },
-      { id: "y", kind: "music", title: "Musique", size: "3x3" },
+      { id: "y", kind: "music", title: "Musique", size: "grande" },
     ]);
 
     expect(ids(result)).toEqual(["a"]);
+  });
+
+  it("garde une taille personnalisée, ramenée dans les bornes", () => {
+    const result = sanitizeTiles([
+      { id: "a", kind: "timers", title: "A", size: "3x2" },
+      { id: "b", kind: "music", title: "B", size: "40x9" },
+      { id: "c", kind: "gmail", title: "C", size: "0x2" },
+    ]);
+
+    expect(result.map((tile) => tile.size)).toEqual(["3x2", "10x6"]);
   });
 
   it("affiche la page demandée, sinon l'écran d'accueil", () => {
