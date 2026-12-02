@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.13.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.12.0...v0.13.0) - 2026-12-02
+
+### Nouveautés
+
+- **tauri :** retenir le dernier bord d'ancrage ([f40ceba](https://github.com/MartinVoron/augmented_pc_deck/commit/f40cebab489866fe0ef9cee5d1109ce5bef986c3))
+- **interface :** ancrer au dernier bord depuis la barre de titre ([4b93d88](https://github.com/MartinVoron/augmented_pc_deck/commit/4b93d88eb1def406683f9bd91e141e77146c2483))
+
 ## [0.12.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.11.1...v0.12.0) - 2026-12-02
 
 ### Nouveautés
