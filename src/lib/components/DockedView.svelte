@@ -12,6 +12,9 @@
   - Souris sortie : l'encoche se replie, avec un ressort sans rebond.
   - Échap (fenêtre active) : le panneau se replie tout de suite, et ne se rouvre
     qu'une fois la souris sortie de l'encoche puis revenue.
+  - Raccourci global (Ctrl+Alt+Espace par défaut) : le Rust ouvre le panneau et lui
+    donne le focus ; il reste ouvert sans la souris jusqu'au raccourci, à Échap ou
+    à un clic ailleurs.
   - Une bande collée au bord de l'écran, à la place de l'encoche repliée, porte le
     bouton Détacher qui remet la fenêtre normale.
   - L'encoche est elle-même le bouton qui ouvre l'application (la fenêtre normale
