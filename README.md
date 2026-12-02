@@ -17,7 +17,7 @@ Pensé d'abord pour Windows 10 et 11, il marche aussi sous Linux. Construit avec
 [Tauri 2](https://v2.tauri.app/) (Rust) et [Svelte 5](https://svelte.dev/)
 (TypeScript, Vite).
 
-![Démonstration de 10 secondes : pages, thèmes et encoche](docs/video/demo.gif)
+![Démonstration de 20 secondes : pages, thèmes et encoche](docs/video/demo.gif)
 
 [Vidéo en MP4](docs/video/demo.mp4) ·
 **[Présentation complète de l'application, en images](docs/presentation.md)**

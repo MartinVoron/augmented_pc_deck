@@ -3,7 +3,7 @@
 Toute l'application en images, écran par écran. Pour l'installer, voir le
 [guide d'installation](installation.md) ; pour la liste des fonctions, le [README](../README.md).
 
-![Démonstration de 10 secondes : pages, thèmes et encoche](video/demo.gif)
+![Démonstration de 20 secondes : pages, thèmes et encoche](video/demo.gif)
 
 [Voir la vidéo en MP4](video/demo.mp4)
 
