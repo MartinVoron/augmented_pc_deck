@@ -49,6 +49,18 @@ export interface FakeBackend {
   set<K extends CommandName>(cmd: K, reply: Reply<K>): void;
 }
 
+/**
+ * Comme le Rust (`WindowSettings::remember_dock`) : le dernier bord suit le bord
+ * actuel, et une copie de l'interface ne le change pas.
+ */
+function rememberDock(config: Config, before: Config) {
+  const window = config.window;
+  if (!window) return;
+  const last = before.window?.lastDock ?? window.lastDock;
+  window.lastDock = window.dock && window.dock !== "none" ? window.dock : last;
+  if (!window.lastDock || window.lastDock === "none") window.lastDock = "left";
+}
+
 /** Configuration de départ : une page d'accueil avec une tuile de chaque sorte. */
 export function defaultConfig(): Config {
   return {
@@ -60,6 +72,7 @@ export function defaultConfig(): Config {
       dock: "none",
       notchStyle: "logo",
       dockOnDrag: true,
+      lastDock: "left",
       windowSize: "medium",
       notchSize: "small",
       notchGrid: { columns: 4, rows: 2 },
@@ -241,7 +254,9 @@ export function createFakeBackend(
     ...defaultReplies(),
     settings_get: () => config,
     settings_update: ({ section, value }: { section: string; value: unknown }) => {
+      const before = config;
       config = { ...config, [section]: viaJson(value) };
+      rememberDock(config, before);
       return config;
     },
     ...overrides,
