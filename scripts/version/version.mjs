@@ -12,7 +12,7 @@
 //   node scripts/version/version.mjs notes X.Y.Z
 //       Affiche les notes de la version X.Y.Z, tirées de CHANGELOG.md.
 //   node scripts/version/version.mjs release X.Y.Z
-//       Affiche le texte court de la Release GitHub (5 lignes au plus) : un résumé et un
+//       Affiche le texte court de la Release GitHub : un résumé (5 lignes au plus) et un
 //       lien vers RELEASES.md.
 //   node scripts/version/version.mjs releases
 //       Réécrit RELEASES.md (résumé de la dernière version et tableau de toutes les
@@ -280,11 +280,11 @@ export function compterChangements(notes) {
   return parties;
 }
 
-/** Nombre de lignes du résumé d'une version (sans compter le titre ni le lien). */
-const LIGNES_DU_RESUME = 4;
+/** Lignes d'explication d'une version (le titre et les liens ne comptent pas). */
+const LIGNES_DU_RESUME = 5;
 
 /**
- * Résumé d'une version en 4 lignes au plus : un changement par ligne, les cassants
+ * Résumé d'une version en 5 lignes au plus : un changement par ligne, les cassants
  * d'abord ; au-delà, la dernière ligne dit combien il en reste.
  */
 export function resumeDeVersion(notes, lignes = LIGNES_DU_RESUME) {
@@ -308,7 +308,7 @@ export function resumeDeVersion(notes, lignes = LIGNES_DU_RESUME) {
 }
 
 /**
- * Texte court d'une Release GitHub, 5 lignes au plus : le résumé de la version puis un lien
+ * Texte court d'une Release GitHub : le résumé (5 lignes d'explication au plus) de la version puis un lien
  * vers RELEASES.md (toutes les versions et leurs fichiers) et vers la section de la version
  * dans CHANGELOG.md. Renvoie null si la version n'est pas dans le journal.
  * @param {string} journal contenu de CHANGELOG.md
@@ -375,8 +375,8 @@ function dateEnFrancais(date) {
 }
 
 /**
- * Rédige RELEASES.md à partir du journal : le résumé de la dernière version (5 lignes au
- * plus), puis le tableau Version | Changements | Fichiers de toutes les versions.
+ * Rédige RELEASES.md à partir du journal : le résumé de la dernière version (5 lignes
+ * d'explication au plus), puis le tableau Version | Changements | Fichiers de toutes les versions.
  * @param {string} journal contenu de CHANGELOG.md
  * @param {{depot?: string|null, produit?: string, existant?: string}} options existant :
  *   contenu actuel de RELEASES.md, dont on garde la liste de fichiers des versions déjà là.

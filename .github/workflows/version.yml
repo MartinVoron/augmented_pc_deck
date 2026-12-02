@@ -8,7 +8,7 @@
 #    la fusionne toute seule si tout est vert ;
 # 3. il se relance alors sur main, crée l'étiquette vX.Y.Z, compile l'application sous
 #    Windows puis sous Linux, et publie les installateurs dans une Release GitHub. Le texte
-#    de la Release tient en 5 lignes : un résumé de la version et un lien vers RELEASES.md.
+#    de la Release est court : 5 lignes d'explication au plus, puis un lien vers RELEASES.md.
 #
 # RELEASES.md est écrit dans la PR de version, jamais par un commit à part sur main :
 # il n'y a donc pas de boucle de commits.
