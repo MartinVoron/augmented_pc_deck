@@ -73,6 +73,11 @@
   --rail-thickness: 44px;
   --rail-radius: calc(var(--tile-radius) + 4px);
 
+  /* Barres de défilement fines (app.css) : pouce discret, plus net au survol.
+     Dérivées du texte, elles suivent les trois thèmes. */
+  --scrollbar-thumb: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--color-text) 36%, transparent);
+
   /* Boutons du bas de la fenêtre */
   --button-bg: var(--color-surface);
   --button-radius: 999px;
