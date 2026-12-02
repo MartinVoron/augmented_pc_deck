@@ -304,8 +304,10 @@
 
 <style>
   .dock {
-    --ear: 10px; /* NOTCH_EAR */
-    --radius-folded: 14px; /* CORNER_MIN */
+    --ear: 42px; /* NOTCH_EAR */
+    /* Retrait du contenu aux bouts de l'encoche : le coin du fond y est peu profond. */
+    --notch-inset: 26px;
+    --radius-folded: 14px; /* survol du bouton de l'encoche ouverte */
 
     position: fixed;
     inset: 0;
@@ -457,12 +459,12 @@
   }
 
   /*
-    Lecture/pause : à la place de l'égaliseur, au bout de l'encoche (12 px du bord
+    Lecture/pause : à la place de l'égaliseur, au bout de l'encoche (`--notch-inset` du bord
     comme le contenu de NotchActivity), au-dessus du bouton de l'encoche.
   */
   .play {
     --size: 22px;
-    --end: 12px;
+    --end: var(--notch-inset);
 
     position: absolute;
     z-index: 2;

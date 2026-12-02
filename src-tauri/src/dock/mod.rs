@@ -52,7 +52,7 @@ use drag::{DragMachine, Event as DragEvent, Order as DragOrder};
 pub const EVENT: &str = "dock-state";
 
 /// Taille de l'encoche en pixels logiques : longueur le long du bord, puis profondeur.
-pub const NOTCH_LENGTH: f64 = 180.0;
+pub const NOTCH_LENGTH: f64 = 260.0;
 /// Longueurs permises pour l'encoche repliée, quand l'interface l'élargit pour une
 /// activité en direct (morceau en cours, minuteur).
 const NOTCH_LENGTH_RANGE: (f64, f64) = (120.0, 480.0);
@@ -1309,9 +1309,9 @@ mod tests {
 
     #[test]
     fn notch_size_follows_the_edge_and_the_scale() {
-        assert_eq!(notch_size(DockEdge::Top, NOTCH_LENGTH, 1.0), (180, 32));
-        assert_eq!(notch_size(DockEdge::Bottom, NOTCH_LENGTH, 1.5), (270, 48));
-        assert_eq!(notch_size(DockEdge::Right, NOTCH_LENGTH, 1.25), (40, 225));
+        assert_eq!(notch_size(DockEdge::Top, NOTCH_LENGTH, 1.0), (260, 32));
+        assert_eq!(notch_size(DockEdge::Bottom, NOTCH_LENGTH, 1.5), (390, 48));
+        assert_eq!(notch_size(DockEdge::Right, NOTCH_LENGTH, 1.25), (40, 325));
         // Encoche allongée pour une activité en direct.
         assert_eq!(notch_size(DockEdge::Top, 300.0, 1.0), (300, 32));
     }
