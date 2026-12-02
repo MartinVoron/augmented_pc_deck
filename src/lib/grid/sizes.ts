@@ -1,7 +1,7 @@
 // Formats de taille prédéfinis (Petit, Moyen, Grand, Personnalisé) de la fenêtre
 // normale et du panneau de l'encoche, en nombre de cases de la grille. Une page
 // pleine refuse une nouvelle tuile : rien ne défile (voir DESIGN.md).
-import { TILE_SPANS, type TileSize } from "./types";
+import { tileSpan, type TileSize } from "./types";
 
 /** Format choisi dans les paramètres. */
 export type SizePreset = "small" | "medium" | "large" | "custom";
@@ -97,7 +97,7 @@ export function tilesFit(sizes: TileSize[], shape: GridShape): boolean {
     Array<boolean>(shape.columns).fill(false),
   );
   for (const size of sizes) {
-    const span = TILE_SPANS[size];
+    const span = tileSpan(size);
     if (span.columns > shape.columns || span.rows > shape.rows) return false;
     let placed = false;
     for (let row = 0; row + span.rows <= shape.rows && !placed; row++) {

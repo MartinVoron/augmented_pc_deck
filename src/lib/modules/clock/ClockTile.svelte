@@ -6,12 +6,15 @@
 <script lang="ts">
   import { formatDate, formatShortDate, formatTime, nextTickDelay } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileLook } from "../../grid/types";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Affichage de la taille proposée la plus proche (une taille personnalisée en a une). */
+  let look = $derived(tileLook(tile.size));
 
   let now = $state(new Date());
   let seconds = $derived(tile.showSeconds ?? false);
-  let compact = $derived(tile.size === "1x1");
+  let compact = $derived(look === "1x1");
 
   // Se recale sur la seconde (ou la minute) suivante pour ne jamais être en retard.
   $effect(() => {
@@ -32,7 +35,7 @@
   });
 </script>
 
-<div class="clock" data-size={tile.size}>
+<div class="clock" data-size={look}>
   <time datetime={now.toISOString()} class="time digits">{formatTime(now, seconds)}</time>
   <span class="date">{compact ? formatShortDate(now) : formatDate(now)}</span>
 </div>

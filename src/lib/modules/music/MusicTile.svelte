@@ -16,9 +16,12 @@
     type NowPlaying,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileLook } from "../../grid/types";
   import { poll } from "../../polling";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Affichage de la taille proposée la plus proche (une taille personnalisée en a une). */
+  let look = $derived(tileLook(tile.size));
 
   let track = $state<NowPlaying | null>(null);
   let loaded = $state(false);
@@ -66,7 +69,7 @@
 </script>
 
 {#if track}
-  <div class="music" data-size={tile.size} data-status={track.status}>
+  <div class="music" data-size={look} data-status={track.status}>
     <div class="cover">
       {#if track.thumbnail}
         <img src={track.thumbnail} alt="Pochette de {track.album || track.title}" />
