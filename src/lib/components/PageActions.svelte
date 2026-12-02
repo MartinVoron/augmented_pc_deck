@@ -17,7 +17,7 @@
   import { tick } from "svelte";
   import type { PageConfig } from "../grid/defaultLayout";
   import { pageToShow, sanitizePages } from "../grid/layout";
-  import { MAX_PAGE_NAME, movePage, removePage, renamePage } from "../grid/pages";
+  import { MAX_PAGE_NAME, movePage, regularPages, removePage, renamePage } from "../grid/pages";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
 
   let {
@@ -142,12 +142,14 @@
       type="button"
       class="key small icon danger"
       aria-label="Supprimer la page {current.name}"
-      disabled={pages.length <= 1 || current.home}
+      disabled={regularPages(pages) <= 1 || current.home || current.notch}
       title={current.home
         ? "L'écran d'accueil ne peut pas être supprimé"
-        : pages.length <= 1
-          ? "Il faut garder au moins une page"
-          : undefined}
+        : current.notch
+          ? "La page de l'encoche ne peut pas être supprimée"
+          : pages.length <= 1
+            ? "Il faut garder au moins une page"
+            : undefined}
       onclick={() => (confirmingDelete = true)}
     >
       <Trash2 size={14} />

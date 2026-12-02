@@ -67,7 +67,7 @@ export function cleanPageName(name: string): string {
   return name.trim().slice(0, MAX_PAGE_NAME).trim() || "Page";
 }
 
-/** Ajoute une page à la fin, à partir d'un modèle. Renvoie les pages et la nouvelle page. */
+/** Ajoute une page à la fin (avant la page de l'encoche), à partir d'un modèle. Renvoie les pages et la nouvelle page. */
 export function addPage(
   pages: PageConfig[],
   template: PageTemplate,
@@ -82,16 +82,31 @@ export function addPage(
     return tile;
   });
   const page = { id: `page-${n}`, name: cleanPageName(name), tiles };
-  return { pages: [...pages, page], page };
+  // La page de l'encoche reste la dernière si elle l'était.
+  const end = pages.at(-1)?.notch ? pages.length - 1 : pages.length;
+  return { pages: [...pages.slice(0, end), page, ...pages.slice(end)], page };
 }
 
 export function renamePage(pages: PageConfig[], id: string, name: string): PageConfig[] {
   return pages.map((page) => (page.id === id ? { ...page, name: cleanPageName(name) } : page));
 }
 
-/** Supprime une page ; l'écran d'accueil et la dernière page restante ne peuvent pas l'être. */
+/** Nombre de pages de la fenêtre normale : toutes, sauf celle de l'encoche. */
+export function regularPages(pages: { notch?: boolean }[]): number {
+  return pages.filter((page) => !page.notch).length;
+}
+
+/**
+ * Supprime une page ; l'écran d'accueil, la page de l'encoche et la dernière page
+ * restante ne peuvent pas l'être.
+ */
 export function removePage(pages: PageConfig[], id: string): PageConfig[] {
-  if (pages.length <= 1 || pages.some((page) => page.id === id && page.home)) return pages;
+  if (
+    regularPages(pages) <= 1 ||
+    pages.some((page) => page.id === id && (page.home || page.notch))
+  ) {
+    return pages;
+  }
   return pages.filter((page) => page.id !== id);
 }
 

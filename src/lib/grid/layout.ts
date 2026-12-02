@@ -1,4 +1,4 @@
-import { DEFAULT_PAGES, type PageConfig, type TileConfig } from "./defaultLayout";
+import { DEFAULT_PAGES, defaultNotchPage, type PageConfig, type TileConfig } from "./defaultLayout";
 import { isTileKind, TILES, type TileKind } from "./registry";
 import { TILE_SPANS, type TileSize } from "./types";
 
@@ -24,7 +24,8 @@ export function sanitizeTiles(tiles: RawTile[]): TileConfig[] {
 
 /** Pages lues dans la configuration ; la disposition par défaut tant qu'elle n'est pas chargée. */
 export function sanitizePages(
-  pages: { id: string; name: string; home?: boolean; tiles?: RawTile[] }[] | undefined,
+  pages:
+    { id: string; name: string; home?: boolean; notch?: boolean; tiles?: RawTile[] }[] | undefined,
 ): PageConfig[] {
   if (!pages || pages.length === 0) return DEFAULT_PAGES;
   return pages.map((page) => ({ ...page, tiles: sanitizeTiles(page.tiles ?? []) }));
@@ -33,6 +34,14 @@ export function sanitizePages(
 /** Écran d'accueil : la page marquée comme telle, sinon la première. */
 export function homePage(pages: PageConfig[]): PageConfig {
   return pages.find((page) => page.home) ?? pages[0];
+}
+
+/**
+ * Page de l'encoche : celle marquée comme telle, sinon celle proposée au départ
+ * (la configuration lue l'ajoute si elle manque, voir `withDefaults`).
+ */
+export function notchPage(pages: PageConfig[]): PageConfig {
+  return pages.find((page) => page.notch) ?? defaultNotchPage();
 }
 
 /** Page à afficher : celle demandée si elle existe, sinon l'écran d'accueil. */

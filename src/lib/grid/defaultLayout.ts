@@ -36,12 +36,34 @@ export interface PageConfig {
   name: string;
   /** Écran d'accueil : affiché à l'ouverture, il ne peut pas être supprimé. */
   home?: boolean;
+  /**
+   * Page de l'encoche : la seule affichée au survol de l'encoche, sans rail.
+   * Elle se garnit depuis la fenêtre normale et ne peut pas être supprimée.
+   */
+  notch?: boolean;
   tiles: TileConfig[];
+}
+
+/** Identifiant et nom (provisoire) de la page de l'encoche. */
+export const NOTCH_PAGE_ID = "notch";
+export const NOTCH_PAGE_NAME = "Page notch";
+
+/** Page de l'encoche proposée au départ : l'heure et la musique en cours. */
+export function defaultNotchPage(): PageConfig {
+  return {
+    id: NOTCH_PAGE_ID,
+    name: NOTCH_PAGE_NAME,
+    notch: true,
+    tiles: [
+      { id: "notch-clock", kind: "clock", title: "Horloge", size: "2x1" },
+      { id: "notch-music", kind: "music", title: "Musique", size: "2x1" },
+    ],
+  };
 }
 
 /**
  * Disposition proposée au premier lancement : l'écran d'accueil (heure, météo à Caen,
- * tâches à faire), puis une page avec les autres modules.
+ * tâches à faire), une page avec les autres modules, puis la page de l'encoche.
  */
 export const DEFAULT_PAGES: PageConfig[] = [
   {
@@ -67,4 +89,5 @@ export const DEFAULT_PAGES: PageConfig[] = [
       { id: "claude-1", kind: "claude", title: "Claude", size: "1x1" },
     ],
   },
+  defaultNotchPage(),
 ];

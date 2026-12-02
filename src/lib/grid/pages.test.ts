@@ -67,6 +67,11 @@ describe("pages", () => {
     expect(removePage(withHome, "page-1")).toBe(withHome);
   });
 
+  it("ne supprime jamais la page de l'encoche", () => {
+    const withNotch = [pages[0], { ...pages[1], notch: true }];
+    expect(removePage(withNotch, "page-2")).toBe(withNotch);
+  });
+
   it("déplace une page sans sortir des limites", () => {
     expect(movePage(pages, "page-2", -1).map((p) => p.id)).toEqual(["page-2", "page-1"]);
     expect(movePage(pages, "page-1", -1)).toBe(pages);
