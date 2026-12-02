@@ -189,6 +189,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     window_autostart_get: false,
     window_autostart_set: undefined,
     notifications_send: true,
+    dock_hold: undefined,
     dock_set_notch: undefined,
     dock_set_panel: undefined,
     dock_pointer: undefined,

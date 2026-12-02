@@ -51,6 +51,14 @@ export function getDockStatus(): Promise<DockStatus> {
   return call("dock_status");
 }
 
+/**
+ * Garde le panneau ouvert (`true`) pendant que l'encoche est glissée vers un autre
+ * bord : la souris en sort sans le replier. `false` rend la main au suivi de la souris.
+ */
+export function setDockHold(held: boolean): Promise<void> {
+  return call("dock_hold", { held });
+}
+
 /** Longueur de l'encoche repliée quand elle montre une activité en direct. */
 export const NOTCH_ACTIVE_LENGTH = 300;
 

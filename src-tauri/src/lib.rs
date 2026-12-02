@@ -49,6 +49,7 @@ pub fn run() {
             settings::settings_update,
             window::window_autostart_get,
             dock::dock_status,
+            dock::dock_hold,
             dock::dock_set_panel,
             dock::dock_set_notch,
             dock::dock_pointer,
