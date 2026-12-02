@@ -75,18 +75,16 @@
 
     <footer>
       <span class="place" title={place.detail}>{place.name}</span>
-      {#if look !== "1x1"}
-        <button
-          type="button"
-          class="icon-button"
-          class:spinning={feed.loading}
-          aria-label="Actualiser la météo"
-          disabled={feed.loading}
-          onclick={() => void feed.refresh()}
-        >
-          <RefreshCw size={13} />
-        </button>
-      {/if}
+      <button
+        type="button"
+        class="icon-button"
+        class:spinning={feed.loading}
+        aria-label="Actualiser la météo"
+        disabled={feed.loading}
+        onclick={() => void feed.refresh()}
+      >
+        <RefreshCw size={13} />
+      </button>
     </footer>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
@@ -189,6 +187,7 @@
 
   [data-size="1x1"] footer {
     justify-content: center;
+    gap: 0.25rem;
   }
 
   .place {
