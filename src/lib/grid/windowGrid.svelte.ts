@@ -66,8 +66,8 @@ export function windowSizeFor(
  * ne se redimensionne plus à la main) ; Personnalisé la laisse libre.
  */
 export async function applyWindowPreset(preset: SizePreset, area: GridArea): Promise<void> {
-  const window = getCurrentWindow();
   try {
+    const window = getCurrentWindow();
     if (preset === "custom") {
       await window.setResizable(true);
       return;
