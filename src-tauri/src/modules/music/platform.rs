@@ -34,8 +34,8 @@ mod windows_impl {
     use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
 
     use super::super::{
-        source_name, timespan_to_ms, windows_time_to_unix_ms, MusicAction, MusicState, NowPlaying,
-        PlaybackStatus,
+        is_browser, site_in_window_title, source_name, timespan_to_ms, windows_time_to_unix_ms,
+        MusicAction, MusicState, NowPlaying, PlaybackStatus,
     };
     use crate::error::{AppError, AppResult};
 
@@ -109,6 +109,7 @@ mod windows_impl {
         let artist = properties.Artist()?.to_string();
         let album = properties.AlbumTitle()?.to_string();
         let source = source_name(&session.SourceAppUserModelId()?.to_string());
+        let site = is_browser(&source).then(|| browser_site(&title)).flatten();
 
         let playback = session.GetPlaybackInfo()?;
         let status = match playback.PlaybackStatus()? {
@@ -142,6 +143,7 @@ mod windows_impl {
             artist,
             album,
             source,
+            site,
             status,
             position_ms: (duration > 0).then_some(position.min(duration)),
             duration_ms: (duration > 0).then_some(duration),
@@ -151,6 +153,46 @@ mod windows_impl {
             can_next: controls.IsNextEnabled()?,
             can_previous: controls.IsPreviousEnabled()?,
         }))
+    }
+
+    /// Site de l'onglet qui joue `track_title` : Windows ne donne pas l'adresse de l'onglet,
+    /// mais le titre de la fenêtre du navigateur montre celui de l'onglet actif
+    /// (« Midnight City - YouTube - Google Chrome »).
+    fn browser_site(track_title: &str) -> Option<String> {
+        use windows::core::BOOL;
+        use windows::Win32::Foundation::{HWND, LPARAM};
+        use windows::Win32::UI::WindowsAndMessaging::{
+            EnumWindows, GetWindowTextW, IsWindowVisible,
+        };
+
+        struct Search<'a> {
+            track_title: &'a str,
+            site: Option<String>,
+        }
+
+        unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
+            // SAFETY : `lparam` pointe sur la recherche, vivante pendant tout `EnumWindows`.
+            let search = unsafe { &mut *(lparam.0 as *mut Search) };
+            if unsafe { IsWindowVisible(hwnd) }.as_bool() {
+                let mut buffer = [0u16; 512];
+                let length = unsafe { GetWindowTextW(hwnd, &mut buffer) };
+                if length > 0 {
+                    let title = String::from_utf16_lossy(&buffer[..length as usize]);
+                    search.site = site_in_window_title(&title, search.track_title);
+                }
+            }
+            // On s'arrête au premier site trouvé.
+            BOOL::from(search.site.is_none())
+        }
+
+        let mut search = Search {
+            track_title,
+            site: None,
+        };
+        // SAFETY : `search` survit à l'appel ; `EnumWindows` renvoie une erreur quand
+        // `visit` l'arrête, ce qui n'en est pas une ici.
+        let _ = unsafe { EnumWindows(Some(visit), LPARAM(&mut search as *mut Search as isize)) };
+        search.site
     }
 
     /// Lit la pochette et la renvoie en `data:` URL.
@@ -184,7 +226,9 @@ mod linux_impl {
     use base64::Engine;
     use mpris::{PlaybackStatus as Status, Player, PlayerFinder};
 
-    use super::super::{image_mime, MusicAction, MusicState, NowPlaying, PlaybackStatus};
+    use super::super::{
+        image_mime, is_browser, site_in, MusicAction, MusicState, NowPlaying, PlaybackStatus,
+    };
     use crate::error::{AppError, AppResult};
 
     /// Taille maximale d'une pochette lue.
@@ -237,6 +281,10 @@ mod linux_impl {
         let artist = metadata.artists().unwrap_or_default().join(", ");
         let album = metadata.album_name().unwrap_or_default().to_string();
         let source = player.identity().to_string();
+        // Chrome donne l'adresse de l'onglet ; Firefox non, son site reste inconnu.
+        let site = is_browser(&source)
+            .then(|| metadata.url().and_then(site_in))
+            .flatten();
         let status = match player.get_playback_status().map_err(mpris_error)? {
             Status::Playing => PlaybackStatus::Playing,
             Status::Paused => PlaybackStatus::Paused,
@@ -260,6 +308,7 @@ mod linux_impl {
             artist,
             album,
             source,
+            site,
             status,
             position_ms: (duration > 0).then_some(position.min(duration)),
             duration_ms: (duration > 0).then_some(duration),

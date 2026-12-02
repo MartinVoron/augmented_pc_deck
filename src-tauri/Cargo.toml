@@ -81,4 +81,6 @@ windows = { version = "0.62", features = [
   "Win32_UI_Shell",
   # Ancrage : savoir si le bouton de la souris est encore enfoncé pendant un glisser.
   "Win32_UI_Input_KeyboardAndMouse",
+  # Musique : titre des fenêtres de navigateur, pour reconnaître le site qui joue.
+  "Win32_UI_WindowsAndMessaging",
 ] }
