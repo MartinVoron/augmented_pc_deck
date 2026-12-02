@@ -109,6 +109,15 @@ la classe, et ne garder dans le composant que la mise en page (marges, taille da
 | `.led`              | voyant lumineux de la couleur du texte, avant une pastille d'état        |
 | `.digits`           | chiffres géants : Barlow Condensed 600 (embarquée, licence OFL), chiffres de largeur fixe |
 
+## Fenêtres de dialogue (`src/lib/components/Dialog.svelte`)
+
+Toute fenêtre de dialogue passe par `Dialog` : titre, bouton « Fermer », Échap, voile
+`--dialog-scrim` (plus léger en Clair), fond `--dialog-bg`. Le focus va au champ `autofocus`
+(sinon à la fenêtre), reste dans la fenêtre avec Tab, puis revient au bouton qui l'a ouverte.
+`placement="right"` en fait un panneau qui glisse du bord droit (processus) ; `headerExtra`
+ajoute un élément dans l'en-tête (recherche). Le composant ne garde que la mise en page de
+son contenu.
+
 Les petits boutons discrets à l'intérieur des listes (actions d'une tâche, actualiser,
 fermer un dialogue) restent plats : la touche est pour les actions principales.
 

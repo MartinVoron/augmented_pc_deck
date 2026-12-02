@@ -154,6 +154,10 @@
   /* Amplitude des mouvements : 0 quand le mouvement est réduit (fondus seuls). */
   --motion: 1;
 
+  /* Fenêtres de dialogue (Dialog.svelte) : voile sur l'interface, fond de la fenêtre */
+  --dialog-scrim: rgb(0 0 0 / 0.55);
+  --dialog-bg: var(--color-surface);
+
   /* Chiffres géants : police étroite embarquée, chiffres de largeur fixe */
   --font-digits: "Barlow Condensed", "Segoe UI Variable Display", system-ui, sans-serif;
 
@@ -236,6 +240,9 @@
   --color-danger-text: #9f1c15;
   --color-success-bg: rgb(24 121 78 / 12%);
   --color-success-text: #145c3b;
+
+  /* Voile plus léger : un noir à 55 % écraserait le thème clair */
+  --dialog-scrim: rgb(16 18 24 / 0.32);
 
   --app-bg:
     radial-gradient(55% 60% at 5% 0%, #e6dcff 0%, transparent 65%),

@@ -3,15 +3,11 @@
   Les tuiles du modèle sont déjà placées ; on les range ensuite comme on veut.
 -->
 <script lang="ts">
-  import { portal } from "../actions/portal";
-  import { X } from "@lucide/svelte";
+  import Dialog from "./Dialog.svelte";
   import { TILES } from "../grid/registry";
   import { sanitizePages } from "../grid/layout";
   import { addPage, MAX_PAGE_NAME, PAGE_TEMPLATES, type PageTemplate } from "../grid/pages";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
-  import { fade, popFrom } from "../transitions";
-  /** Bouton qui a ouvert la fenêtre : elle naît de lui (popFrom). */
-  const opener = document.activeElement;
 
   let { onclose, oncreate }: { onclose: () => void; oncreate: (pageId: string) => void } = $props();
 
@@ -33,105 +29,55 @@
   }
 </script>
 
-<svelte:window onkeydown={(event) => event.key === "Escape" && onclose()} />
+<Dialog title="Nouvelle page" {onclose} width="30rem">
+  <form onsubmit={create}>
+    <fieldset>
+      <legend>Modèle</legend>
+      {#each PAGE_TEMPLATES as option (option.id)}
+        <label class="template" class:selected={option.id === template.id}>
+          <input
+            type="radio"
+            name="template"
+            value={option.id}
+            checked={option.id === template.id}
+            onchange={() => choose(option)}
+          />
+          <span class="text">
+            <span class="name">{option.name}</span>
+            <span class="description">{option.description}</span>
+          </span>
+          <span class="icons" aria-hidden="true">
+            {#each option.tiles as tile, i (i)}
+              {@const Icon = TILES[tile.kind].icon}
+              <Icon size={14} />
+            {/each}
+          </span>
+        </label>
+      {/each}
+    </fieldset>
 
-<div class="backdrop" use:portal transition:fade|global>
-  <div
-    class="dialog"
-    role="dialog"
-    transition:popFrom|global={{ from: opener }}
-    aria-modal="true"
-    aria-labelledby="new-page-title"
-  >
-    <form onsubmit={create}>
-      <header>
-        <h2 id="new-page-title">Nouvelle page</h2>
-        <button type="button" class="icon-button" aria-label="Fermer" onclick={onclose}>
-          <X size={18} />
-        </button>
-      </header>
+    <label class="field">
+      <span>Nom de la page</span>
+      <input
+        bind:value={name}
+        maxlength={MAX_PAGE_NAME}
+        required
+        oninput={() => (nameEdited = true)}
+      />
+    </label>
 
-      <fieldset>
-        <legend>Modèle</legend>
-        {#each PAGE_TEMPLATES as option (option.id)}
-          <label class="template" class:selected={option.id === template.id}>
-            <input
-              type="radio"
-              name="template"
-              value={option.id}
-              checked={option.id === template.id}
-              onchange={() => choose(option)}
-            />
-            <span class="text">
-              <span class="name">{option.name}</span>
-              <span class="description">{option.description}</span>
-            </span>
-            <span class="icons" aria-hidden="true">
-              {#each option.tiles as tile, i (i)}
-                {@const Icon = TILES[tile.kind].icon}
-                <Icon size={14} />
-              {/each}
-            </span>
-          </label>
-        {/each}
-      </fieldset>
-
-      <label class="field">
-        <span>Nom de la page</span>
-        <input
-          bind:value={name}
-          maxlength={MAX_PAGE_NAME}
-          required
-          oninput={() => (nameEdited = true)}
-        />
-      </label>
-
-      <div class="buttons">
-        <button class="key" type="button" onclick={onclose}>Annuler</button>
-        <button type="submit" class="key primary">Créer la page</button>
-      </div>
-    </form>
-  </div>
-</div>
+    <div class="buttons">
+      <button class="key" type="button" onclick={onclose}>Annuler</button>
+      <button type="submit" class="key primary">Créer la page</button>
+    </div>
+  </form>
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: rgb(0 0 0 / 55%);
-  }
-
-  .dialog {
-    width: min(30rem, 100%);
-    max-height: 100%;
-    padding: 1rem;
-    overflow: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--tile-radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.875rem;
-  }
-
   form {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1rem;
   }
 
   fieldset {
@@ -218,11 +164,5 @@
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
-  }
-
-  .icon-button {
-    padding: 0.2rem;
-    border: none;
-    color: var(--color-text-muted);
   }
 </style>
