@@ -5,14 +5,20 @@
   - Trois ronds façon macOS, toujours en haut à droite (rouge pour fermer, dans le
     coin comme sous Windows : la fenêtre est masquée dans la zone de notification ;
     jaune pour réduire, vert pour agrandir). Ronds pleins, sans symbole au survol.
-  - Juste avant, un bouton ancre la fenêtre en encoche au bord gauche de l'écran,
-    centrée en hauteur (réglage window.dock).
+  - Juste avant, un bouton ancre la fenêtre en encoche au dernier bord utilisé
+    (réglage window.lastDock, gauche par défaut), centrée sur ce bord.
 -->
 <script lang="ts">
-  import { PanelLeftDashed } from "@lucide/svelte";
+  import {
+    PanelBottomDashed,
+    PanelLeftDashed,
+    PanelRightDashed,
+    PanelTopDashed,
+  } from "@lucide/svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { logError } from "../logging";
-  import { updateSettings } from "../modules/settings/state.svelte";
+  import type { RailEdge } from "../dock";
+  import { settings, updateSettings } from "../modules/settings/state.svelte";
 
   let { title = "Augmented PC Deck" }: { title?: string } = $props();
 
@@ -27,8 +33,24 @@
     }
   }
 
-  function dockLeft() {
-    updateSettings((config) => (config.window.dock = "left")).catch((e: unknown) =>
+  /** Bord repris par le bouton, avec son nom et son icône. */
+  const EDGES: Record<RailEdge, { name: string; icon: typeof PanelLeftDashed }> = {
+    top: { name: "en haut", icon: PanelTopDashed },
+    bottom: { name: "en bas", icon: PanelBottomDashed },
+    left: { name: "à gauche", icon: PanelLeftDashed },
+    right: { name: "à droite", icon: PanelRightDashed },
+  };
+
+  // Dernier bord utilisé ; gauche si la configuration n'en a pas (ou pas encore chargée).
+  const edge = $derived.by((): RailEdge => {
+    const last = settings.config?.window.lastDock;
+    return last && last in EDGES ? (last as RailEdge) : "left";
+  });
+  const DockIcon = $derived(EDGES[edge].icon);
+
+  function dock() {
+    const target = edge;
+    updateSettings((config) => (config.window.dock = target)).catch((e: unknown) =>
       logError("barre de titre", e),
     );
   }
@@ -39,11 +61,12 @@
   <button
     type="button"
     class="dock"
-    aria-label="Ancrer en encoche à gauche de l'écran"
-    title="Ancrer à gauche"
-    onclick={dockLeft}
+    aria-label="Ancrer en encoche {EDGES[edge].name} de l'écran"
+    title="Ancrer {EDGES[edge].name}"
+    data-edge={edge}
+    onclick={dock}
   >
-    <PanelLeftDashed size={14} />
+    <DockIcon size={14} />
   </button>
   <div class="dots">
     <button

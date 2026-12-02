@@ -40,7 +40,9 @@
 2. **[2026-12-01] Un bouton est une touche partagée (`src/lib/keys.css`)**
    Do instead: ajouter `class="key"` (+ `small`, `icon`, `round`, `primary`, `danger`) ; une règle `button {}` d'un composant s'écrit `button:not(.key)` sinon elle écrase la touche. Ne pas nommer une autre classe `key`.
 
-3. **[2026-12-02] Pas de raccourci global sous Wayland**
+3. **[2026-12-02] `window.lastDock` est tenu par le Rust (`ConfigStore::update`)**
+   Do instead: ne pas l'écrire depuis l'interface ; ancrer en changeant `window.dock`, le dernier bord suit tout seul (le faux moteur fait pareil).
+4. **[2026-12-02] Pas de raccourci global sous Wayland**
    Do instead: le greffon `global-shortcut` n'est ajouté que si `shortcut::supported()` ; sous Wayland, le bureau lance `augmented-pc-deck --toggle-notch`, reçu par `single_instance_plugin`.
 
 ## User Directives

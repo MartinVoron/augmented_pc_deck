@@ -32,6 +32,7 @@ export const COMMANDS = {
   shortcut_status: command<None, ShortcutStatus>(),
 
   dock_status: command<None, DockStatus>(),
+  dock_hold: command<{ held: boolean }, void>(),
   dock_set_notch: command<{ length: number }, void>(),
   dock_set_panel: command<{ width: number; height: number }, void>(),
   dock_pointer: command<{ inside: boolean }, void>(),
