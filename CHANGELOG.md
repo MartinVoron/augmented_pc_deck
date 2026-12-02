@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.11.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.11.0...v0.11.1) - 2026-12-02
+
+### Corrections
+
+- **interface :** garder la page active entière dans le rail ([1615f13](https://github.com/MartinVoron/augmented_pc_deck/commit/1615f1331df01e52a985463bb073fab35153ae4a))
+
 ## [0.11.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.10.0...v0.11.0) - 2026-12-02
 
 ### Nouveautés
