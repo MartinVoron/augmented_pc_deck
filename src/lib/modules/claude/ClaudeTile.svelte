@@ -17,9 +17,12 @@
   import HiddenCount from "../../components/HiddenCount.svelte";
   import { onEvent } from "../../events";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileLook } from "../../grid/types";
   import { timeAgo } from "../../timeAgo";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Affichage de la taille proposée la plus proche (une taille personnalisée en a une). */
+  let look = $derived(tileLook(tile.size));
   /** Éléments de la liste qui ne tiennent pas dans la tuile. */
   let hidden = $state(0);
 
@@ -28,7 +31,7 @@
   let error = $state("");
   let now = $state(Date.now());
 
-  let compact = $derived(tile.size === "1x1");
+  let compact = $derived(look === "1x1");
   let waiting = $derived(waitingSessions(events));
   let waitingIds = $derived(new Set(waiting.map((e) => e.id)));
 
@@ -63,7 +66,7 @@
   }
 </script>
 
-<div class="claude" data-size={tile.size}>
+<div class="claude" data-size={look}>
   {#if compact}
     <div class="summary" class:attention={waiting.length > 0}>
       {#if waiting.length > 0}

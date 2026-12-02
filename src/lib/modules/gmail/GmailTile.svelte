@@ -8,6 +8,7 @@
   import { RefreshCw } from "@lucide/svelte";
   import { clampRefreshMinutes, getUnread, inboxUrl } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileLook } from "../../grid/types";
   import { openInBrowser } from "../../browser";
   import ConnectPrompt from "../../components/ConnectPrompt.svelte";
   import { fitItems } from "../../actions/fitItems";
@@ -17,13 +18,15 @@
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Affichage de la taille proposée la plus proche (une taille personnalisée en a une). */
+  let look = $derived(tileLook(tile.size));
   /** Éléments de la liste qui ne tiennent pas dans la tuile. */
   let hidden = $state(0);
 
   /** Erreur d'ouverture dans le navigateur, effacée à la réussite suivante du flux. */
   let openError = $state("");
 
-  let compact = $derived(tile.size === "1x1");
+  let compact = $derived(look === "1x1");
   let notify = $derived(settings.config?.gmail?.notifyNew ?? true);
 
   const feed = createFeed(
@@ -44,7 +47,7 @@
   }
 </script>
 
-<div class="gmail" data-size={tile.size}>
+<div class="gmail" data-size={look}>
   {#if feed.status === "disconnected"}
     <ConnectPrompt service="Gmail" section="gmail" />
   {:else if !inbox && error}
@@ -95,7 +98,7 @@
                   <span class="time">{timeAgo(message.receivedAt, feed.now)}</span>
                 </span>
                 <span class="subject">{message.subject}</span>
-                {#if tile.size === "2x2" && message.snippet}
+                {#if look === "2x2" && message.snippet}
                   <span class="snippet">{message.snippet}</span>
                 {/if}
               </button>
