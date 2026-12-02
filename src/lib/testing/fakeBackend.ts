@@ -192,6 +192,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     dock_set_notch: undefined,
     dock_set_panel: undefined,
     dock_pointer: undefined,
+    dock_collapse: undefined,
     launcher_launch: undefined,
     launcher_read_image: "data:image/png;base64,AQID",
     processes_kill: undefined,
