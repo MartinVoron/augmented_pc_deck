@@ -20,6 +20,9 @@
 6. **[2026-12-01] Les transitions Svelte demandent `element.animate`, absent de jsdom**
    Do instead: `src/test-setup.ts` fournit une animation factice qui finit tout de suite ; une fenêtre avec `transition:…|global` disparaît donc au tick suivant dans vitest.
 
+7. **[2026-12-02] Une liste de tuile ne défile pas : `use:fitItems` cache ce qui dépasse**
+   Do instead: donner à la liste une hauteur bornée (`flex: 1; min-height: 0; overflow: hidden`) dans un parent en `height: 100%`, puis `use:fitItems={(n) => (hidden = n)}` et `<HiddenCount count={hidden} />` ; `e2e/defilement.spec.ts` vérifie toutes les tuiles remplies.
+
 ## Shell & Command Reliability
 1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**
    Do instead: dans un conteneur neuf, lancer `apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev` (liste de `ci.yml`) avant `cargo test`, et `npm ci` avant vitest.
