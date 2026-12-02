@@ -109,11 +109,13 @@
   }
 
   /* Une tuile ne défile jamais : ses listes n'affichent que ce qui tient
-     (action fitItems). */
+     (action fitItems). Conteneur « tile » : un module adapte ses boutons à la
+     place réelle avec `@container tile (max-height: …)`, voir DESIGN.md. */
   .content {
     flex: 1;
     min-height: 0;
     overflow: hidden;
+    container: tile / size;
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }
