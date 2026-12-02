@@ -4,6 +4,22 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.18.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.17.0...v0.18.0) - 2026-12-02
+
+### Nouveautés
+
+- **interface :** adapter une tuile a la place de son contenu ([355710d](https://github.com/MartinVoron/augmented_pc_deck/commit/355710db2218ea7192079b72b153a63c79260347))
+
+### Corrections
+
+- **musique :** garder les boutons dans une tuile basse ([d18e076](https://github.com/MartinVoron/augmented_pc_deck/commit/d18e076c4f7cbe309ec17955303d14e2d9ff0ee7))
+- **minuteur :** garder les boutons du chrono et du pomodoro ([00cfa49](https://github.com/MartinVoron/augmented_pc_deck/commit/00cfa49dc9e4507fdf324518d86d5bd5930e35e7))
+- **github :** garder les boutons sur une seule ligne de cases ([97648bf](https://github.com/MartinVoron/augmented_pc_deck/commit/97648bf14868c422708c33f1a27e5c90cbb25b41))
+- **gmail :** garder le bouton actualiser en tuile etroite ([702e43d](https://github.com/MartinVoron/augmented_pc_deck/commit/702e43d830be51afbebd14aab2cb1120d4087cd7))
+- **claude :** garder le bouton effacer en tuile etroite ([d629ea2](https://github.com/MartinVoron/augmented_pc_deck/commit/d629ea2527a1efc4add1f7f7a71bacfd631fdfb1))
+- **interface :** garder le bouton actualiser de la meteo en 1x1 ([9c90115](https://github.com/MartinVoron/augmented_pc_deck/commit/9c9011507370b1b5b737cd460ce04cce5df0859f))
+- **taches :** garder le champ d'ajout dans une tuile basse ([9d10120](https://github.com/MartinVoron/augmented_pc_deck/commit/9d101205f788dfc75592f4ab22defdbeabb593f4))
+
 ## [0.17.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.16.0...v0.17.0) - 2026-12-02
 
 ### Nouveautés
