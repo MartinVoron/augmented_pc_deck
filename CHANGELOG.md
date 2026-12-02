@@ -4,6 +4,17 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.9.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.8.0...v0.9.0) - 2026-12-02
+
+### Nouveautés
+
+- **interface :** ouvrir les paramètres sur une section donnée ([d4dd185](https://github.com/MartinVoron/augmented_pc_deck/commit/d4dd185dc9ea0f6dbbe20e541a7388497a567bda))
+- **interface :** bouton se connecter sur les tuiles déconnectées ([e06cfd3](https://github.com/MartinVoron/augmented_pc_deck/commit/e06cfd3ae607fdf65129a8fb084f108153983d71))
+
+### Corrections
+
+- **interface :** n'ouvrir que des adresses https au navigateur ([7c7c571](https://github.com/MartinVoron/augmented_pc_deck/commit/7c7c5710c504310439d6c101451b62c752c65004))
+
 ## [0.8.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.7.0...v0.8.0) - 2026-12-01
 
 ### Nouveautés
