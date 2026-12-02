@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH } from ".";
-import { CORNER_MAX, CORNER_MIN, foldedSize, notchPath, openSize, windowForPanel } from "./island";
+import { CORNER_MAX, foldedSize, notchPath, openSize, windowForPanel } from "./island";
 
 describe("géométrie de l'encoche", () => {
   it("laisse la place des oreilles dans la fenêtre repliée", () => {
@@ -52,13 +52,19 @@ describe("notchPath", () => {
     expect(d.match(/C/g)).toHaveLength(4);
   });
 
-  it("arrondit plus les coins quand l'encoche est ouverte", () => {
-    // Le premier coin bas commence à `ear` et finit à `ear + rayon`.
-    const radius = (d: string) => numbers(d)[14] - NOTCH_EAR;
-    const folded = radius(notchPath("top", foldedSize("top")));
-    const open = radius(notchPath("top", { width: 600, height: 400 }));
-    expect(folded).toBeGreaterThanOrEqual(CORNER_MIN);
-    expect(open).toBe(CORNER_MAX);
+  it("repliée, chaque côté est un seul S : épaule puis coin, sans flanc droit", () => {
+    const values = numbers(notchPath("top", foldedSize("top")));
+    // L'épaule finit à l'oreille, à mi-profondeur ; le coin repart du même point.
+    expect(values.slice(6, 8)).toEqual([NOTCH_EAR, NOTCH_DEPTH / 2]);
+    expect(values.slice(8, 10)).toEqual([NOTCH_EAR, NOTCH_DEPTH / 2]);
+    // Le coin se couche sur le fond une oreille plus loin.
+    expect(values.slice(14, 16)).toEqual([2 * NOTCH_EAR, NOTCH_DEPTH]);
+  });
+
+  it("ouverte, un flanc droit sépare l'épaule du coin, creusé jusqu'à CORNER_MAX", () => {
+    const values = numbers(notchPath("top", { width: 600, height: 400 }));
+    expect(values.slice(6, 8)).toEqual([NOTCH_EAR, NOTCH_DEPTH / 2]);
+    expect(values.slice(8, 10)).toEqual([NOTCH_EAR, 400 - CORNER_MAX]);
   });
 
   it("se retourne selon le bord", () => {
