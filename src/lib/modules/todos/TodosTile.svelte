@@ -173,13 +173,20 @@
 
   .toolbar {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.2rem;
     font-size: 0.72rem;
   }
 
+  /* Une seule ligne : dans une tuile étroite, le compte se coupe plutôt que de
+     pousser le champ d'ajout hors de la tuile. */
   .count {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   ul {
@@ -263,6 +270,7 @@
 
   form {
     display: flex;
+    flex: none;
     gap: 0.25rem;
     margin-top: auto;
   }
