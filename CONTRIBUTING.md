@@ -144,7 +144,8 @@ mineure. Le passage en 1.0.0 se décide à la main (voir plus bas).
 1. À chaque fusion sur `main`, le workflow « Version » ouvre ou met à jour une PR
    `version/vX.Y.Z` (titre `maintenance: publier la version X.Y.Z`). Elle change le numéro
    dans `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` et les fichiers
-   de verrouillage, et ajoute les notes de version dans `CHANGELOG.md`.
+   de verrouillage, ajoute les notes de version dans `CHANGELOG.md` et réécrit
+   `RELEASES.md`.
 2. Dans le même passage, « Version » vérifie cette PR sous Windows et sous Linux (il appelle
    le workflow « CI ») puis **la fusionne tout seul** (Squash and merge) si tout est vert.
    Il ne fusionne pas si une vérification est rouge ou si la PR a changé entre-temps.
@@ -155,9 +156,17 @@ mineure. Le passage en 1.0.0 se décide à la main (voir plus bas).
    `.AppImage`) dans une Release GitHub.
 
 **Notes de version** : `CHANGELOG.md` est le journal des versions. Il dit, pour chaque
-version, ce qu'elle ajoute (« Nouveautés ») et ce qu'elle corrige (« Corrections »). La
-Release GitHub ne recopie pas cette liste : elle donne un court résumé (nombre de
-nouveautés et de corrections) et un lien vers la section de la version dans `CHANGELOG.md`.
+version, ce qu'elle ajoute (« Nouveautés ») et ce qu'elle corrige (« Corrections »).
+
+`RELEASES.md` présente les versions d'un coup d'œil : en haut, un résumé de la dernière
+version (5 lignes au plus) ; dessous, un tableau **Version | Changements | Fichiers**, avec
+les installateurs de chaque version dans une liste dépliante. Il est réécrit à chaque PR de
+version à partir de `CHANGELOG.md` ; la liste de fichiers d'une version déjà présente est
+gardée telle quelle (la 0.1.0 n'a que Windows).
+
+La Release GitHub tient en 5 lignes au plus : le même résumé et un lien vers `RELEASES.md`
+(et vers la section de la version dans `CHANGELOG.md`). Elle ne liste pas les
+installateurs : GitHub les affiche déjà sous le texte.
 
 La première version publiée est celle déjà écrite dans les fichiers (0.1.0).
 
@@ -169,6 +178,7 @@ La première version publiée est celle déjà écrite dans les fichiers (0.1.0)
 ```sh
 node scripts/version/version.mjs etat       # prochaine version et notes, sans rien changer
 node scripts/version/version.mjs release 0.5.0   # texte de la Release de la 0.5.0
+node scripts/version/version.mjs releases   # réécrire RELEASES.md à partir de CHANGELOG.md
 node scripts/version/version.mjs verifier   # même numéro dans tous les fichiers ?
 node --test scripts/version/version.test.mjs
 ```
