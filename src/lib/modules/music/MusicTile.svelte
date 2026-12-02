@@ -108,30 +108,30 @@
     <div class="controls">
       <button
         type="button"
-        class="key round small"
+        class="key icon small control"
         aria-label="Morceau précédent"
         disabled={!track.canPrevious}
         onclick={() => control("previous")}
       >
-        <SkipBack size={16} />
+        <SkipBack size={14} />
       </button>
       <button
         type="button"
-        class="key round play"
+        class="key icon small control play"
         aria-label={track.status === "playing" ? "Mettre en pause" : "Lecture"}
         disabled={!track.canPlayPause}
         onclick={() => control("playPause")}
       >
-        {#if track.status === "playing"}<Pause size={18} />{:else}<Play size={18} />{/if}
+        {#if track.status === "playing"}<Pause size={15} />{:else}<Play size={15} />{/if}
       </button>
       <button
         type="button"
-        class="key round small"
+        class="key icon small control"
         aria-label="Morceau suivant"
         disabled={!track.canNext}
         onclick={() => control("next")}
       >
-        <SkipForward size={16} />
+        <SkipForward size={14} />
       </button>
     </div>
     {#if controlError}
@@ -262,13 +262,29 @@
     width: 100%;
   }
 
+  /* Touches basses en rectangle arrondi : elles tiennent dans toutes les tailles. */
+  .control {
+    width: 2.25rem;
+    min-height: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--key-radius);
+  }
+
+  .play {
+    width: 2.75rem;
+    color: var(--color-accent);
+  }
+
   .music[data-size="1x1"] .controls {
-    gap: 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .music[data-size="1x1"] .control {
+    width: 1.9rem;
   }
 
   .music[data-size="1x1"] .play {
     width: 2.25rem;
-    height: 2.25rem;
   }
 
   /* Tuile d'une seule ligne : tout tient sans rien couper, les boutons d'abord.
@@ -286,11 +302,6 @@
     .music[data-size="2x1"] .controls {
       gap: 0.3rem;
       width: auto;
-    }
-
-    .music .play {
-      width: 2.25rem;
-      height: 2.25rem;
     }
 
     .music[data-size="1x1"] .source {
