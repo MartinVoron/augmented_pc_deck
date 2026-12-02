@@ -72,6 +72,8 @@ export interface Config {
     notchSize?: SizePreset;
     /** Grille du format personnalisé de l'encoche, en haut ou en bas de l'écran. */
     notchGrid?: GridShape;
+    /** Raccourci global qui ouvre ou replie l'encoche (vide : aucun ; absent : par défaut). */
+    toggleShortcut?: string;
   };
   layout: {
     /** Pages de tuiles, dans l'ordre des onglets. */

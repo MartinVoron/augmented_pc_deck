@@ -110,6 +110,8 @@ pub struct WindowSettings {
     pub notch_size: SizePreset,
     /// Grille du format personnalisé de l'encoche (en haut ou en bas de l'écran).
     pub notch_grid: GridShape,
+    /// Raccourci clavier global qui ouvre ou replie l'encoche (vide : aucun).
+    pub toggle_shortcut: String,
 }
 
 impl WindowSettings {
@@ -136,6 +138,7 @@ impl Default for WindowSettings {
             window_size: SizePreset::Medium,
             notch_size: SizePreset::Small,
             notch_grid: GridShape::default(),
+            toggle_shortcut: crate::shortcut::DEFAULT.into(),
         }
     }
 }

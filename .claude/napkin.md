@@ -42,6 +42,8 @@
 
 3. **[2026-12-02] `window.lastDock` est tenu par le Rust (`ConfigStore::update`)**
    Do instead: ne pas l'écrire depuis l'interface ; ancrer en changeant `window.dock`, le dernier bord suit tout seul (le faux moteur fait pareil).
+4. **[2026-12-02] Pas de raccourci global sous Wayland**
+   Do instead: le greffon `global-shortcut` n'est ajouté que si `shortcut::supported()` ; sous Wayland, le bureau lance `augmented-pc-deck --toggle-notch`, reçu par `single_instance_plugin`.
 
 ## User Directives
 1. **[2026-11-30] Tout en français, simple et lisible**

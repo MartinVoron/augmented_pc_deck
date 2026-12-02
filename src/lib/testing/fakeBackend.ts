@@ -76,6 +76,7 @@ export function defaultConfig(): Config {
       windowSize: "medium",
       notchSize: "small",
       notchGrid: { columns: 4, rows: 2 },
+      toggleShortcut: "Ctrl+Alt+Space",
     },
     layout: {
       pages: [
@@ -204,6 +205,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     launcher_icon: null,
     window_autostart_get: false,
     window_autostart_set: undefined,
+    shortcut_status: { state: "active", command: "augmented-pc-deck --toggle-notch" },
     notifications_send: true,
     dock_hold: undefined,
     dock_set_notch: undefined,

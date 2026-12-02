@@ -29,6 +29,8 @@ tauri-plugin-window-state = "2"
 tauri-plugin-autostart = "2"
 # Une seule copie de l'application : la relancer réaffiche la fenêtre déjà ouverte.
 tauri-plugin-single-instance = "2"
+# Raccourci clavier global qui ouvre ou replie l'encoche (Windows, Linux X11).
+tauri-plugin-global-shortcut = "2"
 # Lanceur : ouvrir fichiers, dossiers et URL avec l'application associée.
 open = "5"
 # Lanceur : icônes converties en PNG pour l'interface.

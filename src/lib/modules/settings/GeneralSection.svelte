@@ -1,4 +1,4 @@
-<!-- Section « Général » : langue et notifications. -->
+<!-- Section « Général » : langue, notifications, fenêtre, encoche et démarrage. -->
 <script lang="ts">
   import Toggle from "../../components/Toggle.svelte";
   import { DOCK_EDGE_LABELS, type DockEdge, type NotchStyle } from "../../dock";
@@ -16,6 +16,7 @@
   import { sendNotification } from "../../notifications";
   import GridPreview from "./GridPreview.svelte";
   import { getAutostart, setAutostart } from ".";
+  import ShortcutField from "./ShortcutField.svelte";
   import { settings, updateSettings } from "./state.svelte";
 
   let testMessage = $state("");
@@ -131,6 +132,7 @@
       ? "Redimensionnez la fenêtre à la main : sa taille, sa position et son écran sont retenus."
       : "La fenêtre prend juste la place de ces cases (un peu moins si l'écran est trop petit). Une page pleine refuse une nouvelle tuile."}
   </p>
+  <ShortcutField />
 
   <h3>Encoche</h3>
   <label class="field">

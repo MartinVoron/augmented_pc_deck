@@ -11,6 +11,7 @@ import type { Config, Section } from "./modules/settings";
 import type { TimerAlert, TimerRun, TimerRuns } from "./modules/timers";
 import type { Forecast, Place } from "./modules/weather";
 import type { AppNotification } from "./notifications";
+import type { ShortcutStatus } from "./shortcut";
 
 /** Pas d'argument. */
 type None = undefined;
@@ -28,6 +29,7 @@ export const COMMANDS = {
   settings_update: command<{ section: Section; value: unknown }, Config>(),
   window_autostart_get: command<None, boolean>(),
   window_autostart_set: command<{ enabled: boolean }, void>(),
+  shortcut_status: command<None, ShortcutStatus>(),
 
   dock_status: command<None, DockStatus>(),
   dock_hold: command<{ held: boolean }, void>(),
