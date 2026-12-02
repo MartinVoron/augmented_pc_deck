@@ -1,15 +1,16 @@
 // Taille du panneau ouvert d'une fenêtre ancrée, d'après les tuiles de la page.
 import { TILE_SPANS, type TileSize } from "../grid/types";
-import type { DockEdge } from ".";
+import { NOTCH_DEPTH, type DockEdge } from ".";
 
 /** Côté d'une case de la grille et écart entre les cases (voir `theme.css`). */
 export const TILE_UNIT = 140;
 export const TILE_GAP = 12;
 /**
- * Épaisseur du rail du panneau (pages, bouton Détacher), collé au bord de l'écran :
- * en hauteur en haut ou en bas, en largeur à gauche ou à droite (`--rail-thickness`).
+ * Bande du panneau collée au bord de l'écran, à la place de l'encoche repliée
+ * (pas de rail : seule la page de l'encoche s'affiche). Épaisseur de l'encoche :
+ * en hauteur en haut ou en bas, en largeur à gauche ou à droite.
  */
-export const PANEL_BAR = 44;
+export const PANEL_BAR = NOTCH_DEPTH;
 
 /** Disposition du panneau : grille de `columns` × `rows` cases, taille en pixels. */
 export interface PanelLayout {

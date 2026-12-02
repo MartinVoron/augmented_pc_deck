@@ -26,12 +26,14 @@
   /**
    * `pageId` : page affichée (l'écran d'accueil si absente ou inconnue).
    * `columns` : nombre de colonnes fixe (panneau de la fenêtre ancrée).
+   * `emptyHint` : message d'une page vide hors édition, s'il diffère du message habituel.
    */
   let {
     editing = false,
     pageId,
     columns,
-  }: { editing?: boolean; pageId?: string; columns?: number } = $props();
+    emptyHint,
+  }: { editing?: boolean; pageId?: string; columns?: number; emptyHint?: string } = $props();
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
   let page = $derived(pageToShow(pages, pageId));
@@ -158,7 +160,8 @@
   <p class="empty">
     {editing
       ? "Cette page est vide : ajoutez une tuile."
-      : "Cette page est vide. Cliquez sur « Modifier la disposition » pour y ajouter des tuiles."}
+      : (emptyHint ??
+        "Cette page est vide. Cliquez sur « Modifier la disposition » pour y ajouter des tuiles.")}
   </p>
 {/if}
 
