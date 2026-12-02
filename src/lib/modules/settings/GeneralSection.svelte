@@ -1,9 +1,10 @@
-<!-- Section « Général » : langue et notifications. -->
+<!-- Section « Général » : langue, notifications, fenêtre, encoche et démarrage. -->
 <script lang="ts">
   import Toggle from "../../components/Toggle.svelte";
   import { DOCK_EDGE_LABELS, type DockEdge, type NotchStyle } from "../../dock";
   import { sendNotification } from "../../notifications";
   import { getAutostart, setAutostart } from ".";
+  import ShortcutField from "./ShortcutField.svelte";
   import { settings, updateSettings } from "./state.svelte";
 
   let testMessage = $state("");
@@ -78,6 +79,7 @@
     onchange={(enabled) => updateSettings((config) => (config.window.fullscreen = enabled))}
   />
   <p class="hint">La taille, la position et l'écran de la fenêtre sont retenus automatiquement.</p>
+  <ShortcutField />
 
   <h3>Encoche</h3>
   <label class="field">
