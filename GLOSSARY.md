@@ -6,7 +6,8 @@ concepts, il utilise ce mot-là.
 ## Tableau de bord
 
 **Tuile** : une case de la grille du tableau de bord, qui affiche un module (horloge,
-musique, GitHub…). Elle a un titre modifiable, une taille (1×1, 2×1 ou 2×2) et, selon son
+musique, GitHub…). Elle a un titre modifiable, une taille en cases de la grille
+(1×1, 2×1, 2×2 ou personnalisée, par exemple 3×2) et, selon son
 type, ses propres réglages enregistrés dans la config (raccourcis, ville, tâches…).
 _À éviter_ : widget, carte.
 
