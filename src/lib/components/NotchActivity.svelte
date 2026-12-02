@@ -51,7 +51,7 @@
     gap: 0.5rem;
     width: 100%;
     height: 100%;
-    padding: 0 12px;
+    padding: 0 var(--notch-inset, 12px);
     color: #f5f5f7;
     font-size: 0.75rem;
   }
@@ -59,7 +59,7 @@
   .activity.vertical {
     flex-direction: column;
     justify-content: space-between;
-    padding: 12px 0;
+    padding: var(--notch-inset, 12px) 0;
   }
 
   .art {

@@ -35,7 +35,8 @@ for (const edge of ["top", "left"] as const) {
       await expect(pause).toBeVisible();
       await expect(page.locator(".bars")).toHaveCount(0);
 
-      // Le bouton est dans l'encoche, collé à son bout (à droite, ou en bas).
+      // Le bouton est dans l'encoche, près de son bout (à droite, ou en bas), en retrait
+      // de `--notch-inset` : le coin du fond y est peu profond.
       const n = (await notch.boundingBox())!;
       const p = (await pause.boundingBox())!;
       expect(p.x).toBeGreaterThanOrEqual(n.x);
@@ -43,12 +44,12 @@ for (const edge of ["top", "left"] as const) {
       expect(p.x + p.width).toBeLessThanOrEqual(n.x + n.width);
       expect(p.y + p.height).toBeLessThanOrEqual(n.y + n.height);
       if (edge === "top") {
-        expect(n.x + n.width - (p.x + p.width)).toBeLessThan(16);
+        expect(n.x + n.width - (p.x + p.width)).toBeLessThan(30);
         // Il ne cache pas le titre.
         const label = (await notch.locator(".label").boundingBox())!;
         expect(label.x + label.width).toBeLessThanOrEqual(p.x);
       } else {
-        expect(n.y + n.height - (p.y + p.height)).toBeLessThan(16);
+        expect(n.y + n.height - (p.y + p.height)).toBeLessThan(30);
       }
 
       // Un clic met en pause sans ouvrir l'application.

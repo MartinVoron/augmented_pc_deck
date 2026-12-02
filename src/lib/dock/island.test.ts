@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH } from ".";
-import { CORNER_MAX, CORNER_MIN, foldedSize, notchPath, openSize, windowForPanel } from "./island";
+import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH, NOTCH_OPEN_EAR } from ".";
+import { CORNER_OPEN, earFor, foldedSize, notchPath, openSize, windowForPanel } from "./island";
 
 describe("géométrie de l'encoche", () => {
   it("laisse la place des oreilles dans la fenêtre repliée", () => {
@@ -21,7 +21,7 @@ describe("géométrie de l'encoche", () => {
       expect(openSize(edge, windowForPanel(edge, panel))).toEqual(panel);
     }
     expect(windowForPanel("top", panel)).toEqual({
-      width: 640 + 2 * NOTCH_EAR + BOUNCE_ROOM,
+      width: 640 + 2 * NOTCH_OPEN_EAR + BOUNCE_ROOM,
       height: 360 + BOUNCE_ROOM,
     });
   });
@@ -52,13 +52,35 @@ describe("notchPath", () => {
     expect(d.match(/C/g)).toHaveLength(4);
   });
 
-  it("arrondit plus les coins quand l'encoche est ouverte", () => {
-    // Le premier coin bas commence à `ear` et finit à `ear + rayon`.
-    const radius = (d: string) => numbers(d)[14] - NOTCH_EAR;
-    const folded = radius(notchPath("top", foldedSize("top")));
-    const open = radius(notchPath("top", { width: 600, height: 400 }));
-    expect(folded).toBeGreaterThanOrEqual(CORNER_MIN);
-    expect(open).toBe(CORNER_MAX);
+  it("repliée, chaque côté est un seul S : épaule puis coin, sans flanc droit", () => {
+    const values = numbers(notchPath("top", foldedSize("top")));
+    // L'épaule finit au bord de l'encoche, à mi-profondeur, en pente.
+    expect(values.slice(6, 8)).toEqual([NOTCH_EAR, NOTCH_DEPTH / 2]);
+    expect(values[4]).toBeLessThan(NOTCH_EAR);
+    // Le flanc est nul : le coin repart du même point.
+    expect(values.slice(8, 10)).toEqual([NOTCH_EAR, NOTCH_DEPTH / 2]);
+    // Le coin se couche sur le fond une oreille plus loin.
+    expect(values.slice(14, 16)).toEqual([2 * NOTCH_EAR, NOTCH_DEPTH]);
+  });
+
+  it("ouverte, reprend la forme de base : petites oreilles, flanc droit, coins de 28 px", () => {
+    const size = { width: 600, height: 400 };
+    expect(earFor("top", size)).toBe(NOTCH_OPEN_EAR);
+    const values = numbers(notchPath("top", size));
+    expect(values.slice(6, 8)).toEqual([NOTCH_OPEN_EAR, NOTCH_OPEN_EAR]);
+    expect(values.slice(8, 10)).toEqual([NOTCH_OPEN_EAR, 400 - CORNER_OPEN]);
+    expect(values.slice(14, 16)).toEqual([NOTCH_OPEN_EAR + CORNER_OPEN, 400]);
+  });
+
+  it("reste lisse : chaque raccord garde la même tangente, à toutes les profondeurs", () => {
+    for (const height of [32, 40, 64, 90, 200]) {
+      const v = numbers(notchPath("top", { width: 400, height }));
+      // Poignée avant l'inflexion, inflexion, poignée du coin : alignées (le flanc
+      // éventuel est sur la même droite).
+      const [ax, ay, bx, by, cx, cy] = [v[4], v[5], v[6], v[7], v[10], v[11]];
+      const angle = (x: number, y: number) => Math.atan2(y, x);
+      expect(angle(bx - ax, by - ay)).toBeCloseTo(angle(cx - bx, cy - by), 2);
+    }
   });
 
   it("se retourne selon le bord", () => {
