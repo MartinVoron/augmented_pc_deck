@@ -65,6 +65,7 @@
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
   import NotchActivity from "./NotchActivity.svelte";
+  import NotchProgress from "./NotchProgress.svelte";
 
   /** Aperçu dans la fenêtre normale : bord et état imposés, sans le Rust. */
   let { preview }: { preview?: { edge: RailEdge; expanded: boolean } } = $props();
@@ -241,6 +242,9 @@
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
+    {#if activity?.kind === "music"}
+      <NotchProgress {outline} edge={dock.edge} track={activity.track} />
+    {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         <div class="band" aria-hidden="true"></div>
