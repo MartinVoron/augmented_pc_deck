@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Check, LayoutGrid, Settings } from "@lucide/svelte";
+  import { untrack } from "svelte";
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
@@ -7,6 +8,7 @@
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
   import { pageToShow, sanitizePages } from "./lib/grid/layout";
+  import { applyWindowPreset, measureGrid } from "./lib/grid/windowGrid.svelte";
   import TitleBar from "./lib/components/TitleBar.svelte";
   import { getAppVersion } from "./lib/modules/app";
   import SettingsScreen from "./lib/modules/settings/SettingsScreen.svelte";
@@ -44,6 +46,36 @@
   $effect(() => watchDock());
   // Thème choisi dans les paramètres, clair ou sombre selon Windows si demandé.
   $effect(() => watchSystemScheme());
+
+  // Grille de la fenêtre normale : mesurée à chaque changement de taille, et
+  // format choisi (Petit, Moyen, Grand) appliqué à la fenêtre.
+  let content = $state<HTMLElement>();
+  let footer = $state<HTMLElement>();
+  /** Hauteur du pied de page, gardée quand les paramètres le cachent. */
+  let reserved = 0;
+  let loaded = $derived(settings.config !== undefined);
+  let windowSize = $derived(settings.config?.window.windowSize ?? "medium");
+  let fullscreen = $derived(settings.config?.window.fullscreen ?? false);
+  function gridArea(element: HTMLElement) {
+    if (footer) reserved = footer.offsetHeight;
+    return { content: element, reserved };
+  }
+  $effect(() => {
+    const element = content;
+    if (!element || typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() => measureGrid(gridArea(element)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+  // Seulement quand le format, l'ancrage ou le plein écran changent : la fenêtre
+  // garde sinon sa taille.
+  $effect(() => {
+    const size = windowSize;
+    if (!loaded || docked || fullscreen) return;
+    untrack(() => {
+      if (content) void applyWindowPreset(size, gridArea(content));
+    });
+  });
   $effect(() => syncAppearance(docked));
   $effect(() => {
     // Fond transparent : seule l'encoche dessinée se voit.
@@ -88,7 +120,7 @@
           </button>
         {/snippet}
       </Rail>
-      <div class="content">
+      <div class="content" bind:this={content}>
         {#if settingsScreen.open}
           <SettingsScreen onclose={closeSettings} />
         {:else}
@@ -98,7 +130,7 @@
             {/if}
             <Dashboard {editing} pageId={currentPageId} />
 
-            <footer>
+            <footer bind:this={footer}>
               {#if version}
                 Augmented PC Deck {version}
               {:else if error}

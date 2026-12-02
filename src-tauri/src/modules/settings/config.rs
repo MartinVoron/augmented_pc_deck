@@ -95,6 +95,12 @@ pub struct WindowSettings {
     pub notch_style: NotchStyle,
     /// Lâcher la fenêtre avec la souris contre un bord de l'écran l'y ancre.
     pub dock_on_drag: bool,
+    /// Format de la fenêtre normale ; `custom` : la taille donnée à la main.
+    pub window_size: SizePreset,
+    /// Format du panneau de l'encoche ouverte.
+    pub notch_size: SizePreset,
+    /// Grille du format personnalisé de l'encoche (en haut ou en bas de l'écran).
+    pub notch_grid: GridShape,
     /// Raccourci clavier global qui ouvre ou replie l'encoche (vide : aucun).
     pub toggle_shortcut: String,
 }
@@ -107,6 +113,9 @@ impl Default for WindowSettings {
             dock: DockEdge::None,
             notch_style: NotchStyle::Logo,
             dock_on_drag: true,
+            window_size: SizePreset::Medium,
+            notch_size: SizePreset::Small,
+            notch_grid: GridShape::default(),
             toggle_shortcut: crate::shortcut::DEFAULT.into(),
         }
     }
@@ -124,6 +133,37 @@ pub enum DockEdge {
     #[default]
     #[serde(other)]
     None,
+}
+
+/// Format de taille prédéfini (voir `src/lib/grid/sizes.ts`). Une valeur inconnue
+/// revient à `custom`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SizePreset {
+    Small,
+    Medium,
+    Large,
+    /// Taille libre.
+    #[default]
+    #[serde(other)]
+    Custom,
+}
+
+/// Grille de cases (largeur × hauteur). L'interface la ramène dans ses bornes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GridShape {
+    pub columns: u32,
+    pub rows: u32,
+}
+
+impl Default for GridShape {
+    fn default() -> Self {
+        Self {
+            columns: 4,
+            rows: 2,
+        }
+    }
 }
 
 /// Apparence de l'encoche repliée. Une valeur inconnue revient à `logo`.
@@ -321,6 +361,34 @@ mod tests {
         let text = serde_json::to_string_pretty(&config).unwrap();
         assert!(text.contains("\"notificationsEnabled\": false"));
         assert_eq!(parse(&text).unwrap(), config);
+    }
+
+    #[test]
+    fn size_presets_read_and_fall_back() {
+        let config = parse(
+            r#"{ "version": 3, "window": { "windowSize": "large", "notchSize": "custom", "notchGrid": { "columns": 6, "rows": 1 } } }"#,
+        )
+        .unwrap();
+        assert_eq!(config.window.window_size, SizePreset::Large);
+        assert_eq!(config.window.notch_size, SizePreset::Custom);
+        assert_eq!(
+            config.window.notch_grid,
+            GridShape {
+                columns: 6,
+                rows: 1
+            }
+        );
+        let written = serde_json::to_string(&config).unwrap();
+        assert!(written.contains(r#""windowSize":"large""#));
+        assert!(written.contains(r#""notchGrid":{"columns":6,"rows":1}"#));
+
+        // Ancienne configuration : fenêtre moyenne, petite encoche ; valeur inconnue : libre.
+        let old = parse(r#"{ "version": 3, "window": {} }"#).unwrap();
+        assert_eq!(old.window.window_size, SizePreset::Medium);
+        assert_eq!(old.window.notch_size, SizePreset::Small);
+        assert_eq!(old.window.notch_grid, GridShape::default());
+        let odd = parse(r#"{ "version": 3, "window": { "windowSize": "geant" } }"#).unwrap();
+        assert_eq!(odd.window.window_size, SizePreset::Custom);
     }
 
     #[test]

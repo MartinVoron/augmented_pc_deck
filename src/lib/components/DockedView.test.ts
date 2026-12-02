@@ -89,12 +89,12 @@ describe("DockedView", () => {
     expect(island().style.width).toBe(`${NOTCH_DEPTH}px`);
   });
 
-  it("donne au Rust la taille des tuiles de la page", async () => {
+  it("donne au Rust la taille du panneau, d'après le format de l'encoche", async () => {
     render(DockedView);
     await tick();
 
     // Le panneau, plus les oreilles et la marge du rebond.
-    const expected = windowForPanel("top", panelLayout(["1x1", "2x2"], "top"));
+    const expected = windowForPanel("top", panelLayout({ columns: 4, rows: 1 }, "top"));
     expect(backend.callsTo("dock_set_panel")).toContainEqual({
       width: expected.width,
       height: expected.height,
@@ -102,7 +102,7 @@ describe("DockedView", () => {
 
     dock.edge = "left";
     await tick();
-    const vertical = windowForPanel("left", panelLayout(["1x1", "2x2"], "left"));
+    const vertical = windowForPanel("left", panelLayout({ columns: 2, rows: 2 }, "left"));
     expect(backend.callsTo("dock_set_panel").at(-1)).toEqual({
       width: vertical.width,
       height: vertical.height,

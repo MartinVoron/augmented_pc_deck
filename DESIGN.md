@@ -168,6 +168,12 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   (`src/lib/actions/fitItems.ts`) : seuls les éléments entiers qui tiennent s'affichent, suivis
   de « + N autres » (`HiddenCount.svelte`). La page, le panneau de l'encoche, les paramètres et
   les dialogues gardent une barre fine aux couleurs du thème (`--scrollbar-thumb`, `app.css`).
+- **Formats de taille** (`src/lib/grid/sizes.ts`) : Petit, Moyen, Grand ou Personnalisé, en
+  cases de la grille. Fenêtre : 4 × 3, 6 × 4, 8 × 5 (moins si l'écran est trop petit),
+  Personnalisé laisse la redimensionner. Panneau de l'encoche en haut ou en bas : 4 × 1, 4 × 2,
+  6 × 2 ou au choix ; sur les côtés, deux colonnes et autant de cases. Une page pleine refuse une
+  nouvelle tuile (« Page pleine » en mode Disposition) ; la page de l'encoche doit tenir dans les
+  deux sens.
 - **Messages** : erreur et réussite avec les couleurs `*-bg` / `*-text`, placés près de l'élément concerné.
 
 ## À faire / à éviter
