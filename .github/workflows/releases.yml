@@ -1,0 +1,39 @@
+# Réécrit le texte de toutes les Releases déjà publiées avec le format actuel :
+# un résumé de la version (5 lignes d'explication au plus) et un lien vers RELEASES.md.
+# Lancement à la main seulement (onglet Actions → « Releases » → Run workflow), par
+# exemple après un changement du format dans scripts/version/version.mjs.
+# Il ne fait aucun commit : il modifie seulement le texte des Releases sur GitHub.
+
+name: Releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reecrire:
+    name: Réécrire le texte des Releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Réécrire chaque Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release list --limit 100 --json tagName -q '.[].tagName' |
+            while read -r etiquette; do
+              if node scripts/version/version.mjs release "${etiquette#v}" > "$RUNNER_TEMP/texte.md"; then
+                gh release edit "$etiquette" --notes-file "$RUNNER_TEMP/texte.md"
+                echo "✔ $etiquette réécrite"
+              else
+                echo "• $etiquette absente de CHANGELOG.md : laissée telle quelle"
+              fi
+            done

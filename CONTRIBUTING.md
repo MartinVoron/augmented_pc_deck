@@ -168,6 +168,9 @@ La Release GitHub reprend le même résumé (5 lignes d'explication au plus) et 
 (et vers la section de la version dans `CHANGELOG.md`). Elle ne liste pas les
 installateurs : GitHub les affiche déjà sous le texte.
 
+Pour réécrire le texte de toutes les Releases déjà publiées après un changement de ce
+format : onglet *Actions* → « Releases » → *Run workflow*.
+
 La première version publiée est celle déjà écrite dans les fichiers (0.1.0).
 
 **Forcer un numéro** (par exemple pour la 1.0.0) : onglet *Actions* → « Version » →
