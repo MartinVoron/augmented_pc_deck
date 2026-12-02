@@ -33,6 +33,7 @@ export const COMMANDS = {
   dock_set_notch: command<{ length: number }, void>(),
   dock_set_panel: command<{ width: number; height: number }, void>(),
   dock_pointer: command<{ inside: boolean }, void>(),
+  dock_collapse: command<None, void>(),
 
   launcher_launch: command<{ target: string; args: string }, void>(),
   launcher_icon: command<{ target: string }, string | null>(),

@@ -10,6 +10,10 @@
     qui rebondit un peu, et les tuiles de la page de l'encoche apparaissent. C'est
     la seule page affichée : pas de rail.
   - Souris sortie : l'encoche se replie, avec un ressort sans rebond.
+  - Échap (fenêtre active) : le panneau se replie tout de suite, et ne se rouvre
+    qu'une fois la souris sortie de l'encoche puis revenue.
+  - Une bande collée au bord de l'écran, à la place de l'encoche repliée, porte le
+    bouton Détacher qui remet la fenêtre normale.
   - L'encoche est elle-même le bouton qui ouvre l'application (la fenêtre normale
     revient) : repliée comme ouverte, elle reste à sa place contre le bord, sans
     animation d'appui. Ouverte, le panneau lui laisse une bande de son épaisseur.
@@ -20,6 +24,7 @@
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
   import {
+    collapseDock,
     NOTCH_ACTIVE_LENGTH,
     NOTCH_LENGTH,
     setDockNotch,
@@ -87,6 +92,24 @@
     };
   });
 
+  /**
+   * Échap replie le panneau ouvert. Un dialogue ouvert, ou un champ en cours de
+   * saisie, prend la touche pour lui : il se ferme ou annule d'abord.
+   */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || event.defaultPrevented || !dock.expanded) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.closest("input, textarea, select"))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    collapseDock().catch((e: unknown) => logError("ancrage", e));
+  }
+
   let folded = $derived(foldedSize(dock.edge, notchLength));
   let target = $derived(
     dock.expanded
@@ -124,6 +147,8 @@
     void updateSettings((config) => (config.window.dock = "none"));
   }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div
   class="dock"

@@ -200,4 +200,50 @@ describe("DockedView", () => {
 
     expect(screen.getByText(/La page de l'encoche est vide/)).toBeTruthy();
   });
+
+  describe("Échap", () => {
+    beforeEach(() => {
+      dock.expanded = true;
+    });
+
+    it("replie le panneau ouvert", async () => {
+      render(DockedView);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(1);
+    });
+
+    it("ne fait rien sur l'encoche repliée", async () => {
+      dock.expanded = false;
+      render(DockedView);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
+
+    it("laisse un dialogue ouvert se fermer d'abord", async () => {
+      render(DockedView);
+      const dialog = document.createElement("div");
+      dialog.setAttribute("role", "dialog");
+      document.body.append(dialog);
+
+      await fireEvent.keyDown(window, { key: "Escape" });
+      dialog.remove();
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
+
+    it("laisse un champ en cours de saisie annuler d'abord", async () => {
+      render(DockedView);
+      const input = document.createElement("input");
+      document.body.append(input);
+
+      await fireEvent.keyDown(input, { key: "Escape" });
+      input.remove();
+
+      expect(backend.callsTo("dock_collapse")).toHaveLength(0);
+    });
+  });
 });
