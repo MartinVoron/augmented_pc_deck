@@ -52,6 +52,7 @@
   import {
     CLOSE_SPRING,
     foldedSize,
+    earFor,
     notchPath,
     OPEN_SPRING,
     openSize,
@@ -189,6 +190,8 @@
 
   /** Contour de l'encoche, oreilles comprises : suit la taille animée. */
   let outline = $derived(notchPath(edge, size.current));
+  /** Largeur des oreilles : elle grandit avec l'encoche, comme ses épaules. */
+  let ear = $derived(earFor(edge, size.current));
 
   /** Bord visé pendant que l'encoche est glissée (`null` : elle reste où elle est). */
   let aimed = $state<RailEdge | null>(null);
@@ -233,6 +236,7 @@
   style:--panel-height="{layout.height}px"
   style:--band="{PANEL_BAR}px"
   style:--notch-width="{folded.width}px"
+  style:--ear="{ear}px"
   style:--notch-height="{folded.height}px"
 >
   <div
@@ -304,7 +308,7 @@
 
 <style>
   .dock {
-    --ear: 42px; /* NOTCH_EAR */
+    --ear: 42px; /* NOTCH_EAR, puis suit l'ouverture (earFor) */
     /* Retrait du contenu aux bouts de l'encoche : le coin du fond y est peu profond. */
     --notch-inset: 26px;
     --radius-folded: 14px; /* survol du bouton de l'encoche ouverte */
