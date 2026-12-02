@@ -23,6 +23,8 @@
   - On peut aussi glisser l'encoche vers un autre bord de l'écran : une flèche montre
     le bord visé, et au lâcher elle s'y ancre, centrée (voir dock/dragToEdge.ts).
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
+  Avec `preview`, le même rendu sert d'aperçu dans la fenêtre normale (voir
+  NotchPreview.svelte) : bord et état imposés, et rien n'est envoyé au Rust.
 -->
 <script lang="ts">
   import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@lucide/svelte";
@@ -51,6 +53,11 @@
   import Dashboard from "./Dashboard.svelte";
   import NotchActivity from "./NotchActivity.svelte";
 
+  /** Aperçu dans la fenêtre normale : bord et état imposés, sans le Rust. */
+  let { preview }: { preview?: { edge: RailEdge; expanded: boolean } } = $props();
+  let edge = $derived(preview?.edge ?? dock.edge);
+  let expanded = $derived(preview ? preview.expanded : dock.expanded);
+
   /** Seule la page de l'encoche s'affiche au survol. */
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
@@ -61,8 +68,8 @@
   let layout = $derived(
     // Taille de l'écran inconnue (0 hors de Tauri) : pas de limite.
     panelLayout(
-      notchShape(band, dock.edge === "left" || dock.edge === "right"),
-      dock.edge,
+      notchShape(band, edge === "left" || edge === "right"),
+      edge,
       globalThis.screen?.availWidth || undefined,
       globalThis.screen?.availHeight || undefined,
     ),
@@ -70,23 +77,26 @@
 
   // Le Rust donne cette taille à la fenêtre quand le panneau s'ouvre.
   $effect(() => {
-    const size = windowForPanel(dock.edge, layout);
+    if (preview) return;
+    const size = windowForPanel(edge, layout);
     setDockPanel(size.width, size.height).catch((e: unknown) => logError("ancrage", e));
   });
 
   // Activité en direct (morceau, minuteur) : l'encoche repliée s'allonge pour la montrer.
   $effect(() => watchActivity());
   let activity = $derived(pickActivity(live.track, live.runs));
-  let vertical = $derived(dock.edge === "left" || dock.edge === "right");
+  let vertical = $derived(edge === "left" || edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit
   // connaître sa longueur.
   $effect(() => {
+    if (preview) return;
     setDockNotch(notchLength).catch((e: unknown) => logError("ancrage", e));
   });
 
   // Souris dans la fenêtre ou non : sous Linux, c'est ce qui ouvre le panneau.
   $effect(() => {
+    if (preview) return;
     const root = document.documentElement;
     let inside = false;
     const send = (value: boolean) => {
@@ -112,7 +122,7 @@
    * saisie, prend la touche pour lui : il se ferme ou annule d'abord.
    */
   function onkeydown(event: KeyboardEvent) {
-    if (event.key !== "Escape" || event.defaultPrevented || !dock.expanded) return;
+    if (preview || event.key !== "Escape" || event.defaultPrevented || !expanded) return;
     if (document.querySelector('[role="dialog"]')) return;
     const target = event.target;
     if (
@@ -125,13 +135,19 @@
     collapseDock().catch((e: unknown) => logError("ancrage", e));
   }
 
-  let folded = $derived(foldedSize(dock.edge, notchLength));
+  let folded = $derived(foldedSize(edge, notchLength));
   let target = $derived(
-    dock.expanded
-      ? openSize(dock.edge, {
-          width: innerWidth.current ?? layout.width,
-          height: innerHeight.current ?? layout.height,
-        })
+    expanded
+      ? openSize(
+          edge,
+          // L'aperçu a la taille que la fenêtre ancrée aurait.
+          preview
+            ? windowForPanel(edge, layout)
+            : {
+                width: innerWidth.current ?? layout.width,
+                height: innerHeight.current ?? layout.height,
+              },
+        )
       : folded,
   );
 
@@ -139,20 +155,18 @@
   const size = new Spring(foldedSize("top"), OPEN_SPRING);
 
   $effect(() => {
-    const spring = dock.expanded ? OPEN_SPRING : CLOSE_SPRING;
+    const spring = expanded ? OPEN_SPRING : CLOSE_SPRING;
     size.stiffness = spring.stiffness;
     size.damping = spring.damping;
     void size.set(target, { instant: prefersReducedMotion.current });
   });
 
-  // Changer de bord ne s'anime pas : l'encoche apparaît directement à sa place.
+  // Changer de bord ne s'anime pas : l'encoche apparaît directement à sa place,
+  // repliée ou ouverte (l'aperçu peut changer de bord encoche ouverte).
   $effect(() => {
-    const edge = dock.edge;
+    void edge;
     void size.set(
-      foldedSize(
-        edge,
-        untrack(() => notchLength),
-      ),
+      untrack(() => target),
       { instant: true },
     );
   });
@@ -179,10 +193,23 @@
 
 <svelte:window {onkeydown} />
 
+{#snippet notchContent()}
+  {#if Arrow}
+    <span class="aim" data-aim={aimed}>
+      <Arrow size={16} aria-hidden="true" />
+    </span>
+  {:else if activity}
+    <NotchActivity {activity} {vertical} />
+  {:else if logo}
+    <img src="/favicon.png" alt="" width="16" height="16" />
+  {/if}
+{/snippet}
+
 <div
   class="dock"
-  data-edge={dock.edge}
-  data-expanded={dock.expanded || undefined}
+  data-preview={preview ? true : undefined}
+  data-edge={edge}
+  data-expanded={expanded || undefined}
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
   style:--band="{PANEL_BAR}px"
@@ -199,7 +226,7 @@
     <span class="ear start" aria-hidden="true"></span>
     <span class="ear end" aria-hidden="true"></span>
     <div class="body">
-      <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
+      <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         <div class="band" aria-hidden="true"></div>
         <div class="tiles">
           <Dashboard
@@ -210,29 +237,26 @@
         </div>
       </div>
       <!-- Placée après le panneau pour rester au-dessus de sa bande. -->
-      <button
-        type="button"
-        class="notch"
-        aria-label="Ouvrir l'application"
-        title="Ouvrir l'application"
-        onclick={popOut}
-        use:dragToEdge={{
-          edge: dock.edge,
-          onhold: hold,
-          onaim: (edge) => (aimed = edge),
-          ondrop: moveTo,
-        }}
-      >
-        {#if Arrow}
-          <span class="aim" data-aim={aimed}>
-            <Arrow size={16} aria-hidden="true" />
-          </span>
-        {:else if activity}
-          <NotchActivity {activity} {vertical} />
-        {:else if logo}
-          <img src="/favicon.png" alt="" width="16" height="16" />
-        {/if}
-      </button>
+      {#if preview}
+        <!-- Aperçu : l'encoche se montre, mais n'ouvre rien et ne se glisse pas. -->
+        <span class="notch" data-testid="notch-preview-notch">{@render notchContent()}</span>
+      {:else}
+        <button
+          type="button"
+          class="notch"
+          aria-label="Ouvrir l'application"
+          title="Ouvrir l'application"
+          onclick={popOut}
+          use:dragToEdge={{
+            edge,
+            onhold: hold,
+            onaim: (edge) => (aimed = edge),
+            ondrop: moveTo,
+          }}
+        >
+          {@render notchContent()}
+        </button>
+      {/if}
     </div>
   </div>
 </div>
@@ -253,6 +277,11 @@
 
   .dock[data-expanded] {
     --radius: var(--radius-open);
+  }
+
+  /* Aperçu : l'encoche se dessine dans son cadre, pas sur toute la fenêtre. */
+  .dock[data-preview] {
+    position: absolute;
   }
 
   .dock[data-edge="top"] {
@@ -507,6 +536,12 @@
 
   [data-edge="right"] .panel {
     right: 0;
+  }
+
+  /* Le cadre de l'aperçu a la taille de la fenêtre ancrée : le panneau y tient. */
+  [data-preview] .panel {
+    width: var(--panel-width);
+    height: var(--panel-height);
   }
 
   /* La bande est collée au bord de l'écran, les tuiles à côté. */
