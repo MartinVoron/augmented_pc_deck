@@ -68,17 +68,18 @@
       </button>
       {#if !compact}
         <span class="email" title={inbox.email}>{inbox.email}</span>
-        <button
-          type="button"
-          class="icon-button"
-          class:spinning={feed.loading}
-          aria-label="Actualiser"
-          disabled={feed.loading}
-          onclick={() => void feed.refresh()}
-        >
-          <RefreshCw size={13} />
-        </button>
       {/if}
+      <!-- Toujours là : dans une tuile étroite, il passe dans le coin. -->
+      <button
+        type="button"
+        class="icon-button"
+        class:spinning={feed.loading}
+        aria-label="Actualiser"
+        disabled={feed.loading}
+        onclick={() => void feed.refresh()}
+      >
+        <RefreshCw size={13} />
+      </button>
     </header>
 
     {#if error}
@@ -113,6 +114,7 @@
 
 <style>
   .gmail {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -160,6 +162,12 @@
 
   [data-size="1x1"] .count strong {
     font-size: 2.8rem;
+  }
+
+  [data-size="1x1"] .icon-button {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 
   .email {

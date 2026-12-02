@@ -14,6 +14,7 @@
     type SectionKey,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileSpan } from "../../grid/types";
   import { openInBrowser } from "../../browser";
   import ConnectPrompt from "../../components/ConnectPrompt.svelte";
   import { fitItems } from "../../actions/fitItems";
@@ -44,7 +45,11 @@
   );
 
   let activity = $derived(feed.data);
-  let compact = $derived(tile.size === "1x1");
+  /**
+   * Une seule ligne de cases : la liste n'aurait pas la place. Les compteurs ouvrent
+   * alors chaque liste sur GitHub, et le pied de page garde ses boutons.
+   */
+  let compact = $derived(tileSpan(tile.size).rows === 1);
   let section = $derived(activity?.[current]);
   let error = $derived(feed.error || openError);
 
@@ -114,23 +119,21 @@
       {/if}
     {/if}
 
-    <footer hidden={compact}>
+    <footer>
       {#if error}
         <span class="stale" title={error}>Hors ligne</span>
       {:else if feed.updatedAt}
-        <span>Mis à jour {timeAgo(feed.updatedAt, feed.now)}</span>
+        <span class="updated">Mis à jour {timeAgo(feed.updatedAt, feed.now)}</span>
       {/if}
       <span class="tools">
-        {#if !compact}
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Ouvrir sur GitHub"
-            onclick={() => open(PAGES[current])}
-          >
-            <ExternalLink size={13} />
-          </button>
-        {/if}
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Ouvrir sur GitHub"
+          onclick={() => open(PAGES[current])}
+        >
+          <ExternalLink size={13} />
+        </button>
         <button
           type="button"
           class="icon-button"
@@ -158,6 +161,7 @@
 
   .counters {
     display: grid;
+    min-height: 0;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.3rem;
   }
@@ -165,6 +169,7 @@
   [data-size="1x1"] .counters {
     flex: 1;
     grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
     gap: 0.2rem;
   }
 
@@ -175,6 +180,24 @@
 
   [data-size="1x1"] .count {
     font-size: 1.15rem;
+  }
+
+  /* 1×1 : le pied de page ne garde que ses boutons, à droite. */
+  [data-size="1x1"] footer {
+    justify-content: flex-end;
+  }
+
+  [data-size="1x1"] .updated,
+  [data-size="1x1"] .stale {
+    display: none;
+  }
+
+  /* Tuile très basse (en-tête affiché) : les compteurs perdent leur nom
+     (il reste dans l'infobulle) pour laisser la place aux boutons. */
+  @container tile (max-height: 100px) {
+    [data-size="1x1"] .label {
+      display: none;
+    }
   }
 
   /* Compteurs en touches : celui de la liste affichée reste enfoncé (aria-pressed). */
@@ -248,12 +271,9 @@
     font-size: 0.7rem;
   }
 
-  footer[hidden] {
-    display: none;
-  }
-
   footer {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: space-between;
     margin-top: auto;

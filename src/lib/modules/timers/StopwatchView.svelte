@@ -27,20 +27,40 @@
   </span>
   <span class="buttons">
     {#if stopwatch.running}
-      <button class="key small" type="button" onclick={() => stopwatch.pause(Date.now())}>
-        <Pause size={14} /> Pause
+      <button
+        class="key small"
+        type="button"
+        title="Pause"
+        onclick={() => stopwatch.pause(Date.now())}
+      >
+        <Pause size={14} /> <span class="label">Pause</span>
       </button>
-      <button class="key small" type="button" onclick={() => stopwatch.lap(Date.now())}>
-        <Flag size={14} /> Tour
+      <button
+        class="key small"
+        type="button"
+        title="Tour"
+        onclick={() => stopwatch.lap(Date.now())}
+      >
+        <Flag size={14} /> <span class="label">Tour</span>
       </button>
     {:else}
-      <button type="button" class="key small primary" onclick={() => stopwatch.start(Date.now())}>
+      <button
+        type="button"
+        class="key small primary"
+        title={elapsed > 0 ? "Reprendre" : "Démarrer"}
+        onclick={() => stopwatch.start(Date.now())}
+      >
         <Play size={14} />
-        {elapsed > 0 ? "Reprendre" : "Démarrer"}
+        <span class="label">{elapsed > 0 ? "Reprendre" : "Démarrer"}</span>
       </button>
       {#if elapsed > 0}
-        <button class="key small" type="button" onclick={() => stopwatch.reset()}>
-          <RotateCcw size={14} /> Remettre à zéro
+        <button
+          class="key small"
+          type="button"
+          title="Remettre à zéro"
+          onclick={() => stopwatch.reset()}
+        >
+          <RotateCcw size={14} /> <span class="label">Remettre à zéro</span>
         </button>
       {/if}
     {/if}
@@ -76,6 +96,41 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+  }
+
+  /* Tuile étroite : les boutons n'affichent que leur icône (le nom reste pour les
+     lecteurs d'écran et dans l'infobulle), et tiennent sur une ligne. */
+  @container tile (max-width: 150px) {
+    .buttons > .key.small {
+      min-width: 1.75rem;
+      padding-inline: 0;
+    }
+
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* Tuile très basse : le temps et les boutons rétrécissent pour tenir. */
+  @container tile (max-height: 100px) {
+    .stopwatch {
+      gap: 0.2rem;
+    }
+
+    .time {
+      font-size: 1.4rem;
+      line-height: 1.1;
+    }
+
+    .buttons > .key.small {
+      min-height: 1.5rem;
+      padding-block: 0;
+    }
   }
 
   ol {

@@ -271,6 +271,44 @@
     height: 2.25rem;
   }
 
+  /* Tuile d'une seule ligne : tout tient sans rien couper, les boutons d'abord.
+     En large, les boutons passent à droite du titre ; en étroit, le texte
+     secondaire s'efface. */
+  @container tile (max-height: 130px) {
+    .music[data-size="2x1"] {
+      grid-template-areas:
+        "cover info controls"
+        "progress progress progress"
+        "message message message";
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .music[data-size="2x1"] .controls {
+      gap: 0.3rem;
+      width: auto;
+    }
+
+    .music .play {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .music[data-size="1x1"] .source {
+      display: none;
+    }
+  }
+
+  @container tile (max-height: 100px) {
+    .music[data-size="1x1"] .artist,
+    .music[data-size="1x1"] .times {
+      display: none;
+    }
+
+    .music[data-size="1x1"] {
+      row-gap: 0.25rem;
+    }
+  }
+
   .control-error {
     grid-area: message;
     color: var(--color-danger-text);

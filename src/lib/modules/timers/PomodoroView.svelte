@@ -17,6 +17,7 @@
     timerKey,
     type TimerRuns,
   } from ".";
+  import Dialog from "../../components/Dialog.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { updateTile } from "../../grid/state";
   import {
@@ -103,97 +104,100 @@
   }
 </script>
 
+<div class="pomodoro" data-phase={progress.phase}>
+  <span class="phase">
+    {PHASE_LABELS[progress.phase]}
+    <span
+      class="dots"
+      aria-label="Séance {sessionInCycle + 1} sur {settings.sessionsBeforeLongBreak}"
+    >
+      {#each { length: settings.sessionsBeforeLongBreak }, i (i)}
+        <span class="dot" data-done={i < sessionInCycle || undefined}></span>
+      {/each}
+    </span>
+  </span>
+  <span class="time digits" role="timer" aria-label="Temps restant du Pomodoro">
+    {formatDuration(remainingMs(run, duration, now))}
+  </span>
+  <span class="buttons">
+    <button
+      type="button"
+      class="key round small"
+      aria-label={run?.status === "running" ? "Mettre en pause" : "Démarrer"}
+      onclick={toggle}
+    >
+      {#if run?.status === "running"}<Pause size={14} />{:else}<Play size={14} />{/if}
+    </button>
+    <button
+      type="button"
+      class="key small icon"
+      aria-label="Recommencer la phase"
+      disabled={!run}
+      onclick={() => act(() => resetTimer(key))}
+    >
+      <RotateCcw size={14} />
+    </button>
+    <button
+      type="button"
+      class="key small icon"
+      aria-label="Passer à la phase suivante"
+      onclick={advance}
+    >
+      <SkipForward size={14} />
+    </button>
+    <button
+      type="button"
+      class="key small icon"
+      aria-label="Régler les durées"
+      onclick={openSettings}
+    >
+      <Settings2 size={14} />
+    </button>
+  </span>
+</div>
+
+<!-- Les durées se règlent dans une fenêtre : une tuile basse n'aurait pas la place. -->
 {#if editing}
-  <form onsubmit={saveSettings} aria-label="Durées du Pomodoro">
-    <label>
-      <span>Travail (min)</span><input
-        type="number"
-        min="1"
-        max="180"
-        bind:value={draft.workMins}
-      />
-    </label>
-    <label>
-      <span>Pause (min)</span><input
-        type="number"
-        min="1"
-        max="180"
-        bind:value={draft.shortBreakMins}
-      />
-    </label>
-    <label>
-      <span>Longue pause (min)</span><input
-        type="number"
-        min="1"
-        max="180"
-        bind:value={draft.longBreakMins}
-      />
-    </label>
-    <label>
-      <span>Séances avant la longue pause</span><input
-        type="number"
-        min="1"
-        max="12"
-        bind:value={draft.sessionsBeforeLongBreak}
-      />
-    </label>
-    <span class="buttons">
-      <button type="button" class="key small" onclick={() => (editing = false)}>Annuler</button>
-      <button type="submit" class="key small primary">Enregistrer</button>
-    </span>
-  </form>
-{:else}
-  <div class="pomodoro" data-phase={progress.phase}>
-    <span class="phase">
-      {PHASE_LABELS[progress.phase]}
-      <span
-        class="dots"
-        aria-label="Séance {sessionInCycle + 1} sur {settings.sessionsBeforeLongBreak}"
-      >
-        {#each { length: settings.sessionsBeforeLongBreak }, i (i)}
-          <span class="dot" data-done={i < sessionInCycle || undefined}></span>
-        {/each}
+  <Dialog title="Durées du Pomodoro" onclose={() => (editing = false)} width="20rem">
+    <form onsubmit={saveSettings}>
+      <label>
+        <span>Travail (min)</span><input
+          type="number"
+          min="1"
+          max="180"
+          bind:value={draft.workMins}
+        />
+      </label>
+      <label>
+        <span>Pause (min)</span><input
+          type="number"
+          min="1"
+          max="180"
+          bind:value={draft.shortBreakMins}
+        />
+      </label>
+      <label>
+        <span>Longue pause (min)</span><input
+          type="number"
+          min="1"
+          max="180"
+          bind:value={draft.longBreakMins}
+        />
+      </label>
+      <label>
+        <span>Séances avant la longue pause</span><input
+          type="number"
+          min="1"
+          max="12"
+          bind:value={draft.sessionsBeforeLongBreak}
+        />
+      </label>
+      <span class="actions">
+        <button type="button" class="key" onclick={() => (editing = false)}>Annuler</button>
+        <button type="submit" class="key primary">Enregistrer</button>
       </span>
-    </span>
-    <span class="time digits" role="timer" aria-label="Temps restant du Pomodoro">
-      {formatDuration(remainingMs(run, duration, now))}
-    </span>
-    <span class="buttons">
-      <button
-        type="button"
-        class="key round small"
-        aria-label={run?.status === "running" ? "Mettre en pause" : "Démarrer"}
-        onclick={toggle}
-      >
-        {#if run?.status === "running"}<Pause size={14} />{:else}<Play size={14} />{/if}
-      </button>
-      <button
-        type="button"
-        class="key small icon"
-        aria-label="Recommencer la phase"
-        disabled={!run}
-        onclick={() => act(() => resetTimer(key))}
-      >
-        <RotateCcw size={14} />
-      </button>
-      <button
-        type="button"
-        class="key small icon"
-        aria-label="Passer à la phase suivante"
-        onclick={advance}
-      >
-        <SkipForward size={14} />
-      </button>
-      <button
-        type="button"
-        class="key small icon"
-        aria-label="Régler les durées"
-        onclick={openSettings}
-      >
-        <Settings2 size={14} />
-      </button>
-    </span>
-  </div>
+    </form>
+  </Dialog>
 {/if}
 
 {#if error}
@@ -252,11 +256,69 @@
     gap: 0.35rem;
   }
 
+  /* Tuile étroite ou très basse : les quatre boutons rétrécissent pour tenir
+     sur une ligne. */
+  @container tile (max-width: 150px) or (max-height: 100px) {
+    .buttons {
+      gap: 0.25rem;
+    }
+
+    .buttons > .key.small {
+      width: 1.5rem;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      min-height: 1.5rem;
+    }
+  }
+
+  /* Tuile d'une seule ligne : le temps rétrécit pour laisser la place aux boutons ;
+     si c'est encore trop bas, la phase ne se lit plus qu'à la couleur du temps. */
+  @container tile (max-height: 130px) {
+    .pomodoro {
+      gap: 0.2rem;
+    }
+
+    .time {
+      font-size: 1.6rem;
+      line-height: 1.1;
+    }
+  }
+
+  /* Large et basse : les boutons passent à droite du temps. */
+  @container tile (max-height: 130px) and (min-width: 151px) {
+    .pomodoro {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phase {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container tile (max-height: 100px) {
+    .phase {
+      display: none;
+    }
+
+    .time {
+      color: var(--phase-color);
+      font-size: 1.4rem;
+    }
+  }
+
   form {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
   }
 
   label {

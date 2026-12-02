@@ -177,6 +177,13 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   6 × 2 ou au choix ; sur les côtés, deux colonnes et autant de cases. Une page pleine refuse une
   nouvelle tuile (« Page pleine » en mode Disposition) ; la page de l'encoche doit tenir dans les
   deux sens.
+- **Boutons d'une tuile** : tous restent accessibles, quelle que soit la taille de la tuile
+  (proposée ou personnalisée). Le contenu (`.content` de `Tile.svelte`) est le conteneur
+  `tile` : un module s'adapte à la place réelle avec `@container tile (max-height: …)` ou
+  `(max-width: …)`. Dans l'ordre : réduire le texte secondaire, réduire les boutons, les
+  déplacer (dans un coin, à côté du titre), passer en icônes seules (nom dans `title` et
+  `aria-label`), et pour un formulaire, l'ouvrir dans une fenêtre de dialogue.
+  `e2e/boutons-tuiles.spec.ts` vérifie chaque tuile en 1×1, 2×1, 3×1, 1×2 et 2×2.
 - **Messages** : erreur et réussite avec les couleurs `*-bg` / `*-text`, placés près de l'élément concerné.
 
 ## À faire / à éviter
