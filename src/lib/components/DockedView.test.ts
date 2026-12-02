@@ -65,6 +65,8 @@ describe("DockedView", () => {
     // Le panneau est là pour l'animation, mais inaccessible tant qu'il est replié.
     expect(document.querySelector(".panel")?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.queryByRole("button", { name: /Détacher/ })).toBeNull();
+    // L'encoche est elle-même le bouton qui ouvre l'application.
+    expect(screen.getByRole("button", { name: "Ouvrir l'application" })).toBeTruthy();
   });
 
   it("l'encoche noire n'a pas de logo", async () => {
@@ -154,7 +156,7 @@ describe("DockedView", () => {
     expect(timer.textContent?.trim()).toMatch(/^2:0[4-6]$/);
   });
 
-  it("ouvert, affiche les tuiles et se détache avec le bouton", async () => {
+  it("ouvert, affiche les tuiles et ouvre l'application d'un clic sur l'encoche", async () => {
     render(DockedView);
     dock.expanded = true;
     await tick();
@@ -169,9 +171,11 @@ describe("DockedView", () => {
     expect(screen.getByRole("region", { name: "Horloge" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Tâches" })).toBeTruthy();
 
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Détacher la fenêtre du bord de l'écran" }),
-    );
+    expect(screen.queryByRole("button", { name: /Détacher/ })).toBeNull();
+    const notch = screen.getByRole("button", { name: "Ouvrir l'application" });
+    // Pas une touche en relief : aucune animation d'appui.
+    expect(notch.classList.contains("key")).toBe(false);
+    await fireEvent.click(notch);
     await vi.waitFor(() => expect(backend.config.window.dock).toBe("none"));
   });
 
