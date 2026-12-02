@@ -1,3 +1,4 @@
+import type { NowPlaying } from "../src/lib/modules/music";
 import { expect, test } from "./fixtures";
 
 // Avancement du morceau sur le contour de l'encoche (#236).
@@ -57,6 +58,68 @@ test.describe("encoche ouverte", () => {
     await page.goto("/");
     const open = await readProgress(page);
     expect(open.d).toBe(open.outline.replace(/ Z$/, ""));
+  });
+});
+
+/** Couleur du trait, telle que le navigateur la dessine. */
+async function strokeColor(page: import("@playwright/test").Page) {
+  const path = page.locator(".island svg.progress path");
+  await expect(path).toBeVisible();
+  return path.evaluate((el) => getComputedStyle(el).stroke);
+}
+
+const youtube: NowPlaying = {
+  title: "Midnight City",
+  artist: "M83",
+  album: "",
+  source: "Chrome",
+  site: "YouTube",
+  status: "playing",
+  positionMs: 95_000,
+  durationMs: 243_000,
+  updatedAt: Date.now(),
+  thumbnail: null,
+  canPlayPause: true,
+  canNext: false,
+  canPrevious: false,
+};
+
+test.describe("couleur de la source (#248)", () => {
+  test.describe("Spotify", () => {
+    test.use({ tauri: { dock_status: { edge: "top", expanded: false } } });
+
+    test("trait vert Spotify", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".island svg.progress")).toHaveAttribute("data-brand", "Spotify");
+      expect(await strokeColor(page)).toBe("rgb(30, 215, 96)");
+    });
+  });
+
+  test.describe("YouTube dans Chrome", () => {
+    test.use({
+      tauri: { dock_status: { edge: "left", expanded: false }, music_now_playing: youtube },
+    });
+
+    test("trait rouge YouTube", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".island svg.progress")).toHaveAttribute("data-brand", "YouTube");
+      expect(await strokeColor(page)).toBe("rgb(255, 0, 51)");
+    });
+  });
+
+  test.describe("navigateur sur un site inconnu", () => {
+    test.use({
+      tauri: {
+        dock_status: { edge: "top", expanded: false },
+        music_now_playing: { ...youtube, site: null },
+      },
+    });
+
+    test("trait vert par défaut", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".island svg.progress")).not.toHaveAttribute("data-brand", /.*/);
+      expect(await strokeColor(page)).toBe("rgb(48, 209, 88)");
+    });
   });
 });
 
