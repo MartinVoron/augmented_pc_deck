@@ -15,7 +15,7 @@ test.describe("Rail des pages", () => {
       await page.goto("/");
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
 
-      for (const name of ["Réduire", "Agrandir", /Fermer/]) {
+      for (const name of [/Revenir en encoche/, /Fermer/]) {
         const dot = page.getByRole("button", { name });
         await dot.hover();
         // Aucun symbole (croix, moins, plus) n'apparaît dans le rond.
@@ -32,7 +32,7 @@ test.describe("Rail des pages", () => {
     const rail = await box(page.getByRole("navigation", { name: "Pages" }));
     const tiles = await box(page.getByRole("region", { name: "Horloge" }));
     const close = await box(page.getByRole("button", { name: /Fermer/ }));
-    const minimize = await box(page.getByRole("button", { name: "Réduire" }));
+    const notch = await box(page.getByRole("button", { name: /Revenir en encoche/ }));
 
     // Le rail est à gauche des tuiles, sur presque toute la hauteur.
     expect(rail.x).toBeLessThan(24);
@@ -41,7 +41,7 @@ test.describe("Rail des pages", () => {
     // Les ronds sont en haut à droite, le rouge dans le coin, et le rail ne les touche pas.
     expect(close.y).toBeLessThan(24);
     expect(close.x + close.width).toBeGreaterThan(1200 - 32);
-    expect(minimize.x).toBeLessThan(close.x);
+    expect(notch.x).toBeLessThan(close.x);
     expect(rail.y).toBeGreaterThan(close.y + close.height);
   });
 

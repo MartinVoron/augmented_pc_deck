@@ -11,8 +11,6 @@ import TitleBar from "./TitleBar.svelte";
 const { fakeWindow } = vi.hoisted(() => ({
   fakeWindow: {
     close: vi.fn(() => Promise.resolve()),
-    minimize: vi.fn(() => Promise.resolve()),
-    toggleMaximize: vi.fn(() => Promise.resolve()),
   },
 }));
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => fakeWindow }));
@@ -44,22 +42,28 @@ describe("TitleBar", () => {
     expect(screen.getByRole("banner").hasAttribute("data-tauri-drag-region")).toBe(true);
   });
 
-  it("place les ronds en haut à droite, le rouge dans le coin", () => {
+  it("garde deux ronds en haut à droite, le rouge dans le coin", () => {
     render(TitleBar);
 
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual([
-      "Ancrer en encoche à gauche de l'écran",
-      "Réduire",
-      "Agrandir",
+      "Revenir en encoche (à gauche)",
       "Fermer (masquer dans la zone de notification)",
     ]);
+  });
+
+  it("n'a plus de rond vert ni de bouton d'ancrage à part", () => {
+    render(TitleBar);
+
+    expect(screen.queryByRole("button", { name: "Agrandir" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Réduire" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Ancrer/ })).toBeNull();
   });
 
   it("garde des ronds pleins, sans symbole à afficher au survol", () => {
     render(TitleBar);
 
-    for (const name of ["Réduire", "Agrandir", /Fermer/]) {
+    for (const name of [/Revenir en encoche/, /Fermer/]) {
       expect(screen.getByRole("button", { name }).childElementCount).toBe(0);
     }
   });
@@ -72,38 +76,27 @@ describe("TitleBar", () => {
     expect(fakeWindow.close).toHaveBeenCalled();
   });
 
-  it("réduit et agrandit la fenêtre avec les ronds jaune et vert", async () => {
-    render(TitleBar);
-
-    await fireEvent.click(screen.getByRole("button", { name: "Réduire" }));
-    await fireEvent.click(screen.getByRole("button", { name: "Agrandir" }));
-
-    expect(fakeWindow.minimize).toHaveBeenCalled();
-    expect(fakeWindow.toggleMaximize).toHaveBeenCalled();
-  });
-
-  it("ancre à gauche par défaut, même sans dernier bord dans la configuration", async () => {
+  it("revient en encoche à gauche par défaut, sans dernier bord dans la configuration", async () => {
     await withLastDock(undefined);
     render(TitleBar);
 
-    const button = screen.getByRole("button", { name: "Ancrer en encoche à gauche de l'écran" });
-    expect(button.getAttribute("title")).toBe("Ancrer à gauche");
+    const button = screen.getByRole("button", { name: "Revenir en encoche (à gauche)" });
+    expect(button.getAttribute("title")).toBe("Revenir en encoche");
     await fireEvent.click(button);
 
     await vi.waitFor(() => expect(backend.config.window.dock).toBe("left"));
   });
 
   it.each([
-    ["top", "en haut", "lucide-panel-top-dashed"],
-    ["bottom", "en bas", "lucide-panel-bottom-dashed"],
-    ["right", "à droite", "lucide-panel-right-dashed"],
-  ] as const)("ancre au dernier bord utilisé : %s", async (edge, name, icon) => {
+    ["top", "en haut"],
+    ["bottom", "en bas"],
+    ["right", "à droite"],
+  ] as const)("revient en encoche au dernier bord utilisé : %s", async (edge, name) => {
     await withLastDock(edge);
     render(TitleBar);
 
-    const button = screen.getByRole("button", { name: `Ancrer en encoche ${name} de l'écran` });
-    expect(button.getAttribute("title")).toBe(`Ancrer ${name}`);
-    expect(button.querySelector(`svg.${icon}`)).toBeTruthy();
+    const button = screen.getByRole("button", { name: `Revenir en encoche (${name})` });
+    expect(button.getAttribute("data-edge")).toBe(edge);
     await fireEvent.click(button);
 
     await vi.waitFor(() => expect(backend.config.window.dock).toBe(edge));
@@ -116,9 +109,7 @@ describe("TitleBar", () => {
     settings.config!.window.lastDock = "bottom";
 
     await vi.waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Ancrer en encoche en bas de l'écran" }),
-      ).toBeTruthy(),
+      expect(screen.getByRole("button", { name: "Revenir en encoche (en bas)" })).toBeTruthy(),
     );
   });
 });
