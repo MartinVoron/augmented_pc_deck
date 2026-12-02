@@ -64,7 +64,8 @@ Règles :
 - Chiffres géants (horloge, minuteurs, météo, compteurs) : classe `.digits`, police
   `--font-digits` (Barlow Condensed 600, paquet `@fontsource/barlow-condensed`, importée dans
   `main.ts` : aucun téléchargement au lancement).
-- Titre de tuile : `--tile-title-size` (0,85rem), couleur `--tile-title-color` (texte secondaire).
+- Titre de tuile : ni titre ni logo en temps normal, le contenu suffit. L'en-tête n'apparaît
+  qu'en mode édition : `--tile-title-size` (0,85rem), couleur `--tile-title-color` (texte secondaire).
 - Pas de texte de contenu sous 12px.
 
 ## Formes et espacements
