@@ -1,6 +1,7 @@
 <!--
-  Contenu de l'encoche repliée, comme boring.notch : la pochette du morceau en cours
-  et un petit égaliseur animé, ou l'icône et le temps restant du minuteur qui tourne.
+  Contenu de l'encoche repliée, comme boring.notch : la pochette et le titre du morceau
+  en cours, ou l'icône et le temps restant du minuteur qui tourne. Au bout, la place
+  du bouton lecture/pause, posé par DockedView (un bouton ne peut pas être dans un autre).
   Sur les bords gauche et droit (encoche debout), seuls les symboles s'affichent.
 -->
 <script lang="ts">
@@ -31,9 +32,7 @@
         {activity.track.title}
       </span>
     {/if}
-    <span class="bars" role="img" aria-label="Lecture en cours : {activity.track.title}">
-      <i></i><i></i><i></i><i></i>
-    </span>
+    <span class="control-slot" aria-hidden="true"></span>
   {:else}
     <span class="timer-icon"><Timer size={15} /></span>
     {#if !vertical}
@@ -88,45 +87,11 @@
     text-overflow: ellipsis;
   }
 
-  /* Égaliseur : quatre barres qui montent et descendent, décalées. */
-  .bars {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
+  /* Place du bouton lecture/pause (22 px), posé par-dessus par DockedView. */
+  .control-slot {
     flex-shrink: 0;
-    height: 14px;
-  }
-
-  .bars i {
-    width: 3px;
-    height: 100%;
-    border-radius: 2px;
-    background: #30d158;
-    transform-origin: center;
-    animation: bounce 900ms ease-in-out infinite;
-  }
-
-  .bars i:nth-child(2) {
-    animation-delay: -300ms;
-  }
-
-  .bars i:nth-child(3) {
-    animation-delay: -600ms;
-  }
-
-  .bars i:nth-child(4) {
-    animation-delay: -150ms;
-  }
-
-  @keyframes bounce {
-    0%,
-    100% {
-      transform: scaleY(0.3);
-    }
-
-    50% {
-      transform: scaleY(1);
-    }
+    width: 22px;
+    height: 22px;
   }
 
   .timer-icon {
@@ -143,12 +108,5 @@
 
   .vertical .time {
     font-size: 0.6rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bars i {
-      animation: none;
-      transform: scaleY(0.6);
-    }
   }
 </style>

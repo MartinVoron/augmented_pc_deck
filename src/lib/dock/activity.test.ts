@@ -39,6 +39,12 @@ describe("pickActivity", () => {
     expect(activity).toEqual({ kind: "timer", run: run("Thé", "running", 2000) });
   });
 
+  it("garde un morceau mis en pause depuis peu, pour pouvoir le relancer", () => {
+    const activity = pickActivity(track("paused"), { a: run("Thé", "running", 10) }, true);
+    expect(activity?.kind).toBe("music");
+    expect(pickActivity(track("stopped"), {}, true)).toBeNull();
+  });
+
   it("ne montre rien sans lecture ni minuteur en marche", () => {
     expect(pickActivity(null, {})).toBeNull();
     expect(pickActivity(track("stopped"), { c: run("Pause", "paused", null) })).toBeNull();

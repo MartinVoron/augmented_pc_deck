@@ -8,11 +8,14 @@
   import { RefreshCw } from "@lucide/svelte";
   import { dayLabel, DEFAULT_PLACE, describe, formatTemperature, getForecast, REFRESH_MS } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { tileLook } from "../../grid/types";
   import { fitItems } from "../../actions/fitItems";
   import { createFeed } from "../../feed.svelte";
   import WeatherIcon from "./WeatherIcon.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Affichage de la taille proposée la plus proche (une taille personnalisée en a une). */
+  let look = $derived(tileLook(tile.size));
 
   let place = $derived(tile.location ?? DEFAULT_PLACE);
 
@@ -29,7 +32,7 @@
   let nextDays = $derived(forecast?.days.slice(1) ?? []);
 </script>
 
-<div class="weather" data-size={tile.size}>
+<div class="weather" data-size={look}>
   {#if !forecast && error}
     <p class="error" role="alert">{error}</p>
   {:else if !forecast}
@@ -39,10 +42,10 @@
       <WeatherIcon
         code={forecast.current.code}
         isDay={forecast.current.isDay}
-        size={tile.size === "1x1" ? 28 : 44}
+        size={look === "1x1" ? 28 : 44}
       />
       <span class="temperature digits">{formatTemperature(forecast.current.temperature)}</span>
-      {#if tile.size !== "1x1"}
+      {#if look !== "1x1"}
         <span class="summary">
           <span class="label">{describe(forecast.current.code).label}</span>
           {#if today}
@@ -55,7 +58,7 @@
       {/if}
     </div>
 
-    {#if tile.size === "2x2" && nextDays.length > 0}
+    {#if look === "2x2" && nextDays.length > 0}
       <ul class="days" aria-label="Prochains jours" use:fitItems>
         {#each nextDays as day, index (day.date)}
           <li>
@@ -72,7 +75,7 @@
 
     <footer>
       <span class="place" title={place.detail}>{place.name}</span>
-      {#if tile.size !== "1x1"}
+      {#if look !== "1x1"}
         <button
           type="button"
           class="icon-button"

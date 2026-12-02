@@ -17,6 +17,12 @@ describe("tilesFit", () => {
     expect(tilesFit([], { columns: 1, rows: 1 })).toBe(true);
   });
 
+  it("range aussi les tailles personnalisées", () => {
+    expect(tilesFit(["3x2", "1x1", "1x1"], { columns: 4, rows: 2 })).toBe(true);
+    expect(tilesFit(["3x2", "1x1", "1x1", "1x1"], { columns: 4, rows: 2 })).toBe(false);
+    expect(tilesFit(["1x3"], { columns: 4, rows: 2 })).toBe(false);
+  });
+
   it("refuse une tuile plus grande que la grille", () => {
     expect(tilesFit(["2x2"], { columns: 4, rows: 1 })).toBe(false);
     expect(tilesFit(["2x1"], { columns: 1, rows: 4 })).toBe(false);

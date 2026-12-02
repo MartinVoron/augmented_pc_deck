@@ -1,25 +1,19 @@
 import { DEFAULT_PAGES, defaultNotchPage, type PageConfig, type TileConfig } from "./defaultLayout";
 import { isTileKind, TILES, type TileKind } from "./registry";
-import { TILE_SPANS, type TileSize } from "./types";
-
-export const TILE_SIZES = Object.keys(TILE_SPANS) as TileSize[];
-
-function isTileSize(size: string): size is TileSize {
-  return size in TILE_SPANS;
-}
+import { parseTileSize, type TileSize } from "./types";
 
 type RawTile = { id: string; kind: string; title: string; size: string };
 
 /**
  * Garde seulement les tuiles valides d'une liste lue dans la configuration
- * (un module inconnu ou une taille inconnue sont ignorés au lieu de tout casser).
+ * (un module inconnu ou une taille illisible sont ignorés au lieu de tout casser ;
+ * une taille trop grande est ramenée dans les bornes).
  */
 export function sanitizeTiles(tiles: RawTile[]): TileConfig[] {
-  return tiles.flatMap((tile) =>
-    isTileKind(tile.kind) && isTileSize(tile.size)
-      ? [{ ...tile, kind: tile.kind, size: tile.size }]
-      : [],
-  );
+  return tiles.flatMap((tile) => {
+    const size = parseTileSize(tile.size);
+    return isTileKind(tile.kind) && size ? [{ ...tile, kind: tile.kind, size }] : [];
+  });
 }
 
 /** Pages lues dans la configuration ; la disposition par défaut tant qu'elle n'est pas chargée. */
