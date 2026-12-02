@@ -9,6 +9,21 @@ async function box(locator: Locator) {
 }
 
 test.describe("Rail des pages", () => {
+  for (const theme of ["glass", "dark", "light"]) {
+    test(`thème ${theme} : les ronds de fenêtre restent pleins au survol`, async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+
+      for (const name of ["Réduire", "Agrandir", /Fermer/]) {
+        const dot = page.getByRole("button", { name });
+        await dot.hover();
+        // Aucun symbole (croix, moins, plus) n'apparaît dans le rond.
+        await expect(dot.locator("*")).toHaveCount(0);
+        await expect(dot).toHaveText("");
+      }
+    });
+  }
+
   test("fenêtre normale : rail à gauche, boutons de fenêtre en haut à droite", async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 760 });
     await page.goto("/");

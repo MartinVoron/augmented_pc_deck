@@ -4,7 +4,7 @@
     (attribut data-tauri-drag-region).
   - Trois ronds façon macOS, toujours en haut à droite (rouge pour fermer, dans le
     coin comme sous Windows : la fenêtre est masquée dans la zone de notification ;
-    jaune pour réduire, vert pour agrandir).
+    jaune pour réduire, vert pour agrandir). Ronds pleins, sans symbole au survol.
   - Juste avant, un bouton ancre la fenêtre en encoche au bord gauche de l'écran,
     centrée en hauteur (réglage window.dock).
 -->
@@ -52,27 +52,21 @@
       aria-label="Réduire"
       title="Réduire"
       onclick={() => run("minimize")}
-    >
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 5h5" /></svg>
-    </button>
+    ></button>
     <button
       type="button"
       class="dot maximize"
       aria-label="Agrandir"
       title="Agrandir"
       onclick={() => run("toggleMaximize")}
-    >
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 2.5v5M2.5 5h5" /></svg>
-    </button>
+    ></button>
     <button
       type="button"
       class="dot close"
       aria-label="Fermer (masquer dans la zone de notification)"
       title="Fermer"
       onclick={() => run("close")}
-    >
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 3l4 4M7 3l-4 4" /></svg>
-    </button>
+    ></button>
   </div>
 </header>
 
@@ -117,22 +111,6 @@
 
   .maximize {
     background: #28c840;
-  }
-
-  /* Comme sur macOS : les symboles apparaissent au survol des ronds. */
-  svg {
-    width: 0.5rem;
-    height: 0.5rem;
-    fill: none;
-    stroke: rgb(0 0 0 / 60%);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    opacity: 0;
-  }
-
-  .dots:hover svg,
-  .dot:focus-visible svg {
-    opacity: 1;
   }
 
   .dot:focus-visible {
