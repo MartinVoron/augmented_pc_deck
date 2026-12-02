@@ -4,6 +4,7 @@
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
+  import NotchPreview from "./lib/components/NotchPreview.svelte";
   import { dock, watchDock } from "./lib/dock/state.svelte";
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
@@ -26,7 +27,8 @@
   let pageId = $state("");
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
-  let currentPageId = $derived(pageToShow(pages, pageId).id);
+  let currentPage = $derived(pageToShow(pages, pageId));
+  let currentPageId = $derived(currentPage.id);
 
   /** Affiche une page, en quittant les paramètres s'ils sont ouverts. */
   function selectPage(id: string) {
@@ -128,7 +130,14 @@
             {#if editing}
               <PageActions currentId={currentPageId} onselect={selectPage} />
             {/if}
-            <Dashboard {editing} pageId={currentPageId} />
+            {#if currentPage.notch && !editing}
+              <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
+              <div class="notch-page">
+                <NotchPreview />
+              </div>
+            {:else}
+              <Dashboard {editing} pageId={currentPageId} />
+            {/if}
 
             <footer bind:this={footer}>
               {#if version}
@@ -188,6 +197,10 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
+  }
+
+  .notch-page {
+    padding: var(--tile-gap);
   }
 
   main {

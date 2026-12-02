@@ -7,11 +7,26 @@ import Tile from "./Tile.svelte";
 const content = createRawSnippet(() => ({ render: () => "<p>25:00</p>" }));
 
 describe("Tile", () => {
-  it("affiche le titre et le contenu", () => {
-    render(Tile, { title: "Minuteurs", icon: Timer, children: content });
+  it("affiche le contenu sans titre ni logo", () => {
+    const { container } = render(Tile, { title: "Minuteurs", icon: Timer, children: content });
+
+    expect(screen.getByText("25:00")).toBeTruthy();
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(container.querySelector("svg")).toBeNull();
+    // Le nom reste annoncé aux lecteurs d'écran.
+    expect(screen.getByRole("region", { name: "Minuteurs" })).toBeTruthy();
+  });
+
+  it("affiche le titre et le logo quand l'en-tête est demandé (mode édition)", () => {
+    const { container } = render(Tile, {
+      title: "Minuteurs",
+      icon: Timer,
+      showHeader: true,
+      children: content,
+    });
 
     expect(screen.getByRole("heading", { name: "Minuteurs" })).toBeTruthy();
-    expect(screen.getByText("25:00")).toBeTruthy();
+    expect(container.querySelector("header svg")).toBeTruthy();
   });
 
   it.each([

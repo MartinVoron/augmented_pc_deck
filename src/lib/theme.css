@@ -3,9 +3,11 @@
   Tous les composants utilisent ces variables plutôt que des couleurs en dur.
   Ce bloc est le thème « Sombre » ; les thèmes « Verre macOS » et « Clair », plus bas,
   ne font que redéfinir des variables (attribut data-theme posé sur la racine,
-  voir src/lib/appearance).
+  voir src/lib/appearance). `.theme-dark` impose le Sombre à une partie de la page
+  (aperçu de l'encoche, toujours en Sombre).
 */
-:root {
+:root,
+.theme-dark {
   color-scheme: dark;
 
   /* Fonds, du plus sombre au plus clair */
@@ -43,6 +45,8 @@
     radial-gradient(60% 70% at 10% 0%, rgb(107 47 208 / 16%) 0%, transparent 70%), var(--color-bg);
   --titlebar-bg: transparent;
   --titlebar-border: transparent;
+  /* Ombre légère sous les ronds de fenêtre (jaune, rouge) */
+  --window-dot-shadow: 0 1px 2px rgb(0 0 0 / 45%), 0 0 0 0.5px rgb(0 0 0 / 30%);
 
   /* Tuiles : fond, bordure, liseré du haut, ombre, flou */
   --tile-bg: var(--color-surface);
