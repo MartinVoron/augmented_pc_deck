@@ -43,8 +43,8 @@ export const NOTCH_DEPTH = 32;
  * bord de l'écran (forme « bosse douce »). Elles prennent place de chaque côté.
  */
 export const NOTCH_EAR = 42;
-/** Oreilles de l'encoche ouverte : l'épaule s'agrandit avec le panneau. */
-export const NOTCH_OPEN_EAR = 80;
+/** Oreilles de l'encoche ouverte : la forme de base, petits coins creusés. */
+export const NOTCH_OPEN_EAR = 10;
 /** Marge laissée autour du panneau pour que le rebond du ressort ne soit pas coupé. */
 export const BOUNCE_ROOM = 16;
 

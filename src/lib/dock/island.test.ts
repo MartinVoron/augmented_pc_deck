@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH, NOTCH_OPEN_EAR } from ".";
-import { CORNER_MAX, earFor, foldedSize, notchPath, openSize, windowForPanel } from "./island";
+import { CORNER_OPEN, earFor, foldedSize, notchPath, openSize, windowForPanel } from "./island";
 
 describe("géométrie de l'encoche", () => {
   it("laisse la place des oreilles dans la fenêtre repliée", () => {
@@ -63,13 +63,13 @@ describe("notchPath", () => {
     expect(values.slice(14, 16)).toEqual([2 * NOTCH_EAR, NOTCH_DEPTH]);
   });
 
-  it("ouverte, l'épaule grandit, un flanc droit la suit, le coin est creusé à CORNER_MAX", () => {
+  it("ouverte, reprend la forme de base : petites oreilles, flanc droit, coins de 28 px", () => {
     const size = { width: 600, height: 400 };
     expect(earFor("top", size)).toBe(NOTCH_OPEN_EAR);
     const values = numbers(notchPath("top", size));
-    expect(values.slice(6, 8)).toEqual([NOTCH_OPEN_EAR, CORNER_MAX]);
-    expect(values.slice(8, 10)).toEqual([NOTCH_OPEN_EAR, 400 - CORNER_MAX]);
-    expect(values.slice(14, 16)).toEqual([NOTCH_OPEN_EAR + CORNER_MAX, 400]);
+    expect(values.slice(6, 8)).toEqual([NOTCH_OPEN_EAR, NOTCH_OPEN_EAR]);
+    expect(values.slice(8, 10)).toEqual([NOTCH_OPEN_EAR, 400 - CORNER_OPEN]);
+    expect(values.slice(14, 16)).toEqual([NOTCH_OPEN_EAR + CORNER_OPEN, 400]);
   });
 
   it("reste lisse : chaque raccord garde la même tangente, à toutes les profondeurs", () => {

@@ -57,14 +57,14 @@ export function windowForPanel(edge: DockEdge, panel: Size): Size {
 }
 
 /**
- * Forme « bosse douce ». Chaque côté est une courbe en S : l'épaule (dans
- * l'oreille) part à plat du bord de l'écran, croise l'inflexion en pente au bord
- * de l'encoche, puis le coin se couche à plat sur le fond. En s'ouvrant, la pente
- * se redresse en un flanc droit, l'épaule s'agrandit et le coin se creuse jusqu'à
- * `CORNER_MAX`. Les courbes se raccordent toujours avec la même tangente : le
- * contour reste lisse, à toutes les tailles.
+ * Forme de l'encoche. Repliée, « bosse douce » : chaque côté est une courbe en S,
+ * l'épaule (dans l'oreille) part à plat du bord de l'écran, croise l'inflexion en
+ * pente au bord de l'encoche, puis le coin se couche à plat sur le fond. Ouverte,
+ * la forme de base : petites oreilles creusées, flancs droits et coins du fond de
+ * `CORNER_OPEN`. Entre les deux, la pente se redresse et les courbes se raccordent
+ * toujours avec la même tangente : le contour reste lisse, à toutes les tailles.
  */
-export const CORNER_MAX = 40;
+export const CORNER_OPEN = 28;
 /** Profondeur à partir de laquelle l'encoche a sa forme ouverte. */
 const OPEN_FROM = 96;
 /** Pente du S replié à son inflexion : tant le long du bord pour 1 vers l'intérieur. */
@@ -110,11 +110,11 @@ export function notchPath(edge: DockEdge, size: Size): string {
   const slope = lerp(FOLDED_SLOPE, 0, t);
   const along = (from: Point, reach: number): Point => [from[0] + slope * reach, from[1] + reach];
   // Inflexion au bord de l'encoche, après l'épaule.
-  const shoulder = Math.min(lerp(FOLDED_BEND, CORNER_MAX, t), depth / 2);
+  const shoulder = Math.min(lerp(FOLDED_BEND, NOTCH_OPEN_EAR, t), depth / 2);
   const bend: Point = [ear, shoulder];
   // Coin du fond : sa hauteur et sa largeur.
-  const cornerDepth = Math.min(lerp(FOLDED_BEND, CORNER_MAX, t), depth - shoulder);
-  const cornerAlong = Math.min(lerp(NOTCH_EAR, CORNER_MAX, t), inner / 2);
+  const cornerDepth = Math.min(lerp(FOLDED_BEND, CORNER_OPEN, t), depth - shoulder);
+  const cornerAlong = Math.min(lerp(NOTCH_EAR, CORNER_OPEN, t), inner / 2);
   // Flanc : de l'inflexion jusqu'au coin, en suivant la tangente.
   const side = along(bend, depth - cornerDepth - shoulder);
   const bottom: Point = [side[0] + cornerAlong, depth];
