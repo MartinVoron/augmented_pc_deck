@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.19.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.18.1...v0.19.0) - 2026-12-02
+
+### Nouveautés
+
+- **musique :** reconnaitre le site qui joue dans un navigateur ([712e160](https://github.com/MartinVoron/augmented_pc_deck/commit/712e1608af7c818fcf5cecf53b73d6fb4b1b3cf8))
+- **interface :** colorer la progression de l'encoche selon la source ([35cca3d](https://github.com/MartinVoron/augmented_pc_deck/commit/35cca3d958d8f93535e984cae308440eca85575c))
+
 ## [0.18.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.18.0...v0.18.1) - 2026-12-02
 
 ### Corrections
