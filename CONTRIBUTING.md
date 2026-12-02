@@ -112,6 +112,9 @@ Conseils :
      la PR à l'issue et la ferme à la fusion.
 3. La CI « Conventions » vérifie le nom de branche, le titre, l'issue liée (elle doit exister
    et être ouverte) et chaque message de commit.
+   La CI « CI » compile et teste l'application sous Windows et sous Linux. Si la PR ne
+   touche que la documentation (fichiers `.md`, images de `docs/`, `.claude/`, `.githooks/`),
+   les vérifications « Windows » et « Linux » passent au vert tout de suite, sans compiler.
 4. Fusion en **Squash and merge** uniquement, puis suppression de la branche.
 
 Interdits :
