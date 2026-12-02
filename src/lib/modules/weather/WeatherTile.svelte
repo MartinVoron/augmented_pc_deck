@@ -8,6 +8,7 @@
   import { RefreshCw } from "@lucide/svelte";
   import { dayLabel, DEFAULT_PLACE, describe, formatTemperature, getForecast, REFRESH_MS } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { fitItems } from "../../actions/fitItems";
   import { createFeed } from "../../feed.svelte";
   import WeatherIcon from "./WeatherIcon.svelte";
 
@@ -55,7 +56,7 @@
     </div>
 
     {#if tile.size === "2x2" && nextDays.length > 0}
-      <ul class="days" aria-label="Prochains jours">
+      <ul class="days" aria-label="Prochains jours" use:fitItems>
         {#each nextDays as day, index (day.date)}
           <li>
             <span class="day">{dayLabel(day.date, index + 1)}</span>
@@ -149,7 +150,7 @@
     min-height: 0;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
+    overflow: hidden;
     list-style: none;
   }
 

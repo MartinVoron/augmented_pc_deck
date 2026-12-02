@@ -16,11 +16,15 @@
   import type { TileConfig } from "../../grid/defaultLayout";
   import { openInBrowser } from "../../browser";
   import ConnectPrompt from "../../components/ConnectPrompt.svelte";
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import { createFeed } from "../../feed.svelte";
   import { timeAgo } from "../../timeAgo";
   import { settings } from "../settings/state.svelte";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   /** Pages de GitHub qui montrent chaque liste en entier. */
   const PAGES: Record<SectionKey, string> = {
@@ -92,7 +96,7 @@
       {:else if section.items.length === 0}
         <p class="hint">Rien en attente.</p>
       {:else}
-        <ul>
+        <ul use:fitItems={(n) => (hidden = n)}>
           {#each section.items as item (item.url + item.title)}
             <li>
               <button type="button" class="item" onclick={() => open(item.url)}>
@@ -106,6 +110,7 @@
             </li>
           {/each}
         </ul>
+        <HiddenCount count={hidden} />
       {/if}
     {/if}
 
@@ -208,7 +213,7 @@
     min-height: 0;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
+    overflow: hidden;
     list-style: none;
   }
 

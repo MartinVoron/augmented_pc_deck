@@ -13,11 +13,15 @@
     waitingSessions,
     type ClaudeEvent,
   } from ".";
+  import { fitItems } from "../../actions/fitItems";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import { onEvent } from "../../events";
   import type { TileConfig } from "../../grid/defaultLayout";
   import { timeAgo } from "../../timeAgo";
 
   let { tile }: { tile: TileConfig } = $props();
+  /** Éléments de la liste qui ne tiennent pas dans la tuile. */
+  let hidden = $state(0);
 
   let events = $state<ClaudeEvent[]>([]);
   let loaded = $state(false);
@@ -101,7 +105,7 @@
     {#if loaded && events.length === 0}
       <p class="hint">Aucune notification. Mise en place du hook : Paramètres › Claude.</p>
     {:else}
-      <ul>
+      <ul use:fitItems={(n) => (hidden = n)}>
         {#each events as event (event.id)}
           <li class:active={waitingIds.has(event.id)} data-kind={event.kind}>
             <span class="icon">
@@ -121,6 +125,7 @@
           </li>
         {/each}
       </ul>
+      <HiddenCount count={hidden} />
     {/if}
   {/if}
 </div>
@@ -188,7 +193,7 @@
     min-height: 0;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
+    overflow: hidden;
     list-style: none;
   }
 
