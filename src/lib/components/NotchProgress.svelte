@@ -8,8 +8,13 @@
 <script lang="ts">
   import type { DockEdge } from "../dock";
   import { currentPosition, type NowPlaying } from "../modules/music";
+  import { sourceBrand, sourceColor } from "../modules/music/brand";
 
   let { outline, edge, track }: { outline: string; edge: DockEdge; track: NowPlaying } = $props();
+
+  /** Couleur de marque de la source (rouge YouTube, vert Spotify…), vert par défaut. */
+  let color = $derived(sourceColor(track));
+  let brand = $derived(sourceBrand(track)?.name);
 
   /** Le tracé sans sa fermeture : le trait ne longe pas le bord de l'écran. */
   let line = $derived(outline.replace(/\s*Z\s*$/, ""));
@@ -36,7 +41,9 @@
     class="progress"
     data-edge={edge}
     data-progress={progress.toFixed(3)}
+    data-brand={brand}
     style:--tick="{TICK_MS}ms"
+    style:--progress-color={color}
     aria-hidden="true"
   >
     <path
@@ -73,13 +80,15 @@
     height: calc(100% + 2 * var(--ear));
   }
 
-  /* L'encoche reste noire dans tous les thèmes : même vert que l'égaliseur. */
+  /* L'encoche reste noire dans tous les thèmes : couleur de la source (`brand.ts`). */
   path {
     fill: none;
-    stroke: #30d158;
+    stroke: var(--progress-color);
     stroke-width: 3;
     stroke-linecap: round;
-    transition: stroke-dashoffset var(--tick) linear;
+    transition:
+      stroke-dashoffset var(--tick) linear,
+      stroke 300ms ease;
   }
 
   /* À zéro, le bout arrondi dessinerait un point. */

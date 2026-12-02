@@ -34,6 +34,9 @@ pub struct NowPlaying {
     pub album: String,
     /// Application qui joue (« Spotify », « Chrome »…).
     pub source: String,
+    /// Site reconnu quand un navigateur joue (« YouTube », « Twitch »…) : l'interface
+    /// colore le trait de progression de l'encoche d'après lui.
+    pub site: Option<String>,
     pub status: PlaybackStatus,
     /// Position au moment `updated_at`, en millisecondes.
     pub position_ms: Option<u64>,
@@ -103,6 +106,64 @@ pub fn source_name(app_id: &str) -> String {
         .to_string()
 }
 
+/// Sites connus, du plus précis au plus large (« YouTube Music » avant « YouTube »).
+const KNOWN_SITES: [(&str, &str); 22] = [
+    ("youtube music", "YouTube Music"),
+    ("music.youtube", "YouTube Music"),
+    ("youtube", "YouTube"),
+    ("youtu.be", "YouTube"),
+    ("twitch", "Twitch"),
+    ("netflix", "Netflix"),
+    ("soundcloud", "SoundCloud"),
+    ("deezer", "Deezer"),
+    ("spotify", "Spotify"),
+    ("apple music", "Apple Music"),
+    ("music.apple", "Apple Music"),
+    ("tidal", "Tidal"),
+    ("amazon music", "Amazon Music"),
+    ("music.amazon", "Amazon Music"),
+    ("prime video", "Prime Video"),
+    ("primevideo", "Prime Video"),
+    ("disney+", "Disney+"),
+    ("disneyplus", "Disney+"),
+    ("crunchyroll", "Crunchyroll"),
+    ("bandcamp", "Bandcamp"),
+    ("dailymotion", "Dailymotion"),
+    ("vimeo", "Vimeo"),
+];
+
+/// Vrai si l'application qui joue est un navigateur : seul cas où l'on cherche le site.
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+pub fn is_browser(source: &str) -> bool {
+    let lower = source.to_lowercase();
+    [
+        "chrome", "chromium", "edge", "firefox", "opera", "brave", "vivaldi",
+    ]
+    .iter()
+    .any(|name| lower.contains(name))
+}
+
+/// Site connu nommé dans un texte (adresse ou titre d'onglet), ou `None`.
+pub fn site_in(text: &str) -> Option<String> {
+    let lower = text.to_lowercase();
+    KNOWN_SITES
+        .iter()
+        .find(|(key, _)| lower.contains(key))
+        .map(|(_, name)| (*name).to_string())
+}
+
+/// Site d'un onglet d'après le titre de sa fenêtre, si ce titre montre le morceau :
+/// « Midnight City - YouTube - Google Chrome » donne « YouTube ». Seule la fin du titre,
+/// après le nom du morceau, compte : un morceau qui s'appelle « Twitch » ne trompe pas.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn site_in_window_title(window_title: &str, track_title: &str) -> Option<String> {
+    if track_title.trim().is_empty() {
+        return None;
+    }
+    let start = window_title.find(track_title)?;
+    site_in(&window_title[start + track_title.len()..])
+}
+
 /// Convertit une date Windows (intervalles de 100 ns depuis 1601) en millisecondes depuis 1970.
 pub fn windows_time_to_unix_ms(ticks: i64) -> Option<u64> {
     const EPOCH_DIFFERENCE: i64 = 116_444_736_000_000_000;
@@ -161,6 +222,59 @@ pub async fn music_control(action: MusicAction) -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_the_site_of_a_browser_tab() {
+        assert_eq!(
+            site_in_window_title(
+                "(2) Midnight City - YouTube - Google Chrome",
+                "Midnight City"
+            ),
+            Some("YouTube".into())
+        );
+        assert_eq!(
+            site_in_window_title(
+                "Midnight City - YouTube Music — Mozilla Firefox",
+                "Midnight City"
+            ),
+            Some("YouTube Music".into())
+        );
+        // Le nom du morceau ne compte pas, seulement ce qui le suit.
+        assert_eq!(
+            site_in_window_title("Twitch - Google Chrome", "Twitch"),
+            None
+        );
+        assert_eq!(
+            site_in_window_title("Boîte de réception - Gmail", "Midnight City"),
+            None
+        );
+        assert_eq!(site_in_window_title("YouTube - Google Chrome", ""), None);
+    }
+
+    #[test]
+    fn finds_the_site_of_an_address() {
+        assert_eq!(
+            site_in("https://www.youtube.com/watch?v=dX3k_QDnzHE"),
+            Some("YouTube".into())
+        );
+        assert_eq!(
+            site_in("https://music.youtube.com/watch?v=1"),
+            Some("YouTube Music".into())
+        );
+        assert_eq!(
+            site_in("https://www.twitch.tv/zerator"),
+            Some("Twitch".into())
+        );
+        assert_eq!(site_in("https://exemple.fr/radio"), None);
+    }
+
+    #[test]
+    fn recognises_browsers() {
+        assert!(is_browser("Chrome"));
+        assert!(is_browser("Mozilla Firefox"));
+        assert!(is_browser("Edge"));
+        assert!(!is_browser("Spotify"));
+    }
 
     #[test]
     fn gives_readable_source_names() {
