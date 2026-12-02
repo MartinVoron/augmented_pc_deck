@@ -1408,7 +1408,7 @@ mod tests {
             ..Inner::default()
         };
         let panel = fit(SCREEN, DockEdge::Left, 640, 360);
-        let notch = fit(SCREEN, DockEdge::Left, 32, 180);
+        let notch = fit(SCREEN, DockEdge::Left, 32, 260);
         // Fenêtre qui laisse passer les clics : toujours la taille du panneau.
         assert_eq!(inner.target(true), Some(panel));
         // Sinon (Linux) : la taille de l'encoche tant qu'elle est repliée.
@@ -1494,7 +1494,7 @@ mod tests {
         };
         let centered = fit(SCREEN, DockEdge::None, 640, 360);
         let zone = inner.hover_rect(centered).unwrap();
-        assert_eq!((zone.x, zone.width, zone.height), (centered.x, 32, 180));
+        assert_eq!((zone.x, zone.width, zone.height), (centered.x, 32, 260));
         assert!(centered.holds(zone));
     }
 
