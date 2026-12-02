@@ -90,6 +90,31 @@ describe("Dashboard", () => {
     await vi.waitFor(() => expect(timers.dataset.size).toBe("2x1"));
   });
 
+  it("donne une taille personnalisée, en cases entières", async () => {
+    render(Dashboard, { editing: true });
+    const timers = screen.getByRole("region", { name: "Minuteurs" });
+
+    await fireEvent.change(within(timers).getByRole("combobox", { name: "Taille de Minuteurs" }), {
+      target: { value: "custom" },
+    });
+    await fireEvent.change(
+      await within(timers).findByRole("spinbutton", { name: "Largeur de Minuteurs en cases" }),
+      { target: { value: "3" } },
+    );
+    expect(savedTiles()[0].size).toBe("3x1");
+
+    await fireEvent.change(
+      within(timers).getByRole("spinbutton", { name: "Hauteur de Minuteurs en cases" }),
+      { target: { value: "2" } },
+    );
+    expect(savedTiles()[0].size).toBe("3x2");
+    await vi.waitFor(() => {
+      expect(timers.dataset.size).toBe("3x2");
+      expect(timers.style.gridColumn).toBe("span 3");
+      expect(timers.style.gridRow).toBe("span 2");
+    });
+  });
+
   it("affiche les options propres à chaque module en mode édition", async () => {
     backend = useFakeBackend(
       {},

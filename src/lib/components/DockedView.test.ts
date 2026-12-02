@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NOTCH_ACTIVE_LENGTH, NOTCH_DEPTH } from "../dock";
-import { foldedSize, windowForPanel } from "../dock/island";
+import { foldedSize, notchPath, windowForPanel } from "../dock/island";
 import { panelLayout } from "../dock/panel";
 import { dock } from "../dock/state.svelte";
 import type { TileConfig } from "../grid/defaultLayout";
@@ -81,7 +81,9 @@ describe("DockedView", () => {
     const island = () => document.querySelector(".island") as HTMLElement;
     expect(island().dataset.foldedWidth).toBe(String(foldedSize("top").width));
     expect(island().style.height).toBe(`${NOTCH_DEPTH}px`);
-    expect(document.querySelectorAll(".ear")).toHaveLength(2);
+    expect((document.querySelector(".body") as HTMLElement).dataset.outline).toBe(
+      notchPath("top", foldedSize("top")),
+    );
 
     dock.edge = "right";
     await tick();
