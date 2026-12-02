@@ -7,6 +7,7 @@ pub mod layer;
 pub mod logging;
 pub mod modules;
 pub mod notifications;
+pub mod shortcut;
 pub mod tokens;
 pub mod window;
 
@@ -25,15 +26,23 @@ pub fn run() {
     logging::log_panics();
     // Avant GTK : en session Wayland, choisir comment l'encoche se colle au bord.
     let backend = display::setup();
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // En premier : une deuxième copie s'arrête avant d'ouvrir quoi que ce soit.
         .plugin(window::single_instance_plugin())
         .plugin(logging::plugin())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(window::state_plugin())
-        .plugin(window::autostart_plugin())
+        .plugin(window::autostart_plugin());
+    // Sous Wayland, pas de raccourci global : le bureau lance `--toggle-notch`.
+    let builder = if shortcut::supported() {
+        builder.plugin(shortcut::plugin())
+    } else {
+        builder
+    };
+    builder
         .manage(dock::DockState::default())
+        .manage(shortcut::ShortcutState::default())
         .manage(NotificationSettings::default())
         .manage(TokenStore::system())
         .manage(ProcessMonitor::default())
@@ -54,6 +63,7 @@ pub fn run() {
             dock::dock_pointer,
             dock::dock_collapse,
             window::window_autostart_set,
+            shortcut::shortcut_status,
             launcher::launcher_launch,
             launcher::launcher_icon,
             launcher::launcher_read_image,

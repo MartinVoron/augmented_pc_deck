@@ -14,6 +14,9 @@ pub enum Event {
         elapsed_ms: u64,
         /// Panneau ouvert, d'après l'état partagé (une commande a pu le changer).
         expanded: bool,
+        /// Panneau ouvert au clavier (raccourci global) : il reste ouvert même
+        /// sans la souris dessus, jusqu'au raccourci, à Échap ou à un clic ailleurs.
+        pinned: bool,
         /// Souris sur l'encoche (ou dans le panneau ouvert). `None` : inconnue
         /// (fenêtre cachée, souris illisible), le tic ne compte pas.
         inside: Option<bool>,
@@ -59,9 +62,15 @@ impl HoverMachine {
         let Event::Tick {
             elapsed_ms,
             expanded,
+            pinned,
             inside,
         } = event;
         self.clock += elapsed_ms;
+        if !self.hover.expanded && expanded {
+            // Ouvert ailleurs (raccourci) : la fenêtre ne doit plus rapetisser.
+            self.shrink_at = None;
+            self.wait_leave = false;
+        }
         if self.hover.expanded && !expanded {
             // Replié ailleurs (Échap) : la fenêtre rapetisse après l'animation, et
             // le panneau attend que la souris sorte pour se rouvrir.
@@ -71,6 +80,10 @@ impl HoverMachine {
             }
         }
         self.hover.expanded = expanded;
+        if expanded && pinned {
+            // Ouvert au clavier : la souris ne le replie pas.
+            return Order::Nothing;
+        }
         let Some(inside) = inside else {
             return Order::Nothing;
         };
@@ -119,6 +132,7 @@ mod tests {
             let order = machine.handle(Event::Tick {
                 elapsed_ms: TICK,
                 expanded,
+                pinned: false,
                 inside,
             });
             if order != Order::Nothing {
@@ -182,8 +196,26 @@ mod tests {
         machine.handle(Event::Tick {
             elapsed_ms: TICK,
             expanded: false,
+            pinned: false,
             inside: Some(inside),
         })
+    }
+
+    /// Envoie `count` tics, panneau ouvert au clavier, et rend les ordres non nuls.
+    fn pinned_ticks(machine: &mut HoverMachine, count: usize, inside: Option<bool>) -> Vec<Order> {
+        let mut orders = Vec::new();
+        for _ in 0..count {
+            let order = machine.handle(Event::Tick {
+                elapsed_ms: TICK,
+                expanded: true,
+                pinned: true,
+                inside,
+            });
+            if order != Order::Nothing {
+                orders.push(order);
+            }
+        }
+        orders
     }
 
     #[test]
@@ -221,6 +253,50 @@ mod tests {
         // Une souris inconnue ne compte pas comme une sortie.
         assert_eq!(ticks(&mut machine, 5, None), []);
         assert_eq!(ticks(&mut machine, 5, Some(true)), []);
+        assert_eq!(ticks(&mut machine, 1, Some(false)), []);
+        assert_eq!(ticks(&mut machine, 10, Some(true)), [Order::Expand]);
+    }
+
+    #[test]
+    fn opened_with_the_shortcut_it_stays_open_without_the_mouse() {
+        let mut machine = HoverMachine::new(false);
+
+        // Souris loin de l'encoche : le panneau reste ouvert.
+        assert_eq!(pinned_ticks(&mut machine, 30, Some(false)), []);
+        // Ni la souris qui passe dessus puis repart.
+        assert_eq!(pinned_ticks(&mut machine, 5, Some(true)), []);
+        assert_eq!(pinned_ticks(&mut machine, 30, Some(false)), []);
+    }
+
+    #[test]
+    fn opened_with_the_shortcut_during_the_closing_animation_it_does_not_shrink() {
+        let mut machine = HoverMachine::new(false);
+        ticks(&mut machine, 10, Some(true));
+        assert_eq!(ticks(&mut machine, 8, Some(false)), [Order::Collapse]);
+
+        // Raccourci avant la fin de l'animation : la fenêtre garde sa taille.
+        assert_eq!(pinned_ticks(&mut machine, 20, Some(false)), []);
+    }
+
+    #[test]
+    fn closed_with_the_shortcut_it_shrinks_then_the_mouse_opens_it_again() {
+        let mut machine = HoverMachine::new(false);
+        pinned_ticks(&mut machine, 5, Some(false));
+
+        // Replié par le raccourci, souris ailleurs : la fenêtre rapetisse.
+        assert_eq!(collapse_elsewhere(&mut machine, false), Order::Nothing);
+        assert_eq!(ticks(&mut machine, 10, Some(false)), [Order::Shrink]);
+        // Le survol reprend comme avant.
+        assert_eq!(ticks(&mut machine, 10, Some(true)), [Order::Expand]);
+    }
+
+    #[test]
+    fn closed_with_the_shortcut_under_the_mouse_it_waits_for_the_mouse_to_leave() {
+        let mut machine = HoverMachine::new(true);
+        pinned_ticks(&mut machine, 5, Some(true));
+
+        assert_eq!(collapse_elsewhere(&mut machine, true), Order::Nothing);
+        assert_eq!(ticks(&mut machine, 20, Some(true)), []);
         assert_eq!(ticks(&mut machine, 1, Some(false)), []);
         assert_eq!(ticks(&mut machine, 10, Some(true)), [Order::Expand]);
     }

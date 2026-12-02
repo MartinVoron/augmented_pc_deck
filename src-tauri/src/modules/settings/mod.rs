@@ -14,7 +14,7 @@ pub use store::ConfigStore;
 
 use crate::error::{AppError, AppResult};
 use crate::notifications::NotificationSettings;
-use crate::{dock, window};
+use crate::{dock, shortcut, window};
 
 /// Charge la configuration au démarrage et la rend disponible aux commandes.
 pub fn init<R: Runtime>(app: &AppHandle<R>) -> AppResult<()> {
@@ -33,6 +33,7 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) -> AppResult<()> {
 fn apply<R: Runtime>(app: &AppHandle<R>, config: &Config) {
     app.state::<NotificationSettings>()
         .set_enabled(config.general.notifications_enabled);
+    shortcut::apply(app, &config.window.toggle_shortcut);
     // Ancrée en encoche, la fenêtre ignore le premier plan et le plein écran.
     if !dock::apply(app, &config.window) {
         window::apply(app, &config.window);

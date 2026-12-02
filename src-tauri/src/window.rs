@@ -55,8 +55,14 @@ pub fn refresh_autostart<R: Runtime>(app: &AppHandle<R>) {
 /// Une seule copie de l'application à la fois. Relancer l'application (menu Démarrer,
 /// raccourci) réaffiche la fenêtre de la copie déjà lancée, puis la nouvelle s'arrête :
 /// pas de deuxième icône, pas de conflit sur le port du serveur Claude ni sur `config.json`.
+/// Relancée avec `--toggle-notch`, elle ouvre ou replie l'encoche à la place.
 pub fn single_instance_plugin<R: Runtime>() -> TauriPlugin<R> {
-    tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    tauri_plugin_single_instance::init(|app, args, _cwd| {
+        // Raccourci du bureau sous Wayland : ouvrir ou replier l'encoche.
+        if crate::shortcut::wants_toggle(args) {
+            crate::shortcut::toggle(app);
+            return;
+        }
         log::info!("application relancée : affichage de la fenêtre déjà ouverte");
         show(app);
     })
@@ -84,6 +90,12 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
     if let WindowEvent::Moved(_) = event {
         if window.label() == MAIN {
             crate::dock::on_moved(window.app_handle());
+        }
+    }
+    // Clic ailleurs : le panneau ouvert au clavier se replie.
+    if let WindowEvent::Focused(false) = event {
+        if window.label() == MAIN {
+            crate::dock::on_blur(window.app_handle());
         }
     }
     if let WindowEvent::CloseRequested { api, .. } = event {

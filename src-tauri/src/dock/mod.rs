@@ -322,6 +322,8 @@ struct Inner {
     ignore_moves_until: Option<Instant>,
     /// Souris dans la fenêtre, d'après l'interface (sans `CLICK_THROUGH`).
     pointer_inside: bool,
+    /// Panneau ouvert au clavier (raccourci global) : la souris ne le replie pas.
+    pinned: bool,
     /// Premier réglage appliqué (démarrage de l'application).
     started: Option<Instant>,
     /// Le bureau a refusé de placer l'encoche (voir [`Placement`]).
@@ -834,6 +836,9 @@ fn set_expanded<R: Runtime>(app: &AppHandle<R>, generation: u64, expanded: bool)
             return;
         }
         inner.expanded = expanded;
+        if !expanded {
+            inner.pinned = false;
+        }
         (inner.target(CLICK_THROUGH), inner.status())
     };
     if let Some(window) = app.get_webview_window(MAIN) {
@@ -873,14 +878,20 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                     return;
                 };
                 let actual = window_rect(&window);
-                let (zone, pointer_inside, target, expanded) = {
+                let (zone, pointer_inside, target, expanded, pinned) = {
                     let inner = app.state::<DockState>().inner().lock();
                     if inner.generation != generation {
                         return;
                     }
                     let zone = actual.and_then(|r| inner.hover_rect(r));
                     let target = inner.target(CLICK_THROUGH);
-                    (zone, inner.pointer_inside, target, inner.expanded)
+                    (
+                        zone,
+                        inner.pointer_inside,
+                        target,
+                        inner.expanded,
+                        inner.pinned,
+                    )
                 };
                 let tick = PlacementEvent::Tick {
                     elapsed_ms: POLL_MS,
@@ -913,6 +924,7 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                 let tick = HoverEvent::Tick {
                     elapsed_ms: POLL_MS,
                     expanded,
+                    pinned,
                     inside,
                 };
                 match hover.handle(tick) {
@@ -1133,6 +1145,45 @@ pub fn dock_collapse<R: Runtime>(app: AppHandle<R>) {
         inner.generation
     };
     set_expanded(&app, generation, false);
+}
+
+/// Raccourci global : ouvre le panneau et lui donne le focus, ou le replie s'il
+/// est ouvert. Ouvert ainsi, il reste ouvert sans la souris, jusqu'au raccourci, à
+/// Échap ou à un clic ailleurs (voir [`on_blur`]). Renvoie `false` si la fenêtre
+/// n'est pas ancrée : rien n'a été fait.
+pub fn toggle<R: Runtime>(app: &AppHandle<R>) -> bool {
+    let (generation, expanded) = {
+        let mut inner = app.state::<DockState>().inner().lock();
+        if inner.edge == DockEdge::None {
+            return false;
+        }
+        if !inner.expanded {
+            inner.pinned = true;
+        }
+        (inner.generation, inner.expanded)
+    };
+    set_expanded(app, generation, !expanded);
+    if !expanded {
+        if let Some(window) = app.get_webview_window(MAIN) {
+            if let Err(e) = window.set_focus() {
+                log::warn!("impossible de donner le focus à l'encoche : {e}");
+            }
+        }
+    }
+    true
+}
+
+/// La fenêtre ancrée a perdu le focus (clic ailleurs) : le panneau ouvert au
+/// clavier se replie.
+pub fn on_blur<R: Runtime>(app: &AppHandle<R>) {
+    let generation = {
+        let inner = app.state::<DockState>().inner().lock();
+        if inner.edge == DockEdge::None || !inner.expanded || !inner.pinned {
+            return;
+        }
+        inner.generation
+    };
+    set_expanded(app, generation, false);
 }
 
 /// La souris est entrée dans la fenêtre ancrée ou en est sortie, d'après

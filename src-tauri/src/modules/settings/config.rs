@@ -95,6 +95,8 @@ pub struct WindowSettings {
     pub notch_style: NotchStyle,
     /// Lâcher la fenêtre avec la souris contre un bord de l'écran l'y ancre.
     pub dock_on_drag: bool,
+    /// Raccourci clavier global qui ouvre ou replie l'encoche (vide : aucun).
+    pub toggle_shortcut: String,
 }
 
 impl Default for WindowSettings {
@@ -105,6 +107,7 @@ impl Default for WindowSettings {
             dock: DockEdge::None,
             notch_style: NotchStyle::Logo,
             dock_on_drag: true,
+            toggle_shortcut: crate::shortcut::DEFAULT.into(),
         }
     }
 }

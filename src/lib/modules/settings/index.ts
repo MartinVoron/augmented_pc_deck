@@ -60,6 +60,8 @@ export interface Config {
     notchStyle?: NotchStyle;
     /** Lâcher la fenêtre contre un bord de l'écran l'y ancre (oui si absent). */
     dockOnDrag?: boolean;
+    /** Raccourci global qui ouvre ou replie l'encoche (vide : aucun ; absent : par défaut). */
+    toggleShortcut?: string;
   };
   layout: {
     /** Pages de tuiles, dans l'ordre des onglets. */
