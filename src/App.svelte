@@ -52,7 +52,7 @@
 </script>
 
 {#if docked}
-  <DockedView pageId={currentPageId} onselect={(id) => (pageId = id)} />
+  <DockedView />
 {:else}
   <div class="window">
     <TitleBar />

@@ -6,6 +6,7 @@ import {
   pageToShow,
   removeTile,
   resizeTile,
+  notchPage,
   sanitizePages,
   sanitizeTiles,
 } from "./layout";
@@ -78,6 +79,19 @@ describe("disposition de la grille", () => {
     const home = DEFAULT_PAGES[0];
     expect(home.home).toBe(true);
     expect(home.tiles.map((t) => t.kind)).toEqual(["clock", "weather", "todos"]);
+  });
+
+  it("finit la disposition de départ par la page de l'encoche", () => {
+    expect(DEFAULT_PAGES.at(-1)).toMatchObject({ id: "notch", name: "Page notch", notch: true });
+  });
+
+  it("trouve la page de l'encoche, ou celle de départ si elle manque", () => {
+    const pages = [
+      { id: "a", name: "A", tiles: [] },
+      { id: "b", name: "B", notch: true, tiles: [] },
+    ];
+    expect(notchPage(pages).id).toBe("b");
+    expect(notchPage([pages[0]]).notch).toBe(true);
   });
 
   it("utilise la disposition par défaut tant que la configuration n'est pas chargée", () => {

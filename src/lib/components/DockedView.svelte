@@ -7,10 +7,11 @@
     dessinée change de taille. Sous Linux, elle a la taille de l'encoche quand
     celle-ci est repliée, et l'interface dit au Rust où est la souris.
   - Souris dessus : l'encoche s'étire jusqu'à la taille du panneau avec un ressort
-    qui rebondit un peu, et les tuiles apparaissent.
+    qui rebondit un peu, et les tuiles de la page de l'encoche apparaissent. C'est
+    la seule page affichée : pas de rail.
   - Souris sortie : l'encoche se replie, avec un ressort sans rebond.
-  - Le rail des pages est collé au bord de l'encoche (en haut, en bas, à gauche ou
-    à droite), avec le bouton Détacher qui remet la fenêtre normale.
+  - Une bande collée au bord de l'écran, à la place de l'encoche repliée, porte le
+    bouton Détacher qui remet la fenêtre normale.
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
@@ -27,19 +28,16 @@
   } from "../dock";
   import { live, pickActivity, watchActivity } from "../dock/activity.svelte";
   import { CLOSE_SPRING, foldedSize, OPEN_SPRING, openSize, windowForPanel } from "../dock/island";
-  import { panelLayout } from "../dock/panel";
+  import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
-  import { pageToShow, sanitizePages } from "../grid/layout";
+  import { notchPage, sanitizePages } from "../grid/layout";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
   import NotchActivity from "./NotchActivity.svelte";
-  import Rail from "./Rail.svelte";
 
-  let { pageId, onselect }: { pageId: string; onselect: (id: string) => void } = $props();
-
-  let pages = $derived(sanitizePages(settings.config?.layout.pages));
-  let page = $derived(pageToShow(pages, pageId));
+  /** Seule la page de l'encoche s'affiche au survol. */
+  let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
   let layout = $derived(
     // Largeur de l'écran inconnue (0 hors de Tauri) : pas de limite.
@@ -132,6 +130,7 @@
   data-expanded={dock.expanded || undefined}
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
+  style:--band="{PANEL_BAR}px"
 >
   <div
     class="island"
@@ -151,22 +150,23 @@
         {/if}
       </div>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
-        {#if dock.edge !== "none"}
-          <Rail edge={dock.edge} thin currentId={page.id} {onselect}>
-            {#snippet actions()}
-              <button
-                type="button"
-                aria-label="Détacher la fenêtre du bord de l'écran"
-                title="Détacher"
-                onclick={popOut}
-              >
-                <PictureInPicture2 size={16} />
-              </button>
-            {/snippet}
-          </Rail>
-        {/if}
+        <div class="band">
+          <button
+            type="button"
+            class="key small icon"
+            aria-label="Détacher la fenêtre du bord de l'écran"
+            title="Détacher"
+            onclick={popOut}
+          >
+            <PictureInPicture2 size={16} />
+          </button>
+        </div>
         <div class="tiles">
-          <Dashboard pageId={page.id} columns={layout.columns} />
+          <Dashboard
+            pageId={page.id}
+            columns={layout.columns}
+            emptyHint="La page de l'encoche est vide. Garnissez-la depuis la fenêtre normale, avec « Modifier la disposition »."
+          />
         </div>
       </div>
     </div>
@@ -375,7 +375,7 @@
     right: 0;
   }
 
-  /* Le rail est collé au bord de l'écran, les tuiles à côté. */
+  /* La bande est collée au bord de l'écran, les tuiles à côté. */
   [data-edge="bottom"] .panel {
     flex-direction: column-reverse;
   }
@@ -388,32 +388,19 @@
     flex-direction: row-reverse;
   }
 
-  .panel > :global(.rail) {
-    --enter-x: 0px;
-    --enter-y: 0px;
-    border-radius: 0;
-    background: transparent;
+  /* Bande à la place de l'encoche repliée, centrée sur le bord de l'écran. */
+  .band {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: var(--band);
   }
 
-  /* À l'ouverture, l'encoche s'étire et devient le rail : il glisse depuis le bord. */
-  [data-expanded] .panel > :global(.rail) {
-    animation: enter-slide var(--duration-move) var(--spring) 60ms backwards;
-  }
-
-  [data-edge="top"] .panel > :global(.rail) {
-    --enter-y: -12px;
-  }
-
-  [data-edge="bottom"] .panel > :global(.rail) {
-    --enter-y: 12px;
-  }
-
-  [data-edge="left"] .panel > :global(.rail) {
-    --enter-x: -12px;
-  }
-
-  [data-edge="right"] .panel > :global(.rail) {
-    --enter-x: 12px;
+  [data-edge="left"] .band,
+  [data-edge="right"] .band {
+    width: var(--band);
+    height: auto;
   }
 
   .tiles {
@@ -428,10 +415,6 @@
     .notch,
     .panel {
       transition: none;
-    }
-
-    [data-expanded] .panel > :global(.rail) {
-      animation-name: enter-fade;
     }
   }
 </style>

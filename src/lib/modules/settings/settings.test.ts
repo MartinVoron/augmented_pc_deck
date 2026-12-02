@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_PAGES } from "../../grid/defaultLayout";
+import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import { getSettings, updateSection, type Config } from ".";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -17,6 +17,7 @@ const config: Config = {
         name: "Principal",
         tiles: [{ id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" }],
       },
+      { id: "notch", name: "Ma page notch", notch: true, tiles: [] },
     ],
   },
 };
@@ -52,6 +53,23 @@ describe("settings", () => {
     const read = await getSettings();
 
     expect(read.layout.pages).toEqual(DEFAULT_PAGES);
+  });
+
+  it("ajoute la page de l'encoche à une config d'avant, sans toucher aux autres pages", async () => {
+    const old = { ...config, layout: { pages: [config.layout.pages[0]] } };
+    mockedInvoke.mockResolvedValue(old);
+
+    const read = await getSettings();
+
+    expect(read.layout.pages).toEqual([config.layout.pages[0], defaultNotchPage()]);
+  });
+
+  it("garde la page de l'encoche déjà là", async () => {
+    mockedInvoke.mockResolvedValue(config);
+
+    const read = await getSettings();
+
+    expect(read.layout.pages.filter((page) => page.notch)).toEqual([config.layout.pages[1]]);
   });
 
   it("remplace une section abîmée par son défaut", async () => {

@@ -59,22 +59,45 @@ for (const edge of ["top", "bottom", "left", "right"] as const) {
   test.describe(`Encoche ${edge}`, () => {
     test.use({ tauri: { dock_status: { edge, expanded: true } } });
 
-    test("le rail est collé au bord de l'encoche", async ({ page }) => {
+    test("au survol, seule la page de l'encoche s'affiche, sans rail", async ({ page }) => {
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.goto("/");
 
-      const nav = page.getByRole("navigation", { name: "Pages" });
-      await expect(nav).toHaveAttribute("data-edge", edge);
-      await expect(page.getByRole("button", { name: /Détacher/ })).toBeVisible();
+      // Page de l'encoche de départ : l'horloge et la musique, rien de l'écran d'accueil.
+      await expect(page.getByRole("region", { name: "Musique" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Horloge" })).toBeVisible();
+      await expect(page.getByRole("region")).toHaveCount(2);
+      await expect(page.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
+      await expect(page.getByRole("tab")).toHaveCount(0);
+
+      // La bande du bouton Détacher est collée au bord de l'écran, les tuiles à côté.
+      const detach = page.getByRole("button", { name: /Détacher/ });
+      await expect(detach).toBeVisible();
       // Le ressort de l'encoche s'arrête avant de mesurer.
       await page.waitForTimeout(800);
-      const rail = await box(nav);
+      const band = await box(detach);
       const tiles = await box(page.getByRole("region", { name: "Horloge" }));
 
-      if (edge === "top") expect(rail.y + rail.height).toBeLessThanOrEqual(tiles.y);
-      if (edge === "bottom") expect(rail.y).toBeGreaterThanOrEqual(tiles.y + tiles.height);
-      if (edge === "left") expect(rail.x + rail.width).toBeLessThanOrEqual(tiles.x);
-      if (edge === "right") expect(rail.x).toBeGreaterThanOrEqual(tiles.x + tiles.width);
+      if (edge === "top") expect(band.y + band.height).toBeLessThanOrEqual(tiles.y);
+      if (edge === "bottom") expect(band.y).toBeGreaterThanOrEqual(tiles.y + tiles.height);
+      if (edge === "left") expect(band.x + band.width).toBeLessThanOrEqual(tiles.x);
+      if (edge === "right") expect(band.x).toBeGreaterThanOrEqual(tiles.x + tiles.width);
     });
   });
 }
+
+test.describe("Page de l'encoche", () => {
+  test("se garnit depuis la fenêtre normale", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Page notch" }).click();
+    await page.getByRole("button", { name: "Modifier la disposition" }).click();
+    await page
+      .getByRole("combobox", { name: "Module de la nouvelle tuile" })
+      .selectOption("timers");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await page.getByRole("button", { name: "Terminé" }).click();
+
+    await expect(page.getByRole("region", { name: "Minuteurs" })).toBeVisible();
+    await expect(page.getByRole("region")).toHaveCount(3);
+  });
+});

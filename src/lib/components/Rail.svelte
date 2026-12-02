@@ -9,7 +9,7 @@
   - La pastille de la page active glisse d'une page à l'autre (ressort, transform seul).
 -->
 <script lang="ts">
-  import { House, Plus } from "@lucide/svelte";
+  import { House, PanelTop, Plus } from "@lucide/svelte";
   import { tick, type Snippet } from "svelte";
   import type { RailEdge } from "../dock";
   import { pageToShow, sanitizePages } from "../grid/layout";
@@ -121,7 +121,9 @@
           onclick={() => onselect(page.id)}
         >
           <span class="glyph" aria-hidden="true">
-            {#if page.home}<House size={16} />{:else}{pageInitials(page.name)}{/if}
+            {#if page.home}<House size={16} />{:else if page.notch}<PanelTop
+                size={16}
+              />{:else}{pageInitials(page.name)}{/if}
           </span>
           <span class="label">{page.name}</span>
           {#if editing}<span class="count">{page.tiles.length}</span>{/if}

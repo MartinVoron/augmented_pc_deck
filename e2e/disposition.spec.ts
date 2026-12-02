@@ -46,7 +46,7 @@ test.describe("Disposition des tuiles", () => {
     await expect(page.getByRole("tab", { name: /Loisirs/ })).toBeVisible();
     await expect
       .poll(async () => (await savedConfig(page))?.layout.pages.map((p) => p.name))
-      .toEqual(["Accueil", "Travail", "Loisirs"]);
+      .toEqual(["Accueil", "Travail", "Loisirs", "Page notch"]);
   });
 
   test("ne permet pas de supprimer l'écran d'accueil", async ({ page }) => {

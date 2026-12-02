@@ -15,7 +15,7 @@ test.describe("Gestion des pages", () => {
     await expect(page.getByRole("tab", { name: /Maison/ })).toBeVisible();
     await expect
       .poll(async () => (await savedConfig(page))?.layout.pages.map((p) => p.name))
-      .toEqual(["Maison", "Travail"]);
+      .toEqual(["Maison", "Travail", "Page notch"]);
   });
 
   test("annule un renommage avec Échap", async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe("Gestion des pages", () => {
 
     await expect
       .poll(async () => (await savedConfig(page))?.layout.pages.map((p) => p.name))
-      .toEqual(["Travail", "Accueil"]);
+      .toEqual(["Travail", "Accueil", "Page notch"]);
   });
 
   test("supprime une page après confirmation", async ({ page }) => {
@@ -54,6 +54,6 @@ test.describe("Gestion des pages", () => {
     );
     await expect
       .poll(async () => (await savedConfig(page))?.layout.pages.map((p) => p.name))
-      .toEqual(["Accueil"]);
+      .toEqual(["Accueil", "Page notch"]);
   });
 });

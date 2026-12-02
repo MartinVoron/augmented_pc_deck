@@ -35,8 +35,13 @@ tuiles. Il est découpé en **sections** de premier niveau (`general`, `window`,
 ## Encoche
 
 **Encoche** : la fenêtre ancrée à un bord de l'écran. Repliée, elle ne montre qu'une petite
-forme contre le bord ; au survol, elle s'ouvre en **panneau** avec les tuiles de la page.
+forme contre le bord ; au survol, elle s'ouvre en **panneau** avec les tuiles de la
+**page de l'encoche**.
 _À éviter_ : notch (sauf dans le code), dock.
+
+**Page de l'encoche** : la page de tuiles réservée au panneau de l'encoche (nom provisoire
+« Page notch », drapeau `notch`). C'est la seule affichée au survol, sans rail. Elle se
+garnit depuis la fenêtre normale, où elle a son onglet, et ne peut pas être supprimée.
 
 **Machine de l'encoche** : le code qui décide du comportement de l'encoche sans toucher à
 la fenêtre. Elle reçoit des évènements (fenêtre déplacée, tic, lâcher…) et rend des ordres,

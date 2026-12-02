@@ -19,6 +19,8 @@
    Do instead: dans un test Playwright, vérifier l'effet d'un réglage de tuile (ville, raccourcis) après `page.reload()` : le faux moteur garde la configuration et la page revient hors édition.
 6. **[2026-12-01] Les transitions Svelte demandent `element.animate`, absent de jsdom**
    Do instead: `src/test-setup.ts` fournit une animation factice qui finit tout de suite ; une fenêtre avec `transition:…|global` disparaît donc au tick suivant dans vitest.
+7. **[2026-12-02] La configuration lue a toujours la page de l'encoche (`notch: true`) en dernier**
+   Do instead: `withDefaults` l'ajoute si elle manque ; dans un test qui compare les pages enregistrées, attendre « Page notch » à la fin, et compter `regularPages` plutôt que `pages.length`.
 
 ## Shell & Command Reliability
 1. **[2026-11-30] Les tests Rust demandent les bibliothèques GTK et WebKit**

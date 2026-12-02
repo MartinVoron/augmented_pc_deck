@@ -94,7 +94,9 @@ describe("rail des pages de tuiles", () => {
     await fireEvent.click(screen.getByRole("radio", { name: /Détente/ }));
     await fireEvent.click(screen.getByRole("button", { name: "Créer la page" }));
 
-    await vi.waitFor(() => expect(savedPages()).toHaveLength(3));
+    await vi.waitFor(() => expect(savedPages()).toHaveLength(4));
+    // La page de l'encoche reste la dernière.
+    expect(savedPages().at(-1)?.id).toBe("notch");
     const page = savedPages()[2];
     expect(page.name).toBe("Détente");
     // L'horloge existe déjà sur une autre page : la nouvelle a un autre identifiant.
@@ -122,12 +124,14 @@ describe("rail des pages de tuiles", () => {
     await fireEvent.click(
       screen.getByRole("button", { name: "Déplacer la page Soirée vers le haut" }),
     );
-    await vi.waitFor(() => expect(savedPages().map((p) => p.id)).toEqual(["page-2", "page-1"]));
+    await vi.waitFor(() =>
+      expect(savedPages().map((p) => p.id)).toEqual(["page-2", "page-1", "notch"]),
+    );
 
     await fireEvent.click(screen.getByRole("button", { name: "Supprimer la page Soirée" }));
     expect(screen.getByText(/Supprimer « Soirée » et sa tuile/)).toBeTruthy();
     await fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
-    await vi.waitFor(() => expect(savedPages().map((p) => p.id)).toEqual(["page-1"]));
+    await vi.waitFor(() => expect(savedPages().map((p) => p.id)).toEqual(["page-1", "notch"]));
     expect(screen.getByRole("button", { name: "Supprimer la page Principal" })).toHaveProperty(
       "disabled",
       true,
@@ -159,12 +163,17 @@ describe("rail des pages de tuiles", () => {
     expect(remove.getAttribute("title")).toBe("L'écran d'accueil ne peut pas être supprimé");
   });
 
-  it("cache la liste des pages quand il n'y a qu'une page, pas les boutons", async () => {
+  it("montre la page de l'encoche dans le rail, sans pouvoir la supprimer", async () => {
     usePages([startPages[0]]);
     await openApp();
-    await vi.waitFor(() =>
-      expect(screen.queryByRole("tablist", { name: "Pages de tuiles" })).toBeNull(),
-    );
-    expect(screen.getByRole("button", { name: "Ouvrir les paramètres" })).toBeTruthy();
+    // Avec une seule page, la liste reste là pour garnir la page de l'encoche.
+    const tab = await screen.findByRole("tab", { name: "Page notch" });
+    await fireEvent.click(tab);
+    expect(tileTitles()).toEqual(["Horloge", "Musique"]);
+
+    await fireEvent.click(screen.getByRole("button", { name: /Modifier la disposition/ }));
+    const remove = screen.getByRole("button", { name: "Supprimer la page Page notch" });
+    expect(remove).toHaveProperty("disabled", true);
+    expect(remove.getAttribute("title")).toBe("La page de l'encoche ne peut pas être supprimée");
   });
 });

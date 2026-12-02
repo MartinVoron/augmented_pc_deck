@@ -1,7 +1,7 @@
 // Paramètres : lecture et enregistrement de la configuration (voir src-tauri/src/modules/settings).
 import type { AppearanceSettings } from "../../appearance";
 import type { DockEdge, NotchStyle } from "../../dock";
-import { DEFAULT_PAGES } from "../../grid/defaultLayout";
+import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import { call } from "../../tauri";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
@@ -37,6 +37,8 @@ export interface PageSettings {
   name: string;
   /** Écran d'accueil : affiché à l'ouverture, il ne peut pas être supprimé. */
   home?: boolean;
+  /** Page de l'encoche : seule affichée au survol, elle ne peut pas être supprimée. */
+  notch?: boolean;
   tiles: TileSettings[];
 }
 
@@ -97,6 +99,9 @@ function withDefaults(raw: Config): Config {
   const layout: unknown = config.layout;
   if (!isObject(layout) || !Array.isArray(layout.pages)) {
     config.layout = { pages: structuredClone(DEFAULT_PAGES) };
+  } else if (!config.layout.pages.some((page) => page.notch)) {
+    // Configuration d'avant la page de l'encoche : on l'ajoute à la fin.
+    config.layout = { ...config.layout, pages: [...config.layout.pages, defaultNotchPage()] };
   }
   for (const key of OPAQUE_SECTIONS) {
     if (key in config && !isObject(config[key])) delete config[key];
