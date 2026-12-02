@@ -41,3 +41,21 @@ test.describe("Tuiles qui doivent tenir dans leur case", () => {
     await expect(tile.getByRole("timer", { name: "Temps restant du Pomodoro" })).toBeVisible();
   });
 });
+
+test.describe("En-tête des tuiles", () => {
+  test("aucune tuile n'a de titre ni de logo, sauf en mode édition", async ({ page }) => {
+    await page.goto("/");
+    const tiles = page.locator("section.tile");
+    await expect(tiles.first()).toBeVisible();
+    await expect(page.locator("section.tile > header")).toHaveCount(0);
+    // Le nom reste annoncé aux lecteurs d'écran.
+    await expect(page.getByRole("region", { name: "Minuteurs" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Modifier la disposition" }).click();
+    const count = await tiles.count();
+    await expect(page.locator("section.tile > header")).toHaveCount(count);
+    await expect(
+      page.getByRole("region", { name: "Minuteurs" }).getByRole("heading", { name: "Minuteurs" }),
+    ).toBeVisible();
+  });
+});

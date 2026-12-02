@@ -2,6 +2,9 @@
   Tuile générique de la grille. Chaque module place son contenu à l'intérieur.
   Le contenu est protégé par TileBoundary : s'il plante, la tuile affiche un message clair.
   Elle arrive en cascade selon son rang (`order`) et monte un peu au survol.
+  Pas d'en-tête en temps normal : le contenu suffit à reconnaître la tuile. L'en-tête
+  (icône + titre) n'apparaît qu'en mode édition, où le contenu n'est pas monté.
+  Le titre reste toujours annoncé aux lecteurs d'écran (`aria-label`).
 -->
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
@@ -16,6 +19,8 @@
     accent?: TileAccent;
     /** Icône affichée à côté du titre (un composant de @lucide/svelte). */
     icon?: Component<{ size?: number | string }>;
+    /** Affiche l'en-tête (icône + titre) : seulement en mode édition. */
+    showHeader?: boolean;
     /** Rang dans la page : les tuiles arrivent l'une après l'autre (cascade). */
     order?: number;
     children?: Snippet;
@@ -26,6 +31,7 @@
     size = "1x1",
     accent = "accent",
     icon: Icon,
+    showHeader = false,
     order = 0,
     children,
     ...rest
@@ -44,12 +50,14 @@
   style:--tile-family="var(--color-{accent})"
   aria-label={title}
 >
-  <header>
-    {#if Icon}
-      <span class="icon" aria-hidden="true"><Icon size={18} /></span>
-    {/if}
-    <h2>{title}</h2>
-  </header>
+  {#if showHeader}
+    <header>
+      {#if Icon}
+        <span class="icon" aria-hidden="true"><Icon size={18} /></span>
+      {/if}
+      <h2>{title}</h2>
+    </header>
+  {/if}
   <div class="content">
     <TileBoundary name={title}>
       {@render children?.()}
