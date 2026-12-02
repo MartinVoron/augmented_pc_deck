@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.10.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.9.0...v0.10.0) - 2026-12-02
+
+### Nouveautés
+
+- **interface :** composant Dialog commun avec focus gardé ([b1fb15c](https://github.com/MartinVoron/augmented_pc_deck/commit/b1fb15c1a0962d78ddde4807f8ad09522ab719ed))
+
 ## [0.9.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.8.0...v0.9.0) - 2026-12-02
 
 ### Nouveautés
