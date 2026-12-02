@@ -3,6 +3,7 @@ import type { AppearanceSettings } from "../../appearance";
 import type { DockEdge, NotchStyle } from "../../dock";
 import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import type { GridShape, SizePreset } from "../../grid/sizes";
+import type { TileSize } from "../../grid/types";
 import { call } from "../../tauri";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
@@ -15,7 +16,8 @@ export interface TileSettings {
   id: string;
   kind: string;
   title: string;
-  size: "1x1" | "2x1" | "2x2";
+  /** Largeur × hauteur en cases (`"2x1"`), voir `src/lib/grid/types.ts`. */
+  size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */
   shortcuts?: Shortcut[];
   /** Comptes à rebours d'une tuile des minuteurs. */
