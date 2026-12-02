@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.14.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.13.0...v0.14.0) - 2026-12-02
+
+### Nouveautés
+
+- **tauri :** ouvrir ou replier l'encoche avec un raccourci global ([490a84d](https://github.com/MartinVoron/augmented_pc_deck/commit/490a84d15dcf816ee34fd42227d8d2da2f9cdec1))
+- **reglages :** choisir le raccourci global de l'encoche ([b1f9ff8](https://github.com/MartinVoron/augmented_pc_deck/commit/b1f9ff8d0b8ef4c6ce2561be3ac643f9d64c5eea))
+
 ## [0.13.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.12.0...v0.13.0) - 2026-12-02
 
 ### Nouveautés
