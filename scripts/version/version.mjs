@@ -7,11 +7,16 @@
 //       Dit ce qu'il faut faire : « publier » (la version du dépôt n'a pas encore
 //       d'étiquette), « preparer » (des commits attendent une nouvelle version) ou « rien ».
 //   node scripts/version/version.mjs preparer [--forcer X.Y.Z]
-//       Écrit la nouvelle version dans tous les fichiers et complète CHANGELOG.md.
+//       Écrit la nouvelle version dans tous les fichiers, complète CHANGELOG.md et
+//       réécrit RELEASES.md.
 //   node scripts/version/version.mjs notes X.Y.Z
 //       Affiche les notes de la version X.Y.Z, tirées de CHANGELOG.md.
 //   node scripts/version/version.mjs release X.Y.Z
-//       Affiche le texte court de la Release GitHub : un résumé et un lien vers CHANGELOG.md.
+//       Affiche le texte court de la Release GitHub (5 lignes au plus) : un résumé et un
+//       lien vers RELEASES.md.
+//   node scripts/version/version.mjs releases
+//       Réécrit RELEASES.md (résumé de la dernière version et tableau de toutes les
+//       versions) à partir de CHANGELOG.md.
 //   node scripts/version/version.mjs verifier
 //       Vérifie que tous les fichiers portent le même numéro de version.
 //
@@ -212,47 +217,208 @@ export function ancreGitHub(titre) {
     .replace(/\s/g, "-");
 }
 
+/** Titre de la section d'une version dans le journal (sans « ## »), ou null. */
+function titreDeSection(journal, version) {
+  const echappee = version.replace(/\./g, "\\.");
+  const motif = new RegExp(`^## (\\[?${echappee}\\]?(?:\\(|[ \\t]|$).*)$`, "m");
+  return motif.exec(journal ?? "")?.[1] ?? null;
+}
+
+/** Versions présentes dans le journal, de la plus récente à la plus ancienne, avec leur date. */
+export function versionsDuJournal(journal) {
+  const motif = /^## \[?(\d+\.\d+\.\d+)\]?.*?(\d{4}-\d{2}-\d{2})?\s*$/gm;
+  return [...(journal ?? "").matchAll(motif)].map(([, version, date = null]) => ({
+    version,
+    date,
+  }));
+}
+
+/** Rubriques du journal comptées dans les résumés, dans l'ordre d'affichage. */
+const RUBRIQUES_RESUMEES = [
+  { titre: "⚠ Changements cassants", un: "changement cassant", plusieurs: "changements cassants" },
+  { titre: "Nouveautés", un: "nouveauté", plusieurs: "nouveautés" },
+  { titre: "Corrections", un: "correction", plusieurs: "corrections" },
+  {
+    titre: "Performances",
+    un: "amélioration des performances",
+    plusieurs: "améliorations des performances",
+  },
+  { titre: "Annulations", un: "annulation", plusieurs: "annulations" },
+];
+
 /**
- * Texte court d'une Release GitHub : combien de nouveautés et de corrections, puis un lien
- * vers la section de la version dans CHANGELOG.md. Renvoie null si la version n'y est pas.
+ * Lignes « - … » des notes d'une version, rubrique par rubrique, sans la zone en gras ni
+ * le lien vers le commit ou la PR : « - **tauri :** ouvrir x ([abc](…)) » → « ouvrir x ».
+ * @returns {{rubrique: string, texte: string}[]}
+ */
+export function elementsDesNotes(notes) {
+  const elements = [];
+  let rubrique = null;
+  for (const ligne of (notes ?? "").split(/\r?\n/)) {
+    const titre = /^### (.+?)\s*$/.exec(ligne);
+    if (titre) rubrique = titre[1];
+    else if (rubrique && ligne.startsWith("- ")) {
+      const texte = ligne
+        .slice(2)
+        .replace(/^\*\*[^*]+\*\*\s*/, "")
+        .replace(/\s*\((?:\[[^\]]*\]\([^)]*\)|#\d+|[0-9a-f]{7,40})\)\s*$/, "")
+        .trim();
+      elements.push({ rubrique, texte });
+    }
+  }
+  return elements;
+}
+
+/** Nombre de changements par rubrique : ["2 nouveautés", "1 correction"], vide si aucun. */
+export function compterChangements(notes) {
+  const elements = elementsDesNotes(notes);
+  const parties = [];
+  for (const { titre, un, plusieurs } of RUBRIQUES_RESUMEES) {
+    const n = elements.filter((e) => e.rubrique === titre).length;
+    if (n) parties.push(`${n} ${n > 1 ? plusieurs : un}`);
+  }
+  return parties;
+}
+
+/** Nombre de lignes du résumé d'une version (sans compter le titre ni le lien). */
+const LIGNES_DU_RESUME = 4;
+
+/**
+ * Résumé d'une version en 4 lignes au plus : un changement par ligne, les cassants
+ * d'abord ; au-delà, la dernière ligne dit combien il en reste.
+ */
+export function resumeDeVersion(notes, lignes = LIGNES_DU_RESUME) {
+  const vus = new Set();
+  const elements = [];
+  for (const { titre } of RUBRIQUES_RESUMEES) {
+    for (const e of elementsDesNotes(notes)) {
+      if (e.rubrique !== titre || vus.has(e.texte)) continue;
+      vus.add(e.texte);
+      const texte = e.texte.charAt(0).toUpperCase() + e.texte.slice(1);
+      elements.push(titre.startsWith("⚠") ? `⚠ ${texte}` : texte);
+    }
+  }
+  if (elements.length === 0) return ["- Version de maintenance, sans changement visible."];
+  if (elements.length <= lignes) return elements.map((e) => `- ${e}`);
+  const reste = elements.length - (lignes - 1);
+  return [
+    ...elements.slice(0, lignes - 1).map((e) => `- ${e}`),
+    `- Et ${reste} autres changements.`,
+  ];
+}
+
+/**
+ * Texte court d'une Release GitHub, 5 lignes au plus : le résumé de la version puis un lien
+ * vers RELEASES.md (toutes les versions et leurs fichiers) et vers la section de la version
+ * dans CHANGELOG.md. Renvoie null si la version n'est pas dans le journal.
  * @param {string} journal contenu de CHANGELOG.md
  * @param {string} version numéro X.Y.Z
  * @param {string|null} depot adresse du dépôt (https://github.com/proprietaire/nom)
  */
 export function texteDeRelease(journal, version, depot = null) {
-  const echappee = version.replace(/\./g, "\\.");
-  const titre = new RegExp(`^## (\\[?${echappee}\\]?(?:\\(|[ \\t]|$).*)$`, "m").exec(journal ?? "");
+  const titre = titreDeSection(journal, version);
   const notes = extraireNotes(journal, version);
   if (!titre || notes === null) return null;
-
-  const compter = (rubrique) => {
-    const debut = notes.search(new RegExp(`^### ${rubrique}\\s*$`, "m"));
-    if (debut === -1) return 0;
-    const suite = notes.slice(debut).split(/\r?\n/).slice(1);
-    const fin = suite.findIndex((ligne) => ligne.startsWith("### "));
-    return (fin === -1 ? suite : suite.slice(0, fin)).filter((l) => l.startsWith("- ")).length;
-  };
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-  const parties = [];
-  const cassants = compter("⚠ Changements cassants");
-  const nouveautes = compter("Nouveautés");
-  const corrections = compter("Corrections");
-  if (cassants) parties.push(`${cassants} changement${cassants > 1 ? "s cassants" : " cassant"}`);
-  if (nouveautes) parties.push(pluriel(nouveautes, "nouveauté"));
-  if (corrections) parties.push(pluriel(corrections, "correction"));
-  const resume = parties.length
-    ? `Cette version apporte ${parties.join(", ").replace(/, ([^,]*)$/, " et $1")}.`
-    : "Version de maintenance, sans changement visible.";
-
-  const ancre = ancreGitHub(titre[1]);
-  const fichier = depot ? `${depot}/blob/main/CHANGELOG.md#${ancre}` : `CHANGELOG.md#${ancre}`;
+  const base = depot ? `${depot}/blob/main/` : "";
+  const ancre = ancreGitHub(titre);
   return [
-    resume,
+    ...resumeDeVersion(notes),
     "",
-    `Le détail de ce qu'elle ajoute et de ce qu'elle corrige est dans le journal des versions : [CHANGELOG.md](${fichier}).`,
-    "",
-    "Installateurs : `.exe` ou `.msi` pour Windows, `.deb` ou `.AppImage` pour Linux (ci-dessous).",
+    `Toutes les versions et leurs installateurs : [RELEASES.md](${base}RELEASES.md) · ` +
+      `détail : [CHANGELOG.md](${base}CHANGELOG.md#${ancre}).`,
   ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Tableau des versions (RELEASES.md)
+
+/**
+ * Fichiers que tauri-action joint à chaque Release (GitHub remplace les espaces du nom par
+ * des points). Les versions déjà publiées gardent la liste écrite dans RELEASES.md.
+ */
+const FICHIERS_PUBLIES = [
+  { suffixe: "x64-setup.exe", libelle: "Windows, installateur (.exe)" },
+  { suffixe: "x64_fr-FR.msi", libelle: "Windows, paquet MSI (.msi)" },
+  { suffixe: "amd64.deb", libelle: "Linux, Debian et Ubuntu (.deb)" },
+  { suffixe: "amd64.AppImage", libelle: "Linux, toutes distributions (.AppImage)" },
+];
+
+const ENTETE_RELEASES = `# Versions
+
+Toutes les versions publiées d'Augmented PC Deck, de la plus récente à la plus ancienne.
+Ce fichier est écrit automatiquement à chaque version (voir \`CONTRIBUTING.md\`) : ne pas
+le modifier à la main. Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
+`;
+
+const LIGNE_DU_TABLEAU = /^\| \[?(\d+\.\d+\.\d+)\]?.*\| (<details>.*<\/details>) \|\s*$/;
+
+/** Cellule « Fichiers » d'une version : une liste dépliante de liens de téléchargement. */
+export function celluleFichiers(version, { depot = null, produit = "Augmented PC Deck" } = {}) {
+  const nom = produit.replace(/ /g, ".");
+  const liens = FICHIERS_PUBLIES.map(({ suffixe, libelle }) => {
+    const fichier = `${nom}_${version}_${suffixe}`;
+    return depot
+      ? `<a href="${depot}/releases/download/v${version}/${fichier}">${libelle}</a>`
+      : libelle;
+  });
+  return `<details><summary>Télécharger</summary>${liens.join("<br>")}</details>`;
+}
+
+function dateEnFrancais(date) {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/**
+ * Rédige RELEASES.md à partir du journal : le résumé de la dernière version (5 lignes au
+ * plus), puis le tableau Version | Changements | Fichiers de toutes les versions.
+ * @param {string} journal contenu de CHANGELOG.md
+ * @param {{depot?: string|null, produit?: string, existant?: string}} options existant :
+ *   contenu actuel de RELEASES.md, dont on garde la liste de fichiers des versions déjà là.
+ */
+export function redigerReleases(journal, { depot = null, produit, existant = "" } = {}) {
+  const versions = versionsDuJournal(journal);
+  const fichiersConnus = new Map();
+  for (const ligne of (existant ?? "").split(/\r?\n/)) {
+    const trouve = LIGNE_DU_TABLEAU.exec(ligne);
+    if (trouve) fichiersConnus.set(trouve[1], trouve[2]);
+  }
+  const lienRelease = (v) => (depot ? `[${v}](${depot}/releases/tag/v${v})` : v);
+
+  const lignes = [ENTETE_RELEASES];
+  const [derniere] = versions;
+  if (derniere) {
+    const date = derniere.date ? `, du ${dateEnFrancais(derniere.date)}` : "";
+    lignes.push(
+      `## Dernière version : ${lienRelease(derniere.version)}${date}`,
+      "",
+      ...resumeDeVersion(extraireNotes(journal, derniere.version)),
+      "",
+    );
+  }
+
+  lignes.push(
+    "## Toutes les versions",
+    "",
+    "| Version | Changements | Fichiers |",
+    "| --- | --- | --- |",
+  );
+  for (const { version, date } of versions) {
+    const ancre = ancreGitHub(titreDeSection(journal, version));
+    const parties = compterChangements(extraireNotes(journal, version));
+    const changements = (parties.length ? parties : ["maintenance"])
+      .map((partie) => `[${partie}](CHANGELOG.md#${ancre})`)
+      .join("<br>");
+    const quand = date ? `<br>${dateEnFrancais(date)}` : "";
+    const fichiers = fichiersConnus.get(version) ?? celluleFichiers(version, { depot, produit });
+    lignes.push(`| ${lienRelease(version)}${quand} | ${changements} | ${fichiers} |`);
+  }
+  return `${lignes.join("\n")}\n`;
 }
 
 // ---------------------------------------------------------------------------
@@ -496,8 +662,30 @@ export function preparer(racine, options) {
   const modifies = ecrireVersion(racine, resultat.version);
   const cheminJournal = join(racine, "CHANGELOG.md");
   const journal = existsSync(cheminJournal) ? readFileSync(cheminJournal, "utf8") : "";
-  writeFileSync(cheminJournal, ajouterAuJournal(journal, resultat.section));
-  return { ...resultat, modifies: [...modifies, "CHANGELOG.md"] };
+  const nouveauJournal = ajouterAuJournal(journal, resultat.section);
+  writeFileSync(cheminJournal, nouveauJournal);
+  ecrireReleases(racine, nouveauJournal);
+  return { ...resultat, modifies: [...modifies, "CHANGELOG.md", "RELEASES.md"] };
+}
+
+/** Nom de l'application (productName de tauri.conf.json), qui donne le nom des fichiers. */
+function nomDuProduit(racine) {
+  const chemin = join(racine, "src-tauri/tauri.conf.json");
+  if (!existsSync(chemin)) return undefined;
+  return JSON.parse(readFileSync(chemin, "utf8")).productName;
+}
+
+/** Réécrit RELEASES.md à partir du journal, en gardant les fichiers des versions déjà là. */
+export function ecrireReleases(racine, journal) {
+  const chemin = join(racine, "RELEASES.md");
+  const existant = existsSync(chemin) ? readFileSync(chemin, "utf8") : "";
+  const texte = redigerReleases(journal, {
+    depot: adresseDuDepot(),
+    produit: nomDuProduit(racine),
+    existant,
+  });
+  writeFileSync(chemin, texte);
+  return texte;
 }
 
 /** Écrit les sorties pour GitHub Actions (variable GITHUB_OUTPUT), si elle existe. */
@@ -564,6 +752,12 @@ function principal(args) {
       console.log(texte);
       return 0;
     }
+    case "releases": {
+      const journal = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
+      ecrireReleases(racine, journal);
+      console.log("RELEASES.md réécrit à partir de CHANGELOG.md.");
+      return 0;
+    }
     case "verifier": {
       const { versions, ok } = verifierVersions(racine);
       if (versions.length === 0) {
@@ -582,7 +776,7 @@ function principal(args) {
     }
     default:
       console.error(
-        "Usage : node scripts/version/version.mjs <etat|preparer|notes|release|verifier>",
+        "Usage : node scripts/version/version.mjs <etat|preparer|notes|release|releases|verifier>",
       );
       return 2;
   }
