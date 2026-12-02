@@ -160,8 +160,10 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   (le nom reste dans `title` et pour les lecteurs d'écran), avec le bouton Détacher au bout.
   Page active en pilule contrastée `--tab-active-bg` / `--tab-active-color`. Les actions sur
   la page (renommer, déplacer, supprimer) s'affichent au-dessus des tuiles en mode édition.
-- **Boutons de fenêtre** : trois ronds façon macOS, toujours en haut à droite de la barre de
-  titre (réduire, agrandir, puis fermer dans le coin). Le rail ne passe jamais dessous.
+- **Boutons de fenêtre** : deux petits ronds façon macOS avec une ombre légère
+  (`--window-dot-shadow`), toujours en haut à droite de la barre de titre : jaune pour
+  revenir en encoche (dernier bord), puis rouge pour fermer dans le coin. Pas de rond vert.
+  Le rail ne passe jamais dessous.
 - **Icônes** : `@lucide/svelte` uniquement, pas d'emoji comme icône. Bouton avec seule icône →
   `aria-label` en français.
 - **Défilement** : une tuile ne défile jamais. Ses listes passent par l'action `fitItems`

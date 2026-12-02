@@ -89,8 +89,7 @@ de la grille s'affiche dans les paramètres.
 ### La fenêtre
 
 - La barre de titre de Windows est remplacée par une barre au thème. En haut à droite,
-  trois ronds façon macOS : rouge pour fermer, jaune pour réduire, vert pour agrandir.
-  Juste avant, un bouton ancre la fenêtre en encoche.
+  deux petits ronds façon macOS : jaune pour revenir en encoche, rouge pour fermer.
 - On déplace la fenêtre en la tenant par cette barre ; un double-clic l'agrandit.
 - Fermer (rond rouge ou Alt+F4) ne quitte pas l'application : la fenêtre se cache dans la
   zone de notification. L'icône de la zone de notification propose Afficher, Masquer,
@@ -106,7 +105,7 @@ de la grille s'affiche dans les paramètres.
 La fenêtre peut se ranger contre un bord de l'écran (haut, bas, gauche ou droite), comme
 l'encoche d'un MacBook ou la Dynamic Island d'un iPhone.
 
-- **Ancrer** : le bouton d'ancrage de la barre de titre reprend le dernier bord utilisé
+- **Ancrer** : le rond jaune de la barre de titre reprend le dernier bord utilisé
   (gauche la première fois). On peut aussi lâcher la fenêtre, tenue par sa barre de titre,
   la souris collée à un bord, ou choisir le bord dans Paramètres > Général > Encoche.
 - **Repliée**, c'est une petite encoche noire, avec le logo ou entièrement noire (réglage
