@@ -25,7 +25,7 @@
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
-  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@lucide/svelte";
+  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
@@ -40,8 +40,21 @@
     setDockPointer,
   } from "../dock";
   import { dragToEdge } from "../dock/dragToEdge";
-  import { live, pickActivity, watchActivity } from "../dock/activity.svelte";
-  import { CLOSE_SPRING, foldedSize, OPEN_SPRING, openSize, windowForPanel } from "../dock/island";
+  import {
+    live,
+    pickActivity,
+    playedRecently,
+    togglePlayback,
+    watchActivity,
+  } from "../dock/activity.svelte";
+  import {
+    CLOSE_SPRING,
+    foldedSize,
+    notchPath,
+    OPEN_SPRING,
+    openSize,
+    windowForPanel,
+  } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
   import { notchPage, sanitizePages } from "../grid/layout";
@@ -76,7 +89,9 @@
 
   // Activité en direct (morceau, minuteur) : l'encoche repliée s'allonge pour la montrer.
   $effect(() => watchActivity());
-  let activity = $derived(pickActivity(live.track, live.runs));
+  // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
+  // trop longtemps quitte alors l'encoche.
+  let activity = $derived(pickActivity(live.track, live.runs, playedRecently(Date.now())));
   let vertical = $derived(dock.edge === "left" || dock.edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit
@@ -157,6 +172,9 @@
     );
   });
 
+  /** Contour de l'encoche, oreilles comprises : suit la taille animée. */
+  let outline = $derived(notchPath(dock.edge, size.current));
+
   /** Bord visé pendant que l'encoche est glissée (`null` : elle reste où elle est). */
   let aimed = $state<RailEdge | null>(null);
   const ARROWS = { top: ArrowUp, bottom: ArrowDown, left: ArrowLeft, right: ArrowRight };
@@ -196,9 +214,7 @@
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
-    <span class="ear start" aria-hidden="true"></span>
-    <span class="ear end" aria-hidden="true"></span>
-    <div class="body">
+    <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
         <div class="band" aria-hidden="true"></div>
         <div class="tiles">
@@ -233,6 +249,27 @@
           <img src="/favicon.png" alt="" width="16" height="16" />
         {/if}
       </button>
+      <!--
+        Lecture/pause du morceau, posé sur le bout de l'encoche (à droite, ou en bas
+        sur un bord vertical) : un bouton ne peut pas être dans un autre.
+      -->
+      {#if activity?.kind === "music" && !Arrow}
+        {@const playing = activity.track.status === "playing"}
+        <button
+          type="button"
+          class="play"
+          aria-label={playing ? "Mettre en pause" : "Lecture"}
+          title={playing ? "Mettre en pause" : "Lecture"}
+          disabled={!activity.track.canPlayPause}
+          onclick={() => void togglePlayback()}
+        >
+          {#if playing}
+            <Pause size={12} fill="currentColor" aria-hidden="true" />
+          {:else}
+            <Play size={12} fill="currentColor" aria-hidden="true" />
+          {/if}
+        </button>
+      {/if}
     </div>
   </div>
 </div>
@@ -240,19 +277,13 @@
 <style>
   .dock {
     --ear: 10px; /* NOTCH_EAR */
-    --radius-folded: 12px;
-    --radius-open: 28px;
-    --radius: var(--radius-folded);
+    --radius-folded: 14px; /* CORNER_MIN */
 
     position: fixed;
     inset: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-
-  .dock[data-expanded] {
-    --radius: var(--radius-open);
   }
 
   .dock[data-edge="top"] {
@@ -275,103 +306,33 @@
   .island {
     position: relative;
     flex-shrink: 0;
+    transition: filter 300ms ease;
   }
 
+  /*
+    Fond noir de l'encoche, oreilles comprises : il déborde de `--ear` de chaque
+    côté le long du bord et prend la forme du tracé `notchPath` (épaules
+    arrondies, coins bas arrondis). L'ombre suit la forme grâce à `drop-shadow`.
+  */
   .body {
     position: absolute;
     inset: 0;
     overflow: hidden;
     background: #000;
-    transition:
-      border-radius 300ms ease,
-      box-shadow 300ms ease;
   }
 
-  [data-expanded] .body {
-    box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
-  }
-
-  /* Seuls les coins tournés vers l'écran sont arrondis, comme une encoche. */
-  [data-edge="top"] .body {
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-
+  [data-edge="top"] .body,
   [data-edge="bottom"] .body {
-    border-radius: var(--radius) var(--radius) 0 0;
+    inset: 0 calc(-1 * var(--ear));
   }
 
-  [data-edge="left"] .body {
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
+  [data-edge="left"] .body,
   [data-edge="right"] .body {
-    border-radius: var(--radius) 0 0 var(--radius);
+    inset: calc(-1 * var(--ear)) 0;
   }
 
-  /* Oreilles : coins creusés qui raccordent l'encoche au bord de l'écran. */
-  .ear {
-    position: absolute;
-    width: var(--ear);
-    height: var(--ear);
-    --cut: transparent calc(var(--ear) - 0.5px), #000 var(--ear);
-  }
-
-  [data-edge="top"] .ear,
-  [data-edge="bottom"] .ear {
-    right: 100%;
-  }
-
-  [data-edge="top"] .ear.end,
-  [data-edge="bottom"] .ear.end {
-    right: auto;
-    left: 100%;
-  }
-
-  [data-edge="top"] .ear {
-    top: 0;
-    background: radial-gradient(circle at 0 100%, var(--cut));
-  }
-
-  [data-edge="top"] .ear.end {
-    background: radial-gradient(circle at 100% 100%, var(--cut));
-  }
-
-  [data-edge="bottom"] .ear {
-    bottom: 0;
-    background: radial-gradient(circle at 0 0, var(--cut));
-  }
-
-  [data-edge="bottom"] .ear.end {
-    background: radial-gradient(circle at 100% 0, var(--cut));
-  }
-
-  [data-edge="left"] .ear,
-  [data-edge="right"] .ear {
-    bottom: 100%;
-  }
-
-  [data-edge="left"] .ear.end,
-  [data-edge="right"] .ear.end {
-    bottom: auto;
-    top: 100%;
-  }
-
-  [data-edge="left"] .ear {
-    left: 0;
-    background: radial-gradient(circle at 100% 0, var(--cut));
-  }
-
-  [data-edge="left"] .ear.end {
-    background: radial-gradient(circle at 100% 100%, var(--cut));
-  }
-
-  [data-edge="right"] .ear {
-    right: 0;
-    background: radial-gradient(circle at 0 0, var(--cut));
-  }
-
-  [data-edge="right"] .ear.end {
-    background: radial-gradient(circle at 0 100%, var(--cut));
+  [data-expanded] .island {
+    filter: drop-shadow(0 10px 15px rgb(0 0 0 / 45%));
   }
 
   /*
@@ -462,6 +423,69 @@
     opacity: 0.85;
   }
 
+  /*
+    Lecture/pause : à la place de l'égaliseur, au bout de l'encoche (12 px du bord
+    comme le contenu de NotchActivity), au-dessus du bouton de l'encoche.
+  */
+  .play {
+    --size: 22px;
+    --end: 12px;
+
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #f5f5f7;
+    cursor: pointer;
+  }
+
+  .play:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  .play:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .play:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  [data-edge="top"] .play,
+  [data-edge="bottom"] .play {
+    left: calc(50% + var(--notch-width) / 2 - var(--end) - var(--size));
+  }
+
+  [data-edge="top"] .play {
+    top: calc((var(--notch-height) - var(--size)) / 2);
+  }
+
+  [data-edge="bottom"] .play {
+    bottom: calc((var(--notch-height) - var(--size)) / 2);
+  }
+
+  [data-edge="left"] .play,
+  [data-edge="right"] .play {
+    top: calc(50% + var(--notch-height) / 2 - var(--end) - var(--size));
+  }
+
+  [data-edge="left"] .play {
+    left: calc((var(--notch-width) - var(--size)) / 2);
+  }
+
+  [data-edge="right"] .play {
+    right: calc((var(--notch-width) - var(--size)) / 2);
+  }
+
   /* Le panneau garde sa taille pendant l'animation : l'encoche le découvre. */
   .panel {
     position: absolute;
@@ -545,7 +569,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .body,
+    .island,
     .panel {
       transition: none;
     }

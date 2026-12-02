@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { TILE_SPANS, type TileAccent, type TileSize } from "../grid/types";
+  import { tileSpan, type TileAccent, type TileSize } from "../grid/types";
   import { STAGGER_MAX } from "../motion";
   import TileBoundary from "./TileBoundary.svelte";
 
@@ -37,7 +37,7 @@
     ...rest
   }: Props = $props();
 
-  let span = $derived(TILE_SPANS[size]);
+  let span = $derived(tileSpan(size));
 </script>
 
 <section

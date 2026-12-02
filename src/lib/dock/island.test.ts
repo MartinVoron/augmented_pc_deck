@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH } from ".";
-import { foldedSize, openSize, windowForPanel } from "./island";
+import { CORNER_MAX, CORNER_MIN, foldedSize, notchPath, openSize, windowForPanel } from "./island";
 
 describe("géométrie de l'encoche", () => {
   it("laisse la place des oreilles dans la fenêtre repliée", () => {
@@ -28,5 +28,48 @@ describe("géométrie de l'encoche", () => {
 
   it("ne rapetisse jamais sous l'encoche repliée", () => {
     expect(openSize("top", { width: 50, height: 10 })).toEqual(foldedSize("top"));
+  });
+});
+
+describe("notchPath", () => {
+  /** Nombres du tracé, dans l'ordre. */
+  const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+
+  it("part du bord de l'écran et y revient, oreilles comprises", () => {
+    const size = foldedSize("top");
+    const d = notchPath("top", size);
+    expect(d.startsWith("M 0 0 C")).toBe(true);
+    expect(d.endsWith(`${size.width + 2 * NOTCH_EAR} 0 Z`)).toBe(true);
+    const values = numbers(d);
+    const ys = values.filter((_, i) => i % 2 === 1);
+    expect(Math.max(...ys)).toBe(NOTCH_DEPTH);
+    expect(Math.min(...ys)).toBe(0);
+  });
+
+  it("n'a que des courbes et des droites, sans arc : facile à suivre d'un trait", () => {
+    const d = notchPath("top", { width: 600, height: 400 });
+    expect(d).not.toMatch(/[AQ]/);
+    expect(d.match(/C/g)).toHaveLength(4);
+  });
+
+  it("arrondit plus les coins quand l'encoche est ouverte", () => {
+    // Le premier coin bas commence à `ear` et finit à `ear + rayon`.
+    const radius = (d: string) => numbers(d)[14] - NOTCH_EAR;
+    const folded = radius(notchPath("top", foldedSize("top")));
+    const open = radius(notchPath("top", { width: 600, height: 400 }));
+    expect(folded).toBeGreaterThanOrEqual(CORNER_MIN);
+    expect(open).toBe(CORNER_MAX);
+  });
+
+  it("se retourne selon le bord", () => {
+    const size = foldedSize("left");
+    const left = numbers(notchPath("left", size));
+    const right = numbers(notchPath("right", size));
+    // Même tracé, en miroir : x devient profondeur - x.
+    left.forEach((value, i) => {
+      expect(i % 2 === 0 ? NOTCH_DEPTH - right[i] : right[i]).toBeCloseTo(value);
+    });
+    const bottom = numbers(notchPath("bottom", foldedSize("bottom")));
+    expect(bottom.slice(0, 2)).toEqual([0, NOTCH_DEPTH]);
   });
 });
