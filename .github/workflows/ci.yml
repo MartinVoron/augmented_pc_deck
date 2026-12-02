@@ -23,8 +23,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Regarde quels fichiers changent. Une modification qui ne touche que la documentation
+  # (fichiers .md, images de docs/, .claude/…) ne demande ni compilation ni tests.
+  changements:
+    name: Fichiers modifiés
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.tri.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.ref }}
+        with:
+          fetch-depth: 0
+
+      - name: Le code ou la compilation changent-ils ?
+        id: tri
+        env:
+          # Rempli seulement quand « Version » appelle ce workflow : on vérifie alors tout.
+          APPEL: ${{ inputs.ref }}
+          EVENEMENT: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          TETE_PR: ${{ github.event.pull_request.head.sha }}
+          AVANT: ${{ github.event.before }}
+          APRES: ${{ github.sha }}
+        run: |
+          # Fichiers qui n'ont aucun effet sur l'application, ses tests ou son lint.
+          # Ne rien ajouter que Prettier, ESLint ou la compilation lisent.
+          sans_code='\.md$|^\.claude/|^\.githooks/|^LICENSE$|^docs/.*\.(png|jpe?g|gif|svg|webp|mp4)$'
+
+          code=true
+          if [ -n "$APPEL" ]; then
+            echo "Appel par « Version » : tout est vérifié."
+          else
+            if [ "$EVENEMENT" = pull_request ]; then
+              intervalle="$BASE_PR...$TETE_PR"
+            else
+              intervalle="$AVANT..$APRES"
+            fi
+            # En cas de doute (nouvelle branche, historique réécrit), on vérifie tout.
+            if fichiers=$(git diff --name-only "$intervalle" 2>/dev/null); then
+              echo "Fichiers modifiés :"
+              printf '%s\n' "$fichiers"
+              # Sans -q : grep lit toute la liste (pas de tube coupé avec pipefail).
+              reste=$(printf '%s\n' "$fichiers" | grep -Ev "$sans_code" || true)
+              if [ -n "$fichiers" ] && [ -z "$reste" ]; then
+                code=false
+                echo "::notice::Seule la documentation change : compilation et tests sautés."
+              fi
+            else
+              echo "Différence introuvable ($intervalle) : tout est vérifié."
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   verifier:
     name: ${{ matrix.nom }}
+    needs: changements
     strategy:
       # Une panne sous Linux ne doit pas cacher le résultat sous Windows, et inversement.
       fail-fast: false
@@ -43,61 +97,78 @@ jobs:
             paquets: |
               src-tauri/target/release/bundle/deb/*.deb
               src-tauri/target/release/bundle/appimage/*.AppImage
-    runs-on: ${{ matrix.os }}
+    # Garde les mêmes noms (« Windows », « Linux ») même sans code à vérifier : la
+    # vérification passe alors au vert en quelques secondes, sur une machine Linux.
+    runs-on: ${{ needs.changements.outputs.code == 'true' && matrix.os || 'ubuntu-latest' }}
+    env:
+      CODE: ${{ needs.changements.outputs.code }}
     steps:
+      - name: Rien à vérifier (documentation seulement)
+        if: env.CODE != 'true'
+        run: echo "Aucun fichier de code ou de compilation modifié."
+
       # Garde les fins de ligne LF du dépôt, sinon Prettier signale tous les fichiers.
       - name: Garder les fins de ligne LF
+        if: env.CODE == 'true'
         run: git config --global core.autocrlf false
 
       - uses: actions/checkout@v4
+        if: env.CODE == 'true'
         with:
           # Vide hors appel par « Version » : le commit de l'événement, comme d'habitude.
           ref: ${{ inputs.ref }}
 
       # Bibliothèques de Tauri sous Linux (fenêtre, zone de notification, D-Bus).
       - name: Installer les bibliothèques Linux
-        if: runner.os == 'Linux'
+        if: env.CODE == 'true' && runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
             libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev
 
       - name: Installer Node
+        if: env.CODE == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: npm
 
       - name: Installer Rust
+        if: env.CODE == 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
       - name: Mettre en cache la compilation Rust
+        if: env.CODE == 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
 
       - name: Installer les dépendances npm
+        if: env.CODE == 'true'
         run: npm ci
 
       - name: Lint (ESLint, Prettier, cargo fmt, cargo clippy)
+        if: env.CODE == 'true'
         run: npm run lint
 
       - name: Types (svelte-check)
+        if: env.CODE == 'true'
         run: npm run check
 
       - name: Tests de l'interface (Vitest)
+        if: env.CODE == 'true'
         run: npm run test:front
 
       # Tests de bout en bout : l'interface dans Chromium, avec un faux moteur Tauri.
       # Sous Linux seulement : WebView2 (Windows) est aussi basé sur Chromium.
       - name: Installer Chromium pour Playwright
-        if: runner.os == 'Linux'
+        if: env.CODE == 'true' && runner.os == 'Linux'
         run: npx playwright install --with-deps chromium
 
       - name: Tests de bout en bout (Playwright)
-        if: runner.os == 'Linux'
+        if: env.CODE == 'true' && runner.os == 'Linux'
         run: npm run test:e2e
 
       - name: Garder le rapport Playwright en cas d'échec
@@ -109,14 +180,17 @@ jobs:
           retention-days: 14
 
       - name: Tests Rust (cargo test)
+        if: env.CODE == 'true'
         run: npm run test:rust
 
       # Produit aussi les installateurs (.exe et .msi sous Windows, .deb et .AppImage
       # sous Linux) : on peut les tester avant la fusion.
       - name: Compiler l'application et les installateurs
+        if: env.CODE == 'true'
         run: npm run tauri build
 
       - name: Garder les installateurs (onglet Summary de la vérification)
+        if: env.CODE == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artefact }}
