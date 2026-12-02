@@ -144,12 +144,20 @@ const JOURNAL_EXEMPLE = [
   "",
 ].join("\n");
 
-test("résume une version en 4 lignes au plus, sans zone ni lien", () => {
+test("résume une version en 5 lignes au plus, sans zone ni lien", () => {
   assert.deepEqual(resumeDeVersion(extraireNotes(JOURNAL_EXEMPLE, "0.3.0")), [
     "- ⚠ L'ancien fichier doit être migré",
     "- Ajouter un minuteur",
     "- B",
-    "- Et 2 autres changements.",
+    "- C",
+    "- D",
+  ]);
+  assert.deepEqual(resumeDeVersion("### Nouveautés\n\n- a\n- b\n- c\n- d\n- e\n- f\n- g"), [
+    "- A",
+    "- B",
+    "- C",
+    "- D",
+    "- Et 3 autres changements.",
   ]);
   assert.deepEqual(resumeDeVersion("### Nouveautés\n\n- a\n- b"), ["- A", "- B"]);
   assert.deepEqual(resumeDeVersion("Aucun changement visible."), [
@@ -162,9 +170,9 @@ test("résume une version en 4 lignes au plus, sans zone ni lien", () => {
   ]);
 });
 
-test("rédige un texte de Release de 5 lignes au plus qui renvoie vers RELEASES.md", () => {
+test("rédige un texte de Release (5 lignes d'explication au plus) qui renvoie vers RELEASES.md", () => {
   const texte = texteDeRelease(JOURNAL_EXEMPLE, "0.3.0", "https://github.com/moi/depot");
-  assert.ok(texte.split("\n").filter((l) => l.trim()).length <= 5);
+  assert.equal(texte.split("\n").filter((l) => l.startsWith("- ")).length, 5);
   assert.match(texte, /^- ⚠ L'ancien fichier/);
   assert.ok(texte.includes("(https://github.com/moi/depot/blob/main/RELEASES.md)"));
   assert.ok(
@@ -183,7 +191,7 @@ test("rédige RELEASES.md : résumé de la dernière version puis tableau", () =
     resume
       .trim()
       .split("\n")
-      .filter((l) => l.trim()).length <= 5,
+      .filter((l) => l.startsWith("- ")).length <= 5,
   );
   assert.match(resume, /\[0\.3\.0\]\(https:\/\/github\.com\/moi\/depot\/releases\/tag\/v0\.3\.0\)/);
   assert.match(resume, /1 mars 2026/);

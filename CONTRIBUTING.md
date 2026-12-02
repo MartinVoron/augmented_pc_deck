@@ -159,14 +159,17 @@ mineure. Le passage en 1.0.0 se décide à la main (voir plus bas).
 version, ce qu'elle ajoute (« Nouveautés ») et ce qu'elle corrige (« Corrections »).
 
 `RELEASES.md` présente les versions d'un coup d'œil : en haut, un résumé de la dernière
-version (5 lignes au plus) ; dessous, un tableau **Version | Changements | Fichiers**, avec
+version (5 lignes d'explication au plus, sans compter le titre) ; dessous, un tableau **Version | Changements | Fichiers**, avec
 les installateurs de chaque version dans une liste dépliante. Il est réécrit à chaque PR de
 version à partir de `CHANGELOG.md` ; la liste de fichiers d'une version déjà présente est
 gardée telle quelle (la 0.1.0 n'a que Windows).
 
-La Release GitHub tient en 5 lignes au plus : le même résumé et un lien vers `RELEASES.md`
+La Release GitHub reprend le même résumé (5 lignes d'explication au plus) et un lien vers `RELEASES.md`
 (et vers la section de la version dans `CHANGELOG.md`). Elle ne liste pas les
 installateurs : GitHub les affiche déjà sous le texte.
+
+Pour réécrire le texte de toutes les Releases déjà publiées après un changement de ce
+format : onglet *Actions* → « Releases » → *Run workflow*.
 
 La première version publiée est celle déjà écrite dans les fichiers (0.1.0).
 
