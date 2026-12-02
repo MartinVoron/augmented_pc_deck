@@ -17,7 +17,9 @@
     TILE_SIZES,
   } from "../grid/layout";
   import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
+  import { notchBand, notchShape, tilesFit, type GridShape } from "../grid/sizes";
   import type { TileSize } from "../grid/types";
+  import { windowGrid } from "../grid/windowGrid.svelte";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Tile from "./Tile.svelte";
   import TileContent from "./TileContent.svelte";
@@ -39,6 +41,33 @@
   let page = $derived(pageToShow(pages, pageId));
   let tiles = $derived(page.tiles);
   let draggedId = $state<string | null>(null);
+
+  /**
+   * Grilles où la page doit tenir : pour la page de l'encoche, celles de son format
+   * (en haut ou en bas, et sur le côté, car l'encoche peut changer de bord) ; pour
+   * une autre page, la fenêtre normale telle qu'elle est mesurée.
+   */
+  let grids = $derived.by((): GridShape[] => {
+    const window = settings.config?.window;
+    if (page.notch) {
+      const band = notchBand(window?.notchSize ?? "small", window?.notchGrid);
+      return [band, notchShape(band, true)];
+    }
+    return windowGrid.columns > 0 ? [{ columns: windowGrid.columns, rows: windowGrid.rows }] : [];
+  });
+  let sizes = $derived(tiles.map((tile) => tile.size));
+
+  /** Une page pleine refuse une tuile de plus : elle ne défile jamais. */
+  function fits(next: TileSize[]): boolean {
+    return grids.every((grid) => tilesFit(next, grid));
+  }
+
+  let canAdd = $derived(fits([...sizes, "1x1"]));
+
+  /** Taille possible pour la tuile `index` sans faire déborder la page. */
+  function sizeFits(index: number, size: TileSize): boolean {
+    return size === sizes[index] || fits(sizes.map((s, i) => (i === index ? size : s)));
+  }
   let newKind = $state<TileKind>("timers");
 
   const SIZE_LABELS: Record<TileSize, string> = {
@@ -118,7 +147,7 @@
               save(resizeTile(tiles, tile.id, event.currentTarget.value as TileSize))}
           >
             {#each TILE_SIZES as size (size)}
-              <option value={size}>{SIZE_LABELS[size]}</option>
+              <option value={size} disabled={!sizeFits(index, size)}>{SIZE_LABELS[size]}</option>
             {/each}
           </select>
         </label>
@@ -136,22 +165,31 @@
   {/each}
 
   {#if editing}
-    <div class="add">
-      <label>
-        <span>Ajouter une tuile</span>
-        <select aria-label="Module de la nouvelle tuile" bind:value={newKind}>
-          {#each TILE_KINDS as kind (kind)}
-            <option value={kind}>{TILES[kind].title}</option>
-          {/each}
-        </select>
-      </label>
-      <button
-        type="button"
-        class="key small"
-        onclick={() => save(addTile(tiles, newKind, allTiles(pages)))}
-      >
-        <Plus size={14} /> Ajouter
-      </button>
+    <div class="add" data-full={!canAdd || undefined}>
+      {#if canAdd}
+        <label>
+          <span>Ajouter une tuile</span>
+          <select aria-label="Module de la nouvelle tuile" bind:value={newKind}>
+            {#each TILE_KINDS as kind (kind)}
+              <option value={kind}>{TILES[kind].title}</option>
+            {/each}
+          </select>
+        </label>
+        <button
+          type="button"
+          class="key small"
+          onclick={() => save(addTile(tiles, newKind, allTiles(pages)))}
+        >
+          <Plus size={14} /> Ajouter
+        </button>
+      {:else}
+        <p class="full" role="status">
+          <strong>Page pleine</strong>
+          {page.notch
+            ? "Agrandissez le panneau de l'encoche dans les paramètres."
+            : "Créez une autre page ou agrandissez la fenêtre dans les paramètres."}
+        </p>
+      {/if}
     </div>
   {/if}
 </TileGrid>
@@ -219,6 +257,19 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+  }
+
+  .full {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  .full strong {
+    color: var(--color-text);
+    font-size: 0.875rem;
   }
 
   .empty {
