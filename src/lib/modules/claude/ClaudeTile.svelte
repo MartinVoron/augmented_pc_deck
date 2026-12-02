@@ -81,6 +81,17 @@
         <span class="hint">Rien pour l'instant</span>
       {/if}
     </div>
+    {#if events.length > 0}
+      <!-- Dans une tuile étroite, le bouton passe dans le coin. -->
+      <button
+        type="button"
+        class="icon-button corner"
+        aria-label="Effacer les notifications"
+        onclick={clear}
+      >
+        <Trash2 size={13} />
+      </button>
+    {/if}
   {:else}
     <header>
       <span class="status">
@@ -135,6 +146,7 @@
 
 <style>
   .claude {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -170,6 +182,12 @@
     font-size: 0.7rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .corner {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 
   header {
