@@ -29,6 +29,8 @@ test.describe("Taille de tuile personnalisée", () => {
     await page.reload();
     const tile = page.getByRole("region", { name: "Horloge" });
     await expect(tile).toHaveAttribute("data-size", "3x2");
+    // Attendre la fin de l'arrivée en cascade : le ressort grossit un peu la tuile.
+    await tile.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const box = (await tile.boundingBox())!;
     const metrics = await page.evaluate(() => {
       const style = getComputedStyle(document.querySelector(".grid")!);
