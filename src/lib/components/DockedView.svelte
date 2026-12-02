@@ -17,9 +17,12 @@
   - L'encoche est elle-même le bouton qui ouvre l'application (la fenêtre normale
     revient) : repliée comme ouverte, elle reste à sa place contre le bord, sans
     animation d'appui. Ouverte, le panneau lui laisse une bande de son épaisseur.
+  - On peut aussi glisser l'encoche vers un autre bord de l'écran : une flèche montre
+    le bord visé, et au lâcher elle s'y ancre, centrée (voir dock/dragToEdge.ts).
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
+  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
@@ -27,10 +30,13 @@
     collapseDock,
     NOTCH_ACTIVE_LENGTH,
     NOTCH_LENGTH,
+    setDockHold,
     setDockNotch,
+    type RailEdge,
     setDockPanel,
     setDockPointer,
   } from "../dock";
+  import { dragToEdge } from "../dock/dragToEdge";
   import { live, pickActivity, watchActivity } from "../dock/activity.svelte";
   import { CLOSE_SPRING, foldedSize, OPEN_SPRING, openSize, windowForPanel } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
@@ -148,6 +154,20 @@
     );
   });
 
+  /** Bord visé pendant que l'encoche est glissée (`null` : elle reste où elle est). */
+  let aimed = $state<RailEdge | null>(null);
+  const ARROWS = { top: ArrowUp, bottom: ArrowDown, left: ArrowLeft, right: ArrowRight };
+  let Arrow = $derived(aimed ? ARROWS[aimed] : null);
+
+  function hold(held: boolean) {
+    setDockHold(held).catch((e: unknown) => logError("ancrage", e));
+  }
+
+  /** Encoche lâchée vers un autre bord : le Rust l'y replace en suivant le réglage. */
+  function moveTo(edge: RailEdge) {
+    void updateSettings((config) => (config.window.dock = edge));
+  }
+
   /** Ouvre l'application : la fenêtre se détache du bord et redevient normale. */
   function popOut() {
     void updateSettings((config) => (config.window.dock = "none"));
@@ -193,8 +213,18 @@
         aria-label="Ouvrir l'application"
         title="Ouvrir l'application"
         onclick={popOut}
+        use:dragToEdge={{
+          edge: dock.edge,
+          onhold: hold,
+          onaim: (edge) => (aimed = edge),
+          ondrop: moveTo,
+        }}
       >
-        {#if activity}
+        {#if Arrow}
+          <span class="aim" data-aim={aimed}>
+            <Arrow size={16} aria-hidden="true" />
+          </span>
+        {:else if activity}
           <NotchActivity {activity} {vertical} />
         {:else if logo}
           <img src="/favicon.png" alt="" width="16" height="16" />
@@ -408,6 +438,16 @@
 
   [data-expanded] .notch:hover {
     background: var(--notch-hover);
+  }
+
+  /* Glisser vers un autre bord : la flèche montre le bord visé. */
+  .notch:global([data-dragging]) {
+    cursor: grabbing;
+  }
+
+  .aim {
+    display: flex;
+    color: var(--color-accent);
   }
 
   .notch:focus-visible {

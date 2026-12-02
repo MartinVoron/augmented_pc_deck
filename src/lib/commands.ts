@@ -30,6 +30,7 @@ export const COMMANDS = {
   window_autostart_set: command<{ enabled: boolean }, void>(),
 
   dock_status: command<None, DockStatus>(),
+  dock_hold: command<{ held: boolean }, void>(),
   dock_set_notch: command<{ length: number }, void>(),
   dock_set_panel: command<{ width: number; height: number }, void>(),
   dock_pointer: command<{ inside: boolean }, void>(),

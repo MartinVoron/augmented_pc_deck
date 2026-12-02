@@ -322,6 +322,9 @@ struct Inner {
     ignore_moves_until: Option<Instant>,
     /// Souris dans la fenêtre, d'après l'interface (sans `CLICK_THROUGH`).
     pointer_inside: bool,
+    /// L'encoche est glissée vers un autre bord (voir [`dock_hold`]) : le panneau
+    /// reste ouvert même quand la souris en sort.
+    held: bool,
     /// Premier réglage appliqué (démarrage de l'application).
     started: Option<Instant>,
     /// Le bureau a refusé de placer l'encoche (voir [`Placement`]).
@@ -408,6 +411,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         inner.started.get_or_insert_with(Instant::now);
         inner.dock_on_drag = settings.dock_on_drag;
         if inner.edge != next {
+            inner.held = false;
             inner.drag.handle(DragEvent::Cancel, Instant::now());
             inner.ignore_moves_until = Some(Instant::now() + Duration::from_millis(SELF_MOVE_MS));
         }
@@ -873,14 +877,20 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                     return;
                 };
                 let actual = window_rect(&window);
-                let (zone, pointer_inside, target, expanded) = {
+                let (zone, pointer_inside, held, target, expanded) = {
                     let inner = app.state::<DockState>().inner().lock();
                     if inner.generation != generation {
                         return;
                     }
                     let zone = actual.and_then(|r| inner.hover_rect(r));
                     let target = inner.target(CLICK_THROUGH);
-                    (zone, inner.pointer_inside, target, inner.expanded)
+                    (
+                        zone,
+                        inner.pointer_inside,
+                        inner.held,
+                        target,
+                        inner.expanded,
+                    )
                 };
                 let tick = PlacementEvent::Tick {
                     elapsed_ms: POLL_MS,
@@ -899,9 +909,12 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                         return;
                     }
                 }
+                // Encoche glissée vers un autre bord : la souris compte comme dessus.
                 // Souris inconnue (fenêtre cachée, position illisible) : le tic ne
                 // compte pas pour le survol.
-                let inside = if !window.is_visible().unwrap_or(false) {
+                let inside = if held {
+                    Some(true)
+                } else if !window.is_visible().unwrap_or(false) {
                     None
                 } else if CLICK_THROUGH {
                     app.cursor_position()
@@ -1052,6 +1065,15 @@ fn mouse_button_down() -> bool {
 #[cfg(not(windows))]
 fn mouse_button_down() -> bool {
     false
+}
+
+/// L'interface commence (`true`) ou finit (`false`) de glisser l'encoche vers un
+/// autre bord : pendant ce temps, le panneau reste ouvert et reçoit les clics, même
+/// quand la souris sort de la fenêtre. Le nouveau bord arrive ensuite par le réglage
+/// `window.dock`.
+#[tauri::command]
+pub fn dock_hold(state: State<'_, DockState>, held: bool) {
+    state.lock().held = held;
 }
 
 /// État actuel de l'ancrage.
