@@ -3,12 +3,15 @@
 # À chaque arrivée sur main :
 # 1. s'il y a des commits ajout, correction, perf ou annulation depuis la dernière version,
 #    le workflow ouvre (ou met à jour) une PR « version/vX.Y.Z » qui change les numéros
-#    de version et complète CHANGELOG.md ;
+#    de version, complète CHANGELOG.md et réécrit RELEASES.md (tableau des versions) ;
 # 2. il vérifie cette PR sous Windows et sous Linux (il appelle le workflow « CI »), puis
 #    la fusionne toute seule si tout est vert ;
 # 3. il se relance alors sur main, crée l'étiquette vX.Y.Z, compile l'application sous
 #    Windows puis sous Linux, et publie les installateurs dans une Release GitHub. Le texte
-#    de la Release est court : il renvoie vers la section de la version dans CHANGELOG.md.
+#    de la Release tient en 5 lignes : un résumé de la version et un lien vers RELEASES.md.
+#
+# RELEASES.md est écrit dans la PR de version, jamais par un commit à part sur main :
+# il n'y a donc pas de boucle de commits.
 #
 # La vérification et la fusion se font ici, et pas dans un workflow à part : avec le jeton
 # par défaut, GitHub ne lance pas de workflow à la suite d'un autre, et met en attente

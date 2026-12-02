@@ -6,6 +6,7 @@
 
 **[⬇ Télécharger pour Windows ou Linux](https://github.com/MartinVoron/augmented_pc_deck/releases/latest)**
 · [Guide d'installation et de mise en place](docs/installation.md)
+· [Toutes les versions](RELEASES.md)
 · [Nouveautés](CHANGELOG.md)
 
 Tableau de bord de bureau, en local, façon Stream Deck. Il tient dans une fenêtre ou
@@ -187,7 +188,9 @@ Les versions sont publiées automatiquement par le workflow
 3. il crée l'étiquette `vX.Y.Z`, compile l'application et publie dans une Release l'installateur
    Windows (`.exe`, `.msi`) et les paquets Linux (`.deb`, `.AppImage`).
 
-On ne change donc jamais un numéro de version ni `CHANGELOG.md` à la main. Le détail est
+[RELEASES.md](RELEASES.md) présente toutes les versions dans un tableau, avec leurs
+installateurs. On ne change donc jamais un numéro de version, `CHANGELOG.md` ni
+`RELEASES.md` à la main. Le détail est
 dans [CONTRIBUTING.md](CONTRIBUTING.md#6-versions).
 
 ## Prérequis pour développer (Windows 10 ou 11)

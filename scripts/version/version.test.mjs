@@ -10,15 +10,18 @@ import {
   ajouterAuJournal,
   analyserCommit,
   ancreGitHub,
+  compterChangements,
   etat,
   extraireNotes,
   monteeDesCommits,
   monterVersion,
   preparer,
+  redigerReleases,
   redigerSection,
   remplacerVersionCargo,
   remplacerVersionJson,
   remplacerVersionVerrouCargo,
+  resumeDeVersion,
   texteDeRelease,
   verifierVersions,
 } from "./version.mjs";
@@ -116,34 +119,90 @@ test("calcule l'ancre GitHub d'un titre de version", () => {
   assert.equal(ancreGitHub("[0.1.0] - 2026-01-01"), "010---2026-01-01");
 });
 
-test("rédige un texte de Release court qui renvoie vers le journal", () => {
-  const journal = [
-    "# Journal des modifications",
-    "",
-    "## [0.3.0](https://github.com/moi/depot/compare/v0.2.0...v0.3.0) - 2026-03-01",
-    "",
-    "### Nouveautés",
-    "",
-    "- a",
-    "- b",
-    "",
-    "### Corrections",
-    "",
-    "- c",
-    "",
-    "## [0.2.0] - 2026-02-01",
-    "",
-    "Aucun changement visible : version de maintenance.",
-    "",
-  ].join("\n");
-  const texte = texteDeRelease(journal, "0.3.0", "https://github.com/moi/depot");
-  assert.match(texte, /^Cette version apporte 2 nouveautés et 1 correction\./);
+const JOURNAL_EXEMPLE = [
+  "# Journal des modifications",
+  "",
+  "## [0.3.0](https://github.com/moi/depot/compare/v0.2.0...v0.3.0) - 2026-03-01",
+  "",
+  "### ⚠ Changements cassants",
+  "",
+  "- **reglages :** l'ancien fichier doit être migré ([abc1234](https://x/commit/abc1234))",
+  "",
+  "### Nouveautés",
+  "",
+  "- **minuteur :** ajouter un minuteur ([#12](https://github.com/moi/depot/pull/12))",
+  "- b (#13)",
+  "",
+  "### Corrections",
+  "",
+  "- c (abc1234)",
+  "- d",
+  "",
+  "## [0.2.0] - 2026-02-01",
+  "",
+  "Aucun changement visible : version de maintenance.",
+  "",
+].join("\n");
+
+test("résume une version en 4 lignes au plus, sans zone ni lien", () => {
+  assert.deepEqual(resumeDeVersion(extraireNotes(JOURNAL_EXEMPLE, "0.3.0")), [
+    "- ⚠ L'ancien fichier doit être migré",
+    "- Ajouter un minuteur",
+    "- B",
+    "- Et 2 autres changements.",
+  ]);
+  assert.deepEqual(resumeDeVersion("### Nouveautés\n\n- a\n- b"), ["- A", "- B"]);
+  assert.deepEqual(resumeDeVersion("Aucun changement visible."), [
+    "- Version de maintenance, sans changement visible.",
+  ]);
+  assert.deepEqual(compterChangements(extraireNotes(JOURNAL_EXEMPLE, "0.3.0")), [
+    "1 changement cassant",
+    "2 nouveautés",
+    "2 corrections",
+  ]);
+});
+
+test("rédige un texte de Release de 5 lignes au plus qui renvoie vers RELEASES.md", () => {
+  const texte = texteDeRelease(JOURNAL_EXEMPLE, "0.3.0", "https://github.com/moi/depot");
+  assert.ok(texte.split("\n").filter((l) => l.trim()).length <= 5);
+  assert.match(texte, /^- ⚠ L'ancien fichier/);
+  assert.ok(texte.includes("(https://github.com/moi/depot/blob/main/RELEASES.md)"));
   assert.ok(
     texte.includes("(https://github.com/moi/depot/blob/main/CHANGELOG.md#030---2026-03-01)"),
   );
-  assert.ok(!texte.includes("- a"), "la liste des changements ne doit pas être recopiée");
-  assert.match(texteDeRelease(journal, "0.2.0"), /^Version de maintenance/);
-  assert.equal(texteDeRelease(journal, "0.4.0"), null);
+  assert.ok(!/\.exe|\.msi|\.deb|AppImage/.test(texte), "pas de liste de fichiers");
+  assert.match(texteDeRelease(JOURNAL_EXEMPLE, "0.2.0"), /^- Version de maintenance/);
+  assert.equal(texteDeRelease(JOURNAL_EXEMPLE, "0.4.0"), null);
+});
+
+test("rédige RELEASES.md : résumé de la dernière version puis tableau", () => {
+  const depot = "https://github.com/moi/depot";
+  const texte = redigerReleases(JOURNAL_EXEMPLE, { depot, produit: "Mon Deck" });
+  const resume = texte.slice(texte.indexOf("## Dernière version"), texte.indexOf("## Toutes"));
+  assert.ok(
+    resume
+      .trim()
+      .split("\n")
+      .filter((l) => l.trim()).length <= 5,
+  );
+  assert.match(resume, /\[0\.3\.0\]\(https:\/\/github\.com\/moi\/depot\/releases\/tag\/v0\.3\.0\)/);
+  assert.match(resume, /1 mars 2026/);
+
+  const lignes = texte.split("\n").filter((l) => /^\| \[\d/.test(l));
+  assert.equal(lignes.length, 2);
+  assert.ok(lignes[0].startsWith("| [0.3.0]"), "la plus récente en premier");
+  assert.match(lignes[0], /\[2 nouveautés\]\(CHANGELOG\.md#030---2026-03-01\)/);
+  assert.match(lignes[0], /<details><summary>Télécharger<\/summary>/);
+  assert.ok(lignes[0].includes(`${depot}/releases/download/v0.3.0/Mon.Deck_0.3.0_x64-setup.exe`));
+  assert.match(lignes[1], /\[maintenance\]/);
+
+  // Les fichiers déjà écrits pour une version sont gardés tels quels.
+  const ancien = texte.replace(
+    /(\| \[0\.2\.0\].*)<details>.*<\/details>/,
+    "$1<details><summary>Télécharger</summary>seulement Windows</details>",
+  );
+  const relu = redigerReleases(JOURNAL_EXEMPLE, { depot, produit: "Mon Deck", existant: ancien });
+  assert.equal(relu, ancien);
 });
 
 test("change la version sans toucher à la mise en forme", () => {
@@ -214,6 +273,10 @@ test("prépare la première version, la publie, puis calcule la suivante", (t) =
   assert.equal(r2.version, "0.1.0");
   assert.match(r2.notes, /initialiser l'application/);
   assert.match(r2.release, /CHANGELOG\.md#010---/);
+  assert.match(
+    readFileSync(join(racine, "RELEASES.md"), "utf8"),
+    /^\| \[?0\.1\.0\]?(?:\([^)]*\))?<br>/m,
+  );
   git("tag", "v0.1.0");
   assert.equal(etat(racine).action, "rien");
 
