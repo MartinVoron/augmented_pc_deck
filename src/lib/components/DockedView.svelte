@@ -25,7 +25,7 @@
   Le suivi de la souris se fait dans le Rust (src-tauri/src/dock.rs).
 -->
 <script lang="ts">
-  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@lucide/svelte";
+  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
@@ -40,7 +40,13 @@
     setDockPointer,
   } from "../dock";
   import { dragToEdge } from "../dock/dragToEdge";
-  import { live, pickActivity, watchActivity } from "../dock/activity.svelte";
+  import {
+    live,
+    pickActivity,
+    playedRecently,
+    togglePlayback,
+    watchActivity,
+  } from "../dock/activity.svelte";
   import { CLOSE_SPRING, foldedSize, OPEN_SPRING, openSize, windowForPanel } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
@@ -76,7 +82,9 @@
 
   // Activité en direct (morceau, minuteur) : l'encoche repliée s'allonge pour la montrer.
   $effect(() => watchActivity());
-  let activity = $derived(pickActivity(live.track, live.runs));
+  // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
+  // trop longtemps quitte alors l'encoche.
+  let activity = $derived(pickActivity(live.track, live.runs, playedRecently(Date.now())));
   let vertical = $derived(dock.edge === "left" || dock.edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit
@@ -233,6 +241,27 @@
           <img src="/favicon.png" alt="" width="16" height="16" />
         {/if}
       </button>
+      <!--
+        Lecture/pause du morceau, posé sur le bout de l'encoche (à droite, ou en bas
+        sur un bord vertical) : un bouton ne peut pas être dans un autre.
+      -->
+      {#if activity?.kind === "music" && !Arrow}
+        {@const playing = activity.track.status === "playing"}
+        <button
+          type="button"
+          class="play"
+          aria-label={playing ? "Mettre en pause" : "Lecture"}
+          title={playing ? "Mettre en pause" : "Lecture"}
+          disabled={!activity.track.canPlayPause}
+          onclick={() => void togglePlayback()}
+        >
+          {#if playing}
+            <Pause size={12} fill="currentColor" aria-hidden="true" />
+          {:else}
+            <Play size={12} fill="currentColor" aria-hidden="true" />
+          {/if}
+        </button>
+      {/if}
     </div>
   </div>
 </div>
@@ -460,6 +489,69 @@
 
   .notch img {
     opacity: 0.85;
+  }
+
+  /*
+    Lecture/pause : à la place de l'égaliseur, au bout de l'encoche (12 px du bord
+    comme le contenu de NotchActivity), au-dessus du bouton de l'encoche.
+  */
+  .play {
+    --size: 22px;
+    --end: 12px;
+
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #f5f5f7;
+    cursor: pointer;
+  }
+
+  .play:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  .play:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .play:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  [data-edge="top"] .play,
+  [data-edge="bottom"] .play {
+    left: calc(50% + var(--notch-width) / 2 - var(--end) - var(--size));
+  }
+
+  [data-edge="top"] .play {
+    top: calc((var(--notch-height) - var(--size)) / 2);
+  }
+
+  [data-edge="bottom"] .play {
+    bottom: calc((var(--notch-height) - var(--size)) / 2);
+  }
+
+  [data-edge="left"] .play,
+  [data-edge="right"] .play {
+    top: calc(50% + var(--notch-height) / 2 - var(--end) - var(--size));
+  }
+
+  [data-edge="left"] .play {
+    left: calc((var(--notch-width) - var(--size)) / 2);
+  }
+
+  [data-edge="right"] .play {
+    right: calc((var(--notch-width) - var(--size)) / 2);
   }
 
   /* Le panneau garde sa taille pendant l'animation : l'encoche le découvre. */

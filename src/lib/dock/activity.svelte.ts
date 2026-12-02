@@ -1,7 +1,7 @@
 // Activité en direct montrée dans l'encoche repliée, comme boring.notch :
 // le morceau en cours, ou à défaut le minuteur qui tourne.
 import { logError } from "../logging";
-import { getNowPlaying, type NowPlaying } from "../modules/music";
+import { controlMusic, getNowPlaying, type NowPlaying } from "../modules/music";
 import { listRuns, onTimersChanged, type TimerRun, type TimerRuns } from "../modules/timers";
 import { poll } from "../polling";
 
@@ -12,22 +12,62 @@ export type Activity =
 const MUSIC_POLL_MS = 2000;
 
 /**
- * Choisit l'activité à montrer : un morceau en lecture d'abord, sinon le minuteur
- * en marche qui finit le plus tôt, sinon rien.
+ * Temps pendant lequel un morceau mis en pause reste dans l'encoche, avec son
+ * bouton lecture, pour pouvoir le relancer.
  */
-export function pickActivity(track: NowPlaying | null, runs: TimerRuns): Activity {
-  if (track?.status === "playing") return { kind: "music", track };
+export const PAUSE_GRACE_MS = 2 * 60 * 1000;
+
+/**
+ * Choisit l'activité à montrer : un morceau en lecture d'abord (ou mis en pause
+ * depuis peu, si `keepPaused`), sinon le minuteur en marche qui finit le plus tôt,
+ * sinon rien.
+ */
+export function pickActivity(
+  track: NowPlaying | null,
+  runs: TimerRuns,
+  keepPaused = false,
+): Activity {
+  if (track?.status === "playing" || (keepPaused && track?.status === "paused")) {
+    return { kind: "music", track };
+  }
   const running = Object.values(runs)
     .filter((run) => run.status === "running" && run.endsAt !== null)
     .sort((a, b) => (a.endsAt ?? 0) - (b.endsAt ?? 0));
   return running.length > 0 ? { kind: "timer", run: running[0] } : null;
 }
 
-/** Morceau et minuteurs actuels, tenus à jour par `watchActivity`. */
-export const live = $state<{ track: NowPlaying | null; runs: TimerRuns }>({
+/**
+ * Morceau et minuteurs actuels, tenus à jour par `watchActivity`. `playedAt` :
+ * dernière fois que le morceau jouait (millisecondes depuis 1970, 0 : jamais).
+ */
+export const live = $state<{ track: NowPlaying | null; runs: TimerRuns; playedAt: number }>({
   track: null,
   runs: {},
+  playedAt: 0,
 });
+
+/** Le morceau jouait il y a moins de `PAUSE_GRACE_MS` : il reste dans l'encoche. */
+export function playedRecently(now: number): boolean {
+  return live.playedAt > 0 && now - live.playedAt < PAUSE_GRACE_MS;
+}
+
+/**
+ * Met en pause ou relance le morceau en cours. Le bouton change tout de suite ;
+ * la lecture suivante du lecteur confirme son état.
+ */
+export async function togglePlayback(): Promise<void> {
+  const track = live.track;
+  if (!track) return;
+  const previous = track.status;
+  live.playedAt = Date.now();
+  live.track = { ...track, status: previous === "playing" ? "paused" : "playing" };
+  try {
+    await controlMusic("playPause");
+  } catch (e) {
+    if (live.track?.title === track.title) live.track = { ...live.track, status: previous };
+    void logError("encoche", e);
+  }
+}
 
 /** Suit le morceau en cours et les minuteurs. Renvoie la fonction d'arrêt. */
 export function watchActivity(): () => void {
@@ -37,6 +77,7 @@ export function watchActivity(): () => void {
   const stopPolling = poll(async () => {
     try {
       live.track = await getNowPlaying();
+      if (live.track?.status === "playing") live.playedAt = Date.now();
       failing = false;
     } catch (e) {
       live.track = null;
