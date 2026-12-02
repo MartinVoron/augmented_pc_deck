@@ -41,7 +41,14 @@
   } from "../dock";
   import { dragToEdge } from "../dock/dragToEdge";
   import { live, pickActivity, watchActivity } from "../dock/activity.svelte";
-  import { CLOSE_SPRING, foldedSize, OPEN_SPRING, openSize, windowForPanel } from "../dock/island";
+  import {
+    CLOSE_SPRING,
+    foldedSize,
+    notchPath,
+    OPEN_SPRING,
+    openSize,
+    windowForPanel,
+  } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
   import { notchPage, sanitizePages } from "../grid/layout";
@@ -157,6 +164,9 @@
     );
   });
 
+  /** Contour de l'encoche, oreilles comprises : suit la taille animée. */
+  let outline = $derived(notchPath(dock.edge, size.current));
+
   /** Bord visé pendant que l'encoche est glissée (`null` : elle reste où elle est). */
   let aimed = $state<RailEdge | null>(null);
   const ARROWS = { top: ArrowUp, bottom: ArrowDown, left: ArrowLeft, right: ArrowRight };
@@ -196,9 +206,7 @@
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
-    <span class="ear start" aria-hidden="true"></span>
-    <span class="ear end" aria-hidden="true"></span>
-    <div class="body">
+    <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
         <div class="band" aria-hidden="true"></div>
         <div class="tiles">
@@ -240,19 +248,13 @@
 <style>
   .dock {
     --ear: 10px; /* NOTCH_EAR */
-    --radius-folded: 12px;
-    --radius-open: 28px;
-    --radius: var(--radius-folded);
+    --radius-folded: 14px; /* CORNER_MIN */
 
     position: fixed;
     inset: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-
-  .dock[data-expanded] {
-    --radius: var(--radius-open);
   }
 
   .dock[data-edge="top"] {
@@ -275,103 +277,33 @@
   .island {
     position: relative;
     flex-shrink: 0;
+    transition: filter 300ms ease;
   }
 
+  /*
+    Fond noir de l'encoche, oreilles comprises : il déborde de `--ear` de chaque
+    côté le long du bord et prend la forme du tracé `notchPath` (épaules
+    arrondies, coins bas arrondis). L'ombre suit la forme grâce à `drop-shadow`.
+  */
   .body {
     position: absolute;
     inset: 0;
     overflow: hidden;
     background: #000;
-    transition:
-      border-radius 300ms ease,
-      box-shadow 300ms ease;
   }
 
-  [data-expanded] .body {
-    box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
-  }
-
-  /* Seuls les coins tournés vers l'écran sont arrondis, comme une encoche. */
-  [data-edge="top"] .body {
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-
+  [data-edge="top"] .body,
   [data-edge="bottom"] .body {
-    border-radius: var(--radius) var(--radius) 0 0;
+    inset: 0 calc(-1 * var(--ear));
   }
 
-  [data-edge="left"] .body {
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
+  [data-edge="left"] .body,
   [data-edge="right"] .body {
-    border-radius: var(--radius) 0 0 var(--radius);
+    inset: calc(-1 * var(--ear)) 0;
   }
 
-  /* Oreilles : coins creusés qui raccordent l'encoche au bord de l'écran. */
-  .ear {
-    position: absolute;
-    width: var(--ear);
-    height: var(--ear);
-    --cut: transparent calc(var(--ear) - 0.5px), #000 var(--ear);
-  }
-
-  [data-edge="top"] .ear,
-  [data-edge="bottom"] .ear {
-    right: 100%;
-  }
-
-  [data-edge="top"] .ear.end,
-  [data-edge="bottom"] .ear.end {
-    right: auto;
-    left: 100%;
-  }
-
-  [data-edge="top"] .ear {
-    top: 0;
-    background: radial-gradient(circle at 0 100%, var(--cut));
-  }
-
-  [data-edge="top"] .ear.end {
-    background: radial-gradient(circle at 100% 100%, var(--cut));
-  }
-
-  [data-edge="bottom"] .ear {
-    bottom: 0;
-    background: radial-gradient(circle at 0 0, var(--cut));
-  }
-
-  [data-edge="bottom"] .ear.end {
-    background: radial-gradient(circle at 100% 0, var(--cut));
-  }
-
-  [data-edge="left"] .ear,
-  [data-edge="right"] .ear {
-    bottom: 100%;
-  }
-
-  [data-edge="left"] .ear.end,
-  [data-edge="right"] .ear.end {
-    bottom: auto;
-    top: 100%;
-  }
-
-  [data-edge="left"] .ear {
-    left: 0;
-    background: radial-gradient(circle at 100% 0, var(--cut));
-  }
-
-  [data-edge="left"] .ear.end {
-    background: radial-gradient(circle at 100% 100%, var(--cut));
-  }
-
-  [data-edge="right"] .ear {
-    right: 0;
-    background: radial-gradient(circle at 0 0, var(--cut));
-  }
-
-  [data-edge="right"] .ear.end {
-    background: radial-gradient(circle at 0 100%, var(--cut));
+  [data-expanded] .island {
+    filter: drop-shadow(0 10px 15px rgb(0 0 0 / 45%));
   }
 
   /*
@@ -545,7 +477,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .body,
+    .island,
     .panel {
       transition: none;
     }
