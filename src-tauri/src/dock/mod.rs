@@ -1121,6 +1121,20 @@ pub fn dock_set_notch<R: Runtime>(
     Ok(())
 }
 
+/// Replie le panneau ouvert tout de suite (touche Échap). Le suivi de la souris
+/// ne le rouvre qu'après une sortie de l'encoche (voir [`hover`]).
+#[tauri::command]
+pub fn dock_collapse<R: Runtime>(app: AppHandle<R>) {
+    let generation = {
+        let inner = app.state::<DockState>().inner().lock();
+        if inner.edge == DockEdge::None || !inner.expanded {
+            return;
+        }
+        inner.generation
+    };
+    set_expanded(&app, generation, false);
+}
+
 /// La souris est entrée dans la fenêtre ancrée ou en est sortie, d'après
 /// l'interface. Sert là où le Rust ne peut pas suivre la souris (Linux).
 #[tauri::command]
