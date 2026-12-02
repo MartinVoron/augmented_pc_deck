@@ -57,6 +57,7 @@
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
   import NotchActivity from "./NotchActivity.svelte";
+  import NotchProgress from "./NotchProgress.svelte";
 
   /** Seule la page de l'encoche s'affiche au survol. */
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
@@ -206,6 +207,9 @@
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
+    {#if activity?.kind === "music"}
+      <NotchProgress {outline} edge={dock.edge} track={activity.track} />
+    {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!dock.expanded} aria-hidden={!dock.expanded}>
         <div class="band" aria-hidden="true"></div>
