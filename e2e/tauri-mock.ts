@@ -47,6 +47,10 @@ export async function installTauriMock(page: Page, overrides: Overrides = {}): P
     let nextId = 1;
 
     async function invoke(cmd: string, args: Record<string, unknown> = {}) {
+      // Sélecteurs de fichiers : le test choisit le chemin via window.__dialogPath.
+      if (cmd === "plugin:dialog|open" || cmd === "plugin:dialog|save") {
+        return (window as unknown as { __dialogPath?: string | null }).__dialogPath ?? null;
+      }
       if (cmd === "plugin:event|listen") {
         const list = listeners.get(String(args.event)) ?? [];
         list.push(Number(args.handler));

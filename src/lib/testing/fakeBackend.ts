@@ -218,6 +218,9 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     appearance_background_import: "fond-1.png",
     appearance_background_read: "data:image/png;base64,AQID",
     appearance_background_remove: undefined,
+    appearance_background_store: "fond-2.png",
+    appearance_preset_read: "{}",
+    appearance_preset_write: undefined,
     processes_kill: undefined,
     timers_start: ({ name, durationMs }) => ({
       name,
