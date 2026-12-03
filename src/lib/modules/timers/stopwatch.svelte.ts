@@ -52,8 +52,11 @@ export function formatStopwatch(ms: number): string {
   return `${base}:${seconds},${tenths % 10}`;
 }
 
-/** Un chronomètre par tuile, gardé quand on change d'onglet ou de mode. */
-// Simple registre : seuls les chronomètres eux-mêmes ont besoin d'être réactifs.
+/**
+ * Un chronomètre par tuile, gardé quand on change d'onglet ou de mode. Le registre n'est
+ * pas réactif : seul l'état `running` de chaque chronomètre l'est (un chronomètre est
+ * créé avant d'être lancé, donc rien à suivre à la création).
+ */
 // eslint-disable-next-line svelte/prefer-svelte-reactivity
 const stopwatches = new Map<string, Stopwatch>();
 
@@ -64,4 +67,12 @@ export function stopwatchFor(tileId: string): Stopwatch {
     stopwatches.set(tileId, stopwatch);
   }
   return stopwatch;
+}
+
+/** Identifiant de la tuile du premier chronomètre en marche, ou `null`. */
+export function runningStopwatchTile(): string | null {
+  for (const [tileId, stopwatch] of stopwatches) {
+    if (stopwatch.running) return tileId;
+  }
+  return null;
 }

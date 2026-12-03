@@ -46,7 +46,7 @@
     {:else}
       <button
         type="button"
-        class="key small primary"
+        class="key small start"
         title={elapsed > 0 ? "Reprendre" : "Démarrer"}
         onclick={() => stopwatch.start(Date.now())}
       >
@@ -96,6 +96,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+  }
+
+  /* Démarrer : l'icône Lecture suffit, sans voyant d'accent (.key.primary) qui doublait
+     le symbole et restait seul dans les tuiles étroites. */
+  .start {
+    color: var(--color-accent);
   }
 
   /* Tuile étroite : les boutons n'affichent que leur icône (le nom reste pour les
