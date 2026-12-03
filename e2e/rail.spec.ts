@@ -38,11 +38,12 @@ test.describe("Rail des pages", () => {
     expect(rail.x).toBeLessThan(24);
     expect(rail.x + rail.width).toBeLessThanOrEqual(tiles.x);
     expect(rail.height).toBeGreaterThan(600);
-    // Les ronds sont en haut à droite, le rouge dans le coin, et le rail ne les touche pas.
+    // Les ronds sont en haut à droite, le rouge dans le coin ; le rail monte jusqu'en haut.
     expect(close.y).toBeLessThan(24);
     expect(close.x + close.width).toBeGreaterThan(1200 - 32);
     expect(notch.x).toBeLessThan(close.x);
-    expect(rail.y).toBeGreaterThan(close.y + close.height);
+    expect(rail.y).toBeLessThan(24);
+    expect(notch.x).toBeGreaterThan(rail.x + rail.width);
   });
 
   test("les boutons du rail gardent leurs actions", async ({ page }) => {

@@ -13,7 +13,7 @@
   import { tick, type Snippet } from "svelte";
   import type { RailEdge } from "../dock";
   import { pageToShow, sanitizePages } from "../grid/layout";
-  import { pageInitials } from "../grid/pages";
+  import { pageColor, pageInitials } from "../grid/pages";
   import { settings } from "../modules/settings/state.svelte";
   import NewPageDialog from "./NewPageDialog.svelte";
 
@@ -164,7 +164,7 @@
           title={compact ? page.name : undefined}
           onclick={() => onselect(page.id)}
         >
-          <span class="glyph" aria-hidden="true">
+          <span class="glyph" style:--page-color={pageColor(page)} aria-hidden="true">
             {#if page.home}<House size={16} />{:else if page.notch}<PanelTop
                 size={16}
               />{:else}{pageInitials(page.name)}{/if}
@@ -387,6 +387,7 @@
     justify-content: center;
     min-width: 1.25rem;
     height: 1.25rem;
+    color: var(--page-color);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -399,8 +400,9 @@
     white-space: nowrap;
   }
 
-  /* Icônes seules : le nom reste lu par les lecteurs d'écran. */
-  [data-compact] .label {
+  /* Icônes seules : le nom reste lu par les lecteurs d'écran (y compris les boutons
+     passés dans `actions`, dont le texte n'est pas dans ce composant). */
+  [data-compact] :global(.label) {
     position: absolute;
     width: 1px;
     height: 1px;
