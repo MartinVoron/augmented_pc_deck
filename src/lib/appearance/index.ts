@@ -58,6 +58,10 @@ export interface Customization {
   background?: string;
   /** Opacité du fond (image ou vidéo), de 0 (invisible) à 100 ; absente : 100. */
   backgroundOpacity?: number;
+  /** Image ou vidéo du fond de la page de l'encoche (remplace sa couleur) ; même dossier. */
+  notchPageBackground?: string;
+  /** Image ou vidéo affichée dans l'encoche repliée à la place du logo ; même dossier. */
+  notchMedia?: string;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
   /** Boutons ; absents tant que tout est à sa valeur par défaut. */
@@ -316,6 +320,12 @@ function sanitizeCustom(value: unknown): Customization | undefined {
     notch: sanitizeSurface(value.notch),
     notchPage: sanitizeSurface(value.notchPage),
   };
+  if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
+    custom.notchPageBackground = value.notchPageBackground;
+  }
+  if (typeof value.notchMedia === "string" && value.notchMedia) {
+    custom.notchMedia = value.notchMedia;
+  }
   if (typeof value.background === "string" && value.background) {
     custom.background = value.background;
     const opacity = clampPercent(value.backgroundOpacity);
@@ -327,6 +337,8 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   if (buttons) custom.buttons = buttons;
   const customized =
     custom.background !== undefined ||
+    custom.notchPageBackground !== undefined ||
+    custom.notchMedia !== undefined ||
     custom.tiles !== undefined ||
     custom.buttons !== undefined ||
     (["app", "notch", "notchPage"] as const).some((zone) => isSurfaceCustomized(custom[zone]));

@@ -66,6 +66,7 @@
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
+  import MediaLayer from "./MediaLayer.svelte";
   import NotchActivity from "./NotchActivity.svelte";
   import NotchProgress from "./NotchProgress.svelte";
 
@@ -229,6 +230,8 @@
     </span>
   {:else if activity}
     <NotchActivity {activity} {vertical} />
+  {:else if logo && custom?.notchMedia}
+    <span class="notch-media"><MediaLayer name={custom.notchMedia} /></span>
   {:else if logo}
     <img src="/favicon.png" alt="" width="16" height="16" />
   {/if}
@@ -260,6 +263,9 @@
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
+        {#if custom?.notchPageBackground}
+          <MediaLayer name={custom.notchPageBackground} />
+        {/if}
         <div class="band" aria-hidden="true"></div>
         <div
           class="tiles"
@@ -555,8 +561,21 @@
     width: min(var(--panel-width), calc(100vw - 2 * var(--ear) - 16px));
     height: min(var(--panel-height), calc(100vh - 16px));
     background: var(--notch-page-fill, transparent);
+    /* Le média de fond (MediaLayer) passe derrière les tuiles, au-dessus de la couleur. */
+    isolation: isolate;
     opacity: 0;
     transition: opacity 100ms ease;
+  }
+
+  /* Média de l'encoche repliée : un carré à la hauteur de l'encoche, aux coins adoucis. */
+  .notch-media {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    width: calc(var(--notch-height) - 10px);
+    height: calc(var(--notch-height) - 10px);
+    border-radius: 6px;
   }
 
   [data-expanded] .panel {

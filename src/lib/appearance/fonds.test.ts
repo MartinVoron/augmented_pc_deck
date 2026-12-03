@@ -101,3 +101,13 @@ describe("fond image ou vidéo", () => {
     ).toBeUndefined();
   });
 });
+
+describe("médias de l'encoche", () => {
+  it("garde le média de l'encoche et le fond de sa page, sans valeur vide", () => {
+    const appearance = sanitizeAppearance({
+      custom: { notchMedia: "fond-5.webm", notchPageBackground: "" },
+    });
+    expect(appearance.custom?.notchMedia).toBe("fond-5.webm");
+    expect(appearance.custom?.notchPageBackground).toBeUndefined();
+  });
+});

@@ -14,7 +14,14 @@
     type Theme,
     type Zone,
   } from "../../appearance";
-  import { backdrop, blurPreview, loadBackdrop, system } from "../../appearance/state.svelte";
+  import {
+    backdrop,
+    blurPreview,
+    loadBackdrop,
+    loadMedia,
+    system,
+  } from "../../appearance/state.svelte";
+  import MediaLayer from "../../components/MediaLayer.svelte";
   import { settings, updateSettings } from "./state.svelte";
 
   let appearance = $derived(sanitizeAppearance(settings.config?.appearance));
@@ -124,6 +131,32 @@
     if (previous) await removeCopy(previous);
   }
 
+  /** Champs de personnalisation qui portent une image ou une vidéo copiée. */
+  type MediaField = "notchPageBackground" | "notchMedia";
+
+  /** Choisit une image ou une vidéo pour un champ, la copie et l'applique. */
+  async function pickMedia(field: MediaField) {
+    const path = await open({
+      multiple: false,
+      title: "Choisir une image ou une vidéo",
+      filters: [{ name: "Images et vidéos", extensions: MEDIA_EXTENSIONS }],
+    });
+    if (typeof path !== "string") return;
+    const name = await call("appearance_background_import", { path });
+    const previous = custom?.[field];
+    await changeCustom((next) => (next[field] = name));
+    await loadMedia(name);
+    if (previous) await removeCopy(previous);
+  }
+
+  /** Retire le média d'un champ et son fichier copié. */
+  async function removeMedia(field: MediaField) {
+    const name = custom?.[field];
+    if (!name) return;
+    await changeCustom((next) => delete next[field]);
+    await removeCopy(name);
+  }
+
   /** Retire l'image de fond et son fichier copié. */
   async function removeBackground() {
     const name = custom?.background;
@@ -147,12 +180,18 @@
   /** Remet toutes les personnalisations de la sous-page à leur valeur par défaut. */
   async function resetAll() {
     const name = custom?.background;
+    const mediaNames = [custom?.notchPageBackground, custom?.notchMedia];
     await changeCustom((next) => {
       for (const { zone } of ZONES) next[zone] = { opacity: 100 };
       delete next.background;
       delete next.backgroundOpacity;
+      delete next.notchPageBackground;
+      delete next.notchMedia;
     });
     if (name) await removeCopy(name);
+    for (const copy of mediaNames) {
+      if (copy) await removeCopy(copy);
+    }
   }
 </script>
 
@@ -265,6 +304,43 @@
     L'image ou la vidéo couvre le fond de l'application et remplace le dégradé du thème. Une vidéo
     est lue en boucle, sans son, et se met en pause quand la fenêtre est masquée. Elles sont copiées
     dans la configuration de l'application (vidéo : 200 Mo au plus, MP4 ou WebM).
+  </p>
+
+  <h3>Page de l'encoche et encoche repliée</h3>
+  <div class="backdrop">
+    <span class="media-thumb" aria-hidden="true">
+      {#if custom?.notchPageBackground}<MediaLayer name={custom.notchPageBackground} />{/if}
+    </span>
+    <span class="backdrop-actions">
+      <button type="button" class="key" onclick={() => pickMedia("notchPageBackground")}>
+        Fond de la page…
+      </button>
+      {#if custom?.notchPageBackground}
+        <button type="button" class="key" onclick={() => removeMedia("notchPageBackground")}>
+          Retirer
+        </button>
+      {/if}
+    </span>
+  </div>
+  <div class="backdrop">
+    <span class="media-thumb round" aria-hidden="true">
+      {#if custom?.notchMedia}<MediaLayer name={custom.notchMedia} />{/if}
+    </span>
+    <span class="backdrop-actions">
+      <button type="button" class="key" onclick={() => pickMedia("notchMedia")}>
+        Image ou vidéo de l'encoche…
+      </button>
+      {#if custom?.notchMedia}
+        <button type="button" class="key" onclick={() => removeMedia("notchMedia")}>
+          Retirer
+        </button>
+      {/if}
+    </span>
+  </div>
+  <p class="hint">
+    Le fond de la page remplace la couleur de la page de l'encoche. L'image ou la vidéo de l'encoche
+    remplace le logo quand l'encoche repliée est noire avec le logo. Elles suivent les mêmes règles
+    que le fond de l'application (MP4 ou WebM, 200 Mo au plus).
   </p>
 
   <div class="reset">
@@ -540,6 +616,23 @@
     align-items: center;
     gap: 1rem;
     padding: 0.5rem 0;
+  }
+
+  /* Aperçu d'un média de l'encoche ou de sa page : le média remplit la case. */
+  .media-thumb {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 6rem;
+    height: 3.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .media-thumb.round {
+    width: 3.6rem;
+    border-radius: 0.6rem;
   }
 
   .thumb {
