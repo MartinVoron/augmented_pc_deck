@@ -6,6 +6,7 @@
 
 pub mod background;
 pub mod config;
+pub mod presets;
 pub mod store;
 
 use tauri::{AppHandle, Manager, Runtime, State};
