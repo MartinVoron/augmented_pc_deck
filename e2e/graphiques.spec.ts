@@ -39,7 +39,11 @@ test.describe("Tuile Graphiques système", () => {
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
     const tile = page.getByRole("region", { name: "Graphiques système" });
 
-    await tile.getByRole("checkbox", { name: "Mémoire" }).uncheck();
+    await tile.getByRole("button", { name: "Réglages de Graphiques système" }).click();
+    await page
+      .getByRole("dialog", { name: "Réglages de Graphiques système" })
+      .getByRole("checkbox", { name: "Mémoire" })
+      .uncheck();
 
     await expect
       .poll(async () => {
@@ -47,6 +51,8 @@ test.describe("Tuile Graphiques système", () => {
         return pages?.find((p) => p.home)?.tiles.find((t) => t.id === "graphs-1")?.metrics;
       })
       .toEqual(["cpu", "gpu", "disk"]);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Terminé" }).click();
     const graphs = page.getByRole("region", { name: "Graphiques système" });
     await expect(graphs.getByText("Processeur", { exact: true })).toBeVisible();
     await expect(graphs.locator(".metric .label", { hasText: "Mémoire" })).toHaveCount(0);

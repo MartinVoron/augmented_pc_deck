@@ -27,7 +27,14 @@ test.describe("Disposition des tuiles", () => {
   });
 
   test("change la taille d'une tuile", async ({ page }) => {
-    await page.getByRole("combobox", { name: "Taille de Claude" }).selectOption("2x2");
+    await page
+      .getByRole("region", { name: "Claude" })
+      .getByRole("button", { name: "Réglages de Claude" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Réglages de Claude" })
+      .getByRole("combobox", { name: "Taille de Claude" })
+      .selectOption("2x2");
 
     await expect
       .poll(async () => {

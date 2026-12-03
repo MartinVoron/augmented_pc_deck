@@ -28,7 +28,13 @@ test.describe("Page pleine", () => {
     await expect(page.getByRole("status").filter({ hasText: "Page pleine" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ajouter", exact: true })).toHaveCount(0);
     // Une tuile ne peut pas grandir au-delà de la place.
-    const size = page.getByRole("combobox", { name: "Taille de Horloge" });
+    await page
+      .getByRole("region", { name: "Horloge" })
+      .getByRole("button", { name: "Réglages de Horloge" })
+      .click();
+    const size = page
+      .getByRole("dialog", { name: "Réglages de Horloge" })
+      .getByRole("combobox", { name: "Taille de Horloge" });
     await expect(size.locator("option[value='2x2']")).toHaveJSProperty("disabled", true);
     await expect(size.locator("option[value='1x1']")).toHaveJSProperty("disabled", false);
   });

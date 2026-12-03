@@ -7,6 +7,10 @@ test.describe("Fenêtre des raccourcis", () => {
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
     await page
       .getByRole("region", { name: "Raccourcis" })
+      .getByRole("button", { name: "Réglages de Raccourcis" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Réglages de Raccourcis" })
       .getByRole("button", { name: "Raccourcis…" })
       .click();
   });
