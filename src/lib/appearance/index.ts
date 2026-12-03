@@ -34,7 +34,18 @@ export interface TilesLook {
   notchPage: TileStyle;
 }
 
-/** Personnalisations posées par-dessus le thème (sous-pages Thème et Tuiles). */
+/** Réglages d'un bouton d'une zone (sous-page Boutons) : style et couleur du fond. */
+export interface ButtonLook {
+  /** Style : celui du thème, à plat (sans bordure ni ombre) ou en relief. */
+  style: TileStyle;
+  /** Couleur `#rrggbb` du fond ; absente : celle du thème. */
+  color?: string;
+}
+
+/** Boutons de chaque zone : l'application, l'encoche (lecture) et la page de l'encoche. */
+export type ButtonsLook = Record<Zone, ButtonLook>;
+
+/** Personnalisations posées par-dessus le thème (sous-pages Thème, Tuiles et Boutons). */
 export interface Customization {
   app: Surface;
   notch: Surface;
@@ -43,6 +54,8 @@ export interface Customization {
   background?: string;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
+  /** Boutons ; absents tant que tout est à sa valeur par défaut. */
+  buttons?: ButtonsLook;
 }
 
 export interface AppearanceSettings {
@@ -128,6 +141,70 @@ export function sanitizeTilesLook(value: unknown): TilesLook | undefined {
   return opacity === 100 && look.app === "theme" && look.notchPage === "theme" ? undefined : look;
 }
 
+/** Réglages d'un bouton tels qu'enregistrés : style inconnu ramené au thème, couleur valide. */
+export function sanitizeButtonLook(value: unknown): ButtonLook {
+  const raw = isRecord(value) ? value : {};
+  const style: TileStyle = raw.style === "flat" || raw.style === "relief" ? raw.style : "theme";
+  const color = typeof raw.color === "string" && HEX_COLOR.test(raw.color) ? raw.color : undefined;
+  return color ? { style, color: color.toLowerCase() } : { style };
+}
+
+const BUTTON_ZONES: Zone[] = ["app", "notch", "notchPage"];
+
+/** Boutons tels qu'enregistrés ; `undefined` s'ils sont tous par défaut. */
+export function sanitizeButtons(value: unknown): ButtonsLook | undefined {
+  if (!isRecord(value)) return undefined;
+  const buttons = Object.fromEntries(
+    BUTTON_ZONES.map((zone) => [zone, sanitizeButtonLook(value[zone])]),
+  ) as ButtonsLook;
+  const customized = BUTTON_ZONES.some((zone) => !isButtonDefault(buttons[zone]));
+  return customized ? buttons : undefined;
+}
+
+function isButtonDefault(look: ButtonLook): boolean {
+  return look.style === "theme" && look.color === undefined;
+}
+
+/** Variables de keys.css posées pour un bouton personnalisé. */
+const KEY_VARS = [
+  "--key-bg",
+  "--key-bg-hover",
+  "--key-border",
+  "--key-shadow",
+  "--key-shadow-pressed",
+] as const;
+
+const RELIEF_SHADOW =
+  "0 3px 0 rgb(0 0 0 / 55%), 0 8px 14px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -2px 0 rgb(0 0 0 / 25%)";
+
+/**
+ * Variables `--key-*` d'un bouton personnalisé (style et couleur) ; `undefined` laisse le thème.
+ */
+export function buttonVars(look: ButtonLook | undefined): Record<string, string> | undefined {
+  if (!look || isButtonDefault(look)) return undefined;
+  const vars: Record<string, string> = {};
+  if (look.color) {
+    vars["--key-bg"] = look.color;
+    vars["--key-bg-hover"] = `color-mix(in srgb, ${look.color} 85%, white)`;
+  }
+  if (look.style === "flat") {
+    vars["--key-border"] = "transparent";
+    vars["--key-shadow"] = "none";
+    vars["--key-shadow-pressed"] = "inset 0 2px 4px rgb(0 0 0 / 25%)";
+  } else if (look.style === "relief") {
+    vars["--key-shadow"] = RELIEF_SHADOW;
+    vars["--key-shadow-pressed"] = "0 0 0 rgb(0 0 0 / 55%), inset 0 2px 4px rgb(0 0 0 / 40%)";
+  }
+  return vars;
+}
+
+/** Attribut `style` d'un élément qui porte des boutons personnalisés ; vide par défaut. */
+export function buttonStyle(look: ButtonLook | undefined): string {
+  return Object.entries(buttonVars(look) ?? {})
+    .map(([name, value]) => `${name}: ${value}`)
+    .join("; ");
+}
+
 /**
  * Fond d'une tuile, si elle est personnalisée (couleur propre ou transparence) ;
  * `undefined` laisse le fond du thème.
@@ -160,9 +237,12 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   }
   const tiles = sanitizeTilesLook(value.tiles);
   if (tiles) custom.tiles = tiles;
+  const buttons = sanitizeButtons(value.buttons);
+  if (buttons) custom.buttons = buttons;
   const customized =
     custom.background !== undefined ||
     custom.tiles !== undefined ||
+    custom.buttons !== undefined ||
     (["app", "notch", "notchPage"] as const).some((zone) => isSurfaceCustomized(custom[zone]));
   return customized ? custom : undefined;
 }
@@ -185,6 +265,13 @@ export function customize(
 
 /** Réglages des tuiles à leur valeur par défaut. */
 export const DEFAULT_TILES: TilesLook = { opacity: 100, app: "theme", notchPage: "theme" };
+
+/** Boutons à leur valeur par défaut. */
+export const DEFAULT_BUTTONS: ButtonsLook = {
+  app: { style: "theme" },
+  notch: { style: "theme" },
+  notchPage: { style: "theme" },
+};
 
 /** Personnalisations à leur valeur par défaut. */
 export const DEFAULT_CUSTOMIZATION: Customization = {
@@ -294,6 +381,12 @@ function applyLook(root: HTMLElement, theme: AppliedTheme, look: Look): void {
     "notchPage",
     theme,
   );
+  // Boutons de l'application seulement : l'encoche pose les siens (voir `buttonStyle`).
+  const vars = look.app !== false ? buttonVars(custom?.buttons?.app) : undefined;
+  for (const name of KEY_VARS) {
+    if (vars?.[name]) root.style.setProperty(name, vars[name]);
+    else root.style.removeProperty(name);
+  }
 }
 
 function setZoneFill(
