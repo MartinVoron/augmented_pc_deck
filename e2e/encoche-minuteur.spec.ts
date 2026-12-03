@@ -36,6 +36,5 @@ test.describe("Encoche repliée avec un minuteur", () => {
     const groupCenter = (label.x + t.x + t.width) / 2;
     expect(Math.abs(groupCenter - (n.x + n.width / 2))).toBeLessThan(6);
     expect(label.x).toBeLessThan(t.x);
-    await notch.screenshot({ path: "/home/user/scratch/notch-minuteur.png" });
   });
 });
