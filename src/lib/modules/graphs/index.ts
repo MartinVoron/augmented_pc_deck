@@ -16,6 +16,18 @@ export function getGpuUsage(): Promise<GpuUsage | null> {
   return call("graphs_gpu");
 }
 
+/** Mesures affichables, dans l'ordre d'affichage. */
+export const GRAPH_METRICS = ["memory", "cpu", "gpu", "disk"] as const;
+export type GraphMetric = (typeof GRAPH_METRICS)[number];
+
+/** Nom de chaque mesure, comme affiché sur la tuile et dans ses options. */
+export const GRAPH_METRIC_LABELS: Record<GraphMetric, string> = {
+  memory: "Mémoire",
+  cpu: "Processeur",
+  gpu: "GPU",
+  disk: "Disque le plus chargé",
+};
+
 /** Ajoute une mesure à l'historique et garde les `capacity` dernières. */
 export function pushSample(history: number[], value: number, capacity: number): number[] {
   const next = [...history, value];

@@ -6,14 +6,18 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getUsage, percent, type DiskUsage, type Usage } from "../processes";
-  import { getGpuUsage, pushSample, type GpuUsage } from ".";
+  import { GRAPH_METRIC_LABELS, GRAPH_METRICS, getGpuUsage, pushSample, type GpuUsage } from ".";
   import { poll } from "../../polling";
   import type { TileConfig } from "../../grid/defaultLayout";
   import GraphMetric from "./GraphMetric.svelte";
 
-  // Comme toutes les tuiles, elle reçoit sa configuration, mais n'en a pas besoin.
-  // eslint-disable-next-line no-empty-pattern
-  let {}: { tile?: TileConfig } = $props();
+  let { tile }: { tile: TileConfig } = $props();
+
+  /** Mesures choisies pour cette tuile, dans l'ordre d'affichage. */
+  let shown = $derived(tile.metrics ?? [...GRAPH_METRICS]);
+  /** Une colonne pour une seule mesure, sinon deux. */
+  let columns = $derived(shown.length === 1 ? 1 : 2);
+  let rows = $derived(Math.ceil(shown.length / 2));
 
   /** Intervalle de rafraîchissement, en millisecondes. */
   const REFRESH_MS = 1000;
@@ -75,32 +79,39 @@
 </script>
 
 {#if usage}
-  <div class="graphs">
-    <GraphMetric label="Processeur" value={usage.cpu} history={history.cpu} />
-    <GraphMetric
-      label="Mémoire"
-      value={memoryPercent}
-      history={history.memory}
-      title="{Math.round(usage.memoryUsed / 1024 ** 3)} Go sur {Math.round(
-        usage.memoryTotal / 1024 ** 3,
-      )} Go"
-    />
-    {#if gpu && gpu.usage !== null}
-      <GraphMetric label="GPU" value={gpu.usage} history={history.gpu} title={gpu.name} />
-    {:else}
-      <GraphMetric
-        label="GPU"
-        value={null}
-        history={[]}
-        valueText="Indisponible"
-        title="Aucun GPU NVIDIA lisible (nvidia-smi)"
-      />
-    {/if}
-    <GraphMetric
-      label={busiest ? `Disque ${busiest.name}` : "Disque"}
-      value={diskPercent}
-      history={history.disk}
-    />
+  <div class="graphs" style:--columns={columns} style:--rows={rows}>
+    {#each shown as metric (metric)}
+      {#if metric === "cpu"}
+        <GraphMetric label={GRAPH_METRIC_LABELS.cpu} value={usage.cpu} history={history.cpu} />
+      {:else if metric === "memory"}
+        <GraphMetric
+          label={GRAPH_METRIC_LABELS.memory}
+          value={memoryPercent}
+          history={history.memory}
+          title="{Math.round(usage.memoryUsed / 1024 ** 3)} Go sur {Math.round(
+            usage.memoryTotal / 1024 ** 3,
+          )} Go"
+        />
+      {:else if metric === "gpu"}
+        {#if gpu && gpu.usage !== null}
+          <GraphMetric label="GPU" value={gpu.usage} history={history.gpu} title={gpu.name} />
+        {:else}
+          <GraphMetric
+            label="GPU"
+            value={null}
+            history={[]}
+            valueText="Indisponible"
+            title="Aucun GPU NVIDIA lisible (nvidia-smi)"
+          />
+        {/if}
+      {:else}
+        <GraphMetric
+          label={busiest ? `Disque ${busiest.name}` : "Disque"}
+          value={diskPercent}
+          history={history.disk}
+        />
+      {/if}
+    {/each}
   </div>
 {:else if error}
   <p class="error" role="alert">{error}</p>
@@ -111,8 +122,8 @@
 <style>
   .graphs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
     gap: 0.4rem;
     height: 100%;
     min-height: 0;

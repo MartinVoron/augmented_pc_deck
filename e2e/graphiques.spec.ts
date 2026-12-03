@@ -3,6 +3,7 @@
 
 import { defaultConfig } from "../src/lib/testing/fakeBackend";
 import { expect, test } from "./fixtures";
+import { savedConfig } from "./tauri-mock";
 
 function configWithGraphs() {
   const config = defaultConfig();
@@ -31,5 +32,23 @@ test.describe("Tuile Graphiques système", () => {
 
     const fits = await graphs.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
     expect(fits).toBe(true);
+  });
+
+  test("affiche seulement les mesures choisies en édition", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Modifier la disposition" }).click();
+    const tile = page.getByRole("region", { name: "Graphiques système" });
+
+    await tile.getByRole("checkbox", { name: "Mémoire" }).uncheck();
+
+    await expect
+      .poll(async () => {
+        const pages = (await savedConfig(page))?.layout.pages;
+        return pages?.find((p) => p.home)?.tiles.find((t) => t.id === "graphs-1")?.metrics;
+      })
+      .toEqual(["cpu", "gpu", "disk"]);
+    const graphs = page.getByRole("region", { name: "Graphiques système" });
+    await expect(graphs.getByText("Processeur", { exact: true })).toBeVisible();
+    await expect(graphs.locator(".metric .label", { hasText: "Mémoire" })).toHaveCount(0);
   });
 });

@@ -6,6 +6,7 @@ import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import type { GridShape, SizePreset } from "../../grid/sizes";
 import type { TileSize } from "../../grid/types";
 import { call } from "../../tauri";
+import type { GraphMetric } from "../graphs";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
@@ -31,6 +32,8 @@ export interface TileSettings {
   todos?: Todo[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
+  metrics?: GraphMetric[];
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
