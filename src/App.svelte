@@ -143,7 +143,7 @@
 
             <footer bind:this={footer}>
               {#if version}
-                Augmented PC Deck {version}
+                {version}
               {:else if error}
                 Le moteur Tauri n'est pas joignable : {error}
               {/if}

@@ -19,7 +19,7 @@ describe("App", () => {
 
   it("affiche une tuile par élément de la disposition enregistrée", async () => {
     render(App);
-    await screen.findByText("Augmented PC Deck 0.1.0");
+    await screen.findByText("0.1.0");
 
     for (const tile of DEFAULT_PAGES[0].tiles) {
       expect(screen.getByRole("region", { name: tile.title })).toBeTruthy();
@@ -29,12 +29,12 @@ describe("App", () => {
   it("affiche la version renvoyée par le Rust", async () => {
     render(App);
 
-    expect(await screen.findByText("Augmented PC Deck 0.1.0")).toBeTruthy();
+    expect(await screen.findByText("0.1.0")).toBeTruthy();
   });
 
   it("ouvre l'écran des paramètres", async () => {
     render(App);
-    await screen.findByText("Augmented PC Deck 0.1.0");
+    await screen.findByText("0.1.0");
 
     await fireEvent.click(screen.getByRole("button", { name: "Ouvrir les paramètres" }));
 

@@ -41,7 +41,7 @@ describe("rail des pages de tuiles", () => {
 
   async function openApp() {
     render(App);
-    await screen.findByText("Augmented PC Deck 0.1.0");
+    await screen.findByText("0.1.0");
   }
 
   it("passe d'une page à l'autre avec le rail", async () => {
