@@ -72,13 +72,67 @@ pub fn appearance_background_import<R: Runtime>(
     }
     let dir = folder(&app)?;
     std::fs::create_dir_all(&dir)?;
+    let name = new_name(&dir, &extension);
+    std::fs::copy(&source, dir.join(&name))?;
+    Ok(name)
+}
+
+/// Enregistre une image reçue en `data:` URL (fond d'un préréglage importé) et renvoie son nom.
+#[tauri::command]
+pub fn appearance_background_store<R: Runtime>(
+    app: AppHandle<R>,
+    data_url: String,
+) -> AppResult<String> {
+    let (extension, bytes) = decode_data_url(&data_url)?;
+    let dir = folder(&app)?;
+    std::fs::create_dir_all(&dir)?;
+    let name = new_name(&dir, extension);
+    std::fs::write(dir.join(&name), bytes)?;
+    Ok(name)
+}
+
+/// Décode une image en `data:` URL base64 : extension connue et taille maximale.
+fn decode_data_url(data_url: &str) -> AppResult<(&'static str, Vec<u8>)> {
+    let invalid = || AppError::InvalidInput("image de fond illisible".into());
+    let (header, encoded) = data_url.split_once(',').ok_or_else(invalid)?;
+    let mime = header
+        .strip_prefix("data:")
+        .and_then(|h| h.strip_suffix(";base64"));
+    let extension = [
+        ("png", "image/png"),
+        ("jpg", "image/jpeg"),
+        ("webp", "image/webp"),
+        ("gif", "image/gif"),
+        ("bmp", "image/bmp"),
+    ]
+    .into_iter()
+    .find(|(_, known)| Some(*known) == mime)
+    .map(|(extension, _)| extension)
+    .ok_or_else(invalid)?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .map_err(|_| invalid())?;
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err(AppError::InvalidInput(
+            "l'image dépasse 20 Mo, choisissez-en une plus petite".into(),
+        ));
+    }
+    Ok((extension, bytes))
+}
+
+/// Nom libre dans le dossier des fonds : `fond-<heure>.<extension>`, numéroté s'il existe déjà.
+fn new_name(dir: &Path, extension: &str) -> String {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or_default();
-    let name = format!("fond-{stamp}.{extension}");
-    std::fs::copy(&source, dir.join(&name))?;
-    Ok(name)
+    let mut name = format!("fond-{stamp}.{extension}");
+    let mut number = 1;
+    while dir.join(&name).exists() {
+        number += 1;
+        name = format!("fond-{stamp}-{number}.{extension}");
+    }
+    name
 }
 
 /// Lit une image de fond copiée et la renvoie en `data:` URL.
@@ -115,6 +169,16 @@ mod tests {
         assert_eq!(extension_of(Path::new("photo.JPG")).as_deref(), Some("jpg"));
         assert_eq!(extension_of(Path::new("notes.txt")), None);
         assert_eq!(extension_of(Path::new("sans-extension")), None);
+    }
+
+    #[test]
+    fn decodes_only_known_image_data_urls() {
+        let (extension, bytes) = decode_data_url("data:image/png;base64,AQID").unwrap();
+        assert_eq!((extension, bytes), ("png", vec![1, 2, 3]));
+        assert!(decode_data_url("data:text/html;base64,AQID").is_err());
+        assert!(decode_data_url("data:image/png,AQID").is_err());
+        assert!(decode_data_url("AQID").is_err());
+        assert!(decode_data_url("data:image/png;base64,@@").is_err());
     }
 
     #[test]

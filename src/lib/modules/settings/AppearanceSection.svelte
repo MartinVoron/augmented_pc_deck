@@ -1,6 +1,7 @@
 <!-- Section « Apparence » : trois sous-pages, Thème, Tuiles et Boutons. -->
 <script lang="ts">
   import AppearanceButtons from "./AppearanceButtons.svelte";
+  import AppearancePresets from "./AppearancePresets.svelte";
   import AppearanceTheme from "./AppearanceTheme.svelte";
   import AppearanceTiles from "./AppearanceTiles.svelte";
 
@@ -35,6 +36,8 @@
 {:else}
   <AppearanceButtons />
 {/if}
+
+<AppearancePresets />
 
 <style>
   .pages {

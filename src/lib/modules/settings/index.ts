@@ -1,5 +1,6 @@
 // Paramètres : lecture et enregistrement de la configuration (voir src-tauri/src/modules/settings).
 import type { AppearanceSettings } from "../../appearance";
+import type { AppearancePreset } from "../../appearance/presets";
 import type { DockEdge, NotchStyle } from "../../dock";
 import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import type { GridShape, SizePreset } from "../../grid/sizes";
@@ -97,6 +98,8 @@ export interface Config {
   };
   /** Thème et mode clair ou sombre (absents d'une ancienne configuration). */
   appearance?: AppearanceSettings;
+  /** Préréglages d'apparence, par ordre d'enregistrement (aucun si absent). */
+  appearancePresets?: AppearancePreset[];
 }
 
 /** Sections que le Rust garde sans les lire : leur forme n'est vérifiée qu'ici. */
