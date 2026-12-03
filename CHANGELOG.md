@@ -4,6 +4,16 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.21.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.20.0...v0.21.0) - 2026-12-03
+
+### Nouveautés
+
+- **interface :** ajouter la sous-page Tuiles de l'apparence ([c8a7541](https://github.com/MartinVoron/augmented_pc_deck/commit/c8a7541f1d02221459dc97b5850d51c1abf67091))
+
+### Corrections
+
+- **interface :** corriger l'import de Page dans la spec Tuiles ([c0e073c](https://github.com/MartinVoron/augmented_pc_deck/commit/c0e073c9cc999369e4b310a46d7488402fc49223))
+
 ## [0.20.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.19.2...v0.20.0) - 2026-12-03
 
 ### Nouveautés
