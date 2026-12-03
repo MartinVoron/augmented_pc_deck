@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.20.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.19.2...v0.20.0) - 2026-12-03
+
+### Nouveautés
+
+- **reglages :** copier et lire une image de fond ([f16fc75](https://github.com/MartinVoron/augmented_pc_deck/commit/f16fc759f66b9195e6bb61d88004682025acf6e0))
+- **interface :** personnaliser couleurs et transparence du thème ([63e55c0](https://github.com/MartinVoron/augmented_pc_deck/commit/63e55c0723c0bc810b91a406eda6469ca8eac179))
+
 ## [0.19.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.19.1...v0.19.2) - 2026-12-03
 
 ### Corrections
