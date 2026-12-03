@@ -130,11 +130,26 @@
     white-space: nowrap;
   }
 
+  /* Dans une petite tuile, le bouton passe sur plusieurs lignes au lieu d'être coupé. */
   .empty {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.35rem;
+    max-width: 100%;
+  }
+
+  .empty .add {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+
+  /* Tuile étroite : le texte d'aide se cache, le bouton reste. */
+  @container tile (max-width: 10rem) {
+    .empty p {
+      display: none;
+    }
   }
 
   .empty p {

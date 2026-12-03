@@ -15,8 +15,6 @@
   import { DOCK_EDGE_LABELS, type RailEdge } from "../dock";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
 
-  let { title = "Augmented PC Deck" }: { title?: string } = $props();
-
   function close() {
     try {
       getCurrentWindow()
@@ -45,7 +43,7 @@
 </script>
 
 <header class="titlebar" data-tauri-drag-region>
-  <span class="title" data-tauri-drag-region>{title}</span>
+  <span class="grow" data-tauri-drag-region></span>
   <div class="dots">
     <button
       type="button"
@@ -110,12 +108,7 @@
     outline-offset: 2px;
   }
 
-  .title {
+  .grow {
     flex: 1;
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 </style>

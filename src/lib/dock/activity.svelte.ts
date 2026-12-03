@@ -6,7 +6,10 @@ import { listRuns, onTimersChanged, type TimerRun, type TimerRuns } from "../mod
 import { poll } from "../polling";
 
 export type Activity =
-  { kind: "music"; track: NowPlaying } | { kind: "timer"; run: TimerRun } | null;
+  | { kind: "music"; track: NowPlaying }
+  | { kind: "timer"; run: TimerRun }
+  | { kind: "stopwatch"; tileId: string }
+  | null;
 
 /** Intervalle de lecture du morceau en cours. */
 const MUSIC_POLL_MS = 2000;
@@ -19,13 +22,14 @@ export const PAUSE_GRACE_MS = 2 * 60 * 1000;
 
 /**
  * Choisit l'activité à montrer : un morceau en lecture d'abord (ou mis en pause
- * depuis peu, si `keepPaused`), sinon le minuteur en marche qui finit le plus tôt,
- * sinon rien.
+ * depuis peu, si `keepPaused`), puis le minuteur en marche qui finit le plus tôt,
+ * sinon le chronomètre en marche (tuile `stopwatchTile`), sinon rien.
  */
 export function pickActivity(
   track: NowPlaying | null,
   runs: TimerRuns,
   keepPaused = false,
+  stopwatchTile: string | null = null,
 ): Activity {
   if (track?.status === "playing" || (keepPaused && track?.status === "paused")) {
     return { kind: "music", track };
@@ -33,7 +37,8 @@ export function pickActivity(
   const running = Object.values(runs)
     .filter((run) => run.status === "running" && run.endsAt !== null)
     .sort((a, b) => (a.endsAt ?? 0) - (b.endsAt ?? 0));
-  return running.length > 0 ? { kind: "timer", run: running[0] } : null;
+  if (running.length > 0) return { kind: "timer", run: running[0] };
+  return stopwatchTile ? { kind: "stopwatch", tileId: stopwatchTile } : null;
 }
 
 /**

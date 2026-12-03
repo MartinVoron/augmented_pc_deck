@@ -11,11 +11,13 @@ test.describe("Taille de tuile personnalisée", () => {
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
 
     const clock = page.getByRole("region", { name: "Horloge" });
-    await clock.getByRole("combobox", { name: "Taille de Horloge" }).selectOption("custom");
-    await clock.getByRole("spinbutton", { name: "Largeur de Horloge en cases" }).fill("3");
-    await clock.getByRole("spinbutton", { name: "Largeur de Horloge en cases" }).blur();
-    await clock.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" }).fill("2");
-    await clock.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" }).blur();
+    await clock.getByRole("button", { name: "Réglages de Horloge" }).click();
+    const dialog = page.getByRole("dialog", { name: "Réglages de Horloge" });
+    await dialog.getByRole("combobox", { name: "Taille de Horloge" }).selectOption("custom");
+    await dialog.getByRole("spinbutton", { name: "Largeur de Horloge en cases" }).fill("3");
+    await dialog.getByRole("spinbutton", { name: "Largeur de Horloge en cases" }).blur();
+    await dialog.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" }).fill("2");
+    await dialog.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" }).blur();
 
     await expect
       .poll(async () => {
@@ -23,7 +25,7 @@ test.describe("Taille de tuile personnalisée", () => {
         return pages?.find((p) => p.home)?.tiles.find((t) => t.id === "clock-1")?.size;
       })
       .toBe("3x2");
-    await expect(clock.getByRole("combobox", { name: "Taille de Horloge" })).toHaveValue("custom");
+    await expect(dialog.getByRole("combobox", { name: "Taille de Horloge" })).toHaveValue("custom");
 
     // Hors édition, la tuile couvre 3 × 2 cases : alignée sur la grille.
     await page.reload();
@@ -51,13 +53,15 @@ test.describe("Taille de tuile personnalisée", () => {
 
     // Encoche au format Petit : une seule rangée de cases.
     const clock = page.getByRole("region", { name: "Horloge" });
-    await clock.getByRole("combobox", { name: "Taille de Horloge" }).selectOption("custom");
-    const height = clock.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" });
+    await clock.getByRole("button", { name: "Réglages de Horloge" }).click();
+    const dialog = page.getByRole("dialog", { name: "Réglages de Horloge" });
+    await dialog.getByRole("combobox", { name: "Taille de Horloge" }).selectOption("custom");
+    const height = dialog.getByRole("spinbutton", { name: "Hauteur de Horloge en cases" });
     await expect(height).toHaveAttribute("max", "1");
     await height.fill("2");
     await height.blur();
 
-    await expect(clock.getByRole("status")).toHaveText(/ne tient pas dans la page/);
+    await expect(dialog.getByRole("status")).toHaveText(/ne tient pas dans la page/);
     await expect(height).toHaveValue("1");
     // Rien n'est enregistré.
     expect(await savedConfig(page)).toBeUndefined();
