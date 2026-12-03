@@ -102,7 +102,7 @@
         <p class="hint">Rien en attente.</p>
       {:else}
         <ul use:fitItems={(n) => (hidden = n)}>
-          {#each section.items as item (item.url + item.title)}
+          {#each section.items as item, i (i)}
             <li>
               <button type="button" class="item" onclick={() => open(item.url)}>
                 <span class="title">{item.title}</span>

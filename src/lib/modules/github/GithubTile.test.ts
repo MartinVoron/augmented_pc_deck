@@ -95,6 +95,30 @@ describe("GithubTile", () => {
     });
   });
 
+  it("affiche deux notifications identiques sans erreur de clé", async () => {
+    // Deux commits du même dépôt au même titre : même adresse de dépôt, même titre.
+    const commit = {
+      title: "Mettre à jour le README",
+      repo: "o/r",
+      number: null,
+      url: "https://github.com/o/r",
+      updatedAt: "2026-11-26T10:00:00Z",
+      kind: "commit",
+      reason: "subscribed",
+    };
+    backend = useFakeBackend({
+      github_activity: {
+        ...activity,
+        notifications: { items: [commit, { ...commit }], total: 2, error: null },
+      },
+    });
+    render(GithubTile, { tile: tile("1x2") });
+
+    await fireEvent.click(await screen.findByRole("button", { name: /Notifications non lues/ }));
+
+    expect(screen.getAllByText("Mettre à jour le README")).toHaveLength(2);
+  });
+
   it("montre l'erreur d'une seule liste sans cacher les autres", async () => {
     render(GithubTile, { tile: tile("2x2") });
 
