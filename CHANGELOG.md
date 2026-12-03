@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.19.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.19.0...v0.19.1) - 2026-12-03
+
+### Corrections
+
+- **interface :** attendre l'ancrage avant d'appliquer le format ([388996a](https://github.com/MartinVoron/augmented_pc_deck/commit/388996aa4daee0db2c6eb6a114f93f4c5b3d6b03))
+- **tauri :** garder la fenetre ancree redimensionnable ([617d84c](https://github.com/MartinVoron/augmented_pc_deck/commit/617d84cd5129966ad11f9bc87d832c7309568b4e))
+
 ## [0.19.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.18.1...v0.19.0) - 2026-12-02
 
 ### Nouveautés
