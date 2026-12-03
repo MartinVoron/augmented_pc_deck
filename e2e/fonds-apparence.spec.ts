@@ -75,10 +75,13 @@ test.describe("Apparence : fond image ou vidéo", () => {
 
     const opacity = page.getByLabel("Transparence du fond");
     await opacity.focus();
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
-    await expect
-      .poll(async () => (await savedConfig(page))?.appearance?.custom?.backgroundOpacity)
-      .toBe(80);
+    // Chaque flèche enregistre la valeur : on attend chaque enregistrement avant la suivante.
+    for (const value of [95, 90, 85, 80]) {
+      await page.keyboard.press("ArrowLeft");
+      await expect
+        .poll(async () => (await savedConfig(page))?.appearance?.custom?.backgroundOpacity)
+        .toBe(value);
+    }
     await expect
       .poll(() => page.locator("html").evaluate((el) => el.style.getPropertyValue("--app-bg")))
       .toContain("linear-gradient(rgb(10 11 14 / 0.2)");
