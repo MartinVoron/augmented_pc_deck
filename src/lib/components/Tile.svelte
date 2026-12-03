@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import type { TileStyle } from "../appearance";
+  import type { TextColors, TileStyle } from "../appearance";
   import { tileSpan, type TileAccent, type TileSize } from "../grid/types";
   import { STAGGER_MAX } from "../motion";
   import TileBoundary from "./TileBoundary.svelte";
@@ -22,6 +22,8 @@
     icon?: Component<{ size?: number | string }>;
     /** Fond propre à la tuile (couleur ou transparence) ; absent : celui du thème. */
     fill?: string;
+    /** Couleurs du texte sur ce fond, si le fond est personnalisé ; absentes : celles du thème. */
+    text?: TextColors;
     /** Style de la tuile : celui du thème, à plat ou en relief. */
     variant?: TileStyle;
     /** Affiche l'en-tête (icône + titre) : seulement en mode édition. */
@@ -36,6 +38,7 @@
     size = "1x1",
     accent = "accent",
     fill,
+    text,
     variant = "theme",
     icon: Icon,
     showHeader = false,
@@ -54,6 +57,9 @@
   data-style={variant}
   style:--i={Math.min(order, STAGGER_MAX)}
   style:--tile-fill={fill}
+  style:--color-text={text?.text}
+  style:--color-text-muted={text?.muted}
+  style:--tile-title-color={text?.muted}
   style:grid-column="span {span.columns}"
   style:grid-row="span {span.rows}"
   style:--tile-family="var(--color-{accent})"

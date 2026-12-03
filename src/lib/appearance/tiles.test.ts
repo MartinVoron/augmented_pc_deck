@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeTilesLook, tileFill } from ".";
+import { sanitizeTilesLook, tileFill, tileText } from ".";
 import { sanitizeTiles } from "../grid/layout";
 
 describe("réglages des tuiles", () => {
@@ -40,5 +40,22 @@ describe("réglages des tuiles", () => {
     ]);
     expect(valid.color).toBe("#ff8800");
     expect(invalid.color).toBeUndefined();
+  });
+});
+
+describe("texte des tuiles", () => {
+  it("garde le texte du thème sans fond personnalisé", () => {
+    expect(tileText({}, undefined, "dark")).toBeUndefined();
+  });
+
+  it("passe le texte en foncé sur une couleur claire, en clair sur une couleur sombre", () => {
+    const opaque = { opacity: 100, app: "theme", notchPage: "theme" } as const;
+    expect(tileText({ color: "#ffe066" }, opaque, "dark")?.text).toBe("#101218");
+    expect(tileText({ color: "#1d3557" }, opaque, "light")?.text).toBe("#f5f5f7");
+  });
+
+  it("tient compte de la transparence sur le fond du thème", () => {
+    const faint = { opacity: 10, app: "theme", notchPage: "theme" } as const;
+    expect(tileText({ color: "#ffffff" }, faint, "dark")?.text).toBe("#f5f5f7");
   });
 });

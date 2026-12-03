@@ -15,7 +15,7 @@
     resizeTile,
     sanitizePages,
   } from "../grid/layout";
-  import { appliedAppearance, sanitizeAppearance, tileFill } from "../appearance";
+  import { appliedAppearance, sanitizeAppearance, tileFill, tileText } from "../appearance";
   import { system } from "../appearance/state.svelte";
   import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
   import { notchBand, notchShape, tilesFit, type GridShape } from "../grid/sizes";
@@ -175,6 +175,7 @@
       order={index}
       accent={TILES[tile.kind].accent}
       fill={tileFill(tile, tilesLook, theme)}
+      text={tileText(tile, tilesLook, theme)}
       {variant}
       icon={TILES[tile.kind].icon}
       showHeader={editing}

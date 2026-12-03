@@ -2,7 +2,7 @@
   Composants « touches en relief », partagés par toute l'interface (voir DESIGN.md).
   Les couleurs et les ombres viennent des variables de theme.css (--key-*, --groove-*).
 
-  - .key : touche bombée qui s'enfonce de --key-press au clic.
+  - .key : touche bombée qui s'enfonce de --key-press au clic ; texte --key-fg (voir theme.css).
     .key.primary : petit voyant d'accent. .key.danger : texte rouge.
     .key.round : touche ronde de 44 px, icône d'accent (lecture, démarrer).
     .key.small : touche basse dans une tuile ; sa zone de clic garde 44 px.
@@ -24,7 +24,7 @@
   border-radius: var(--key-radius);
   background: var(--key-bg);
   box-shadow: var(--key-shadow);
-  color: var(--color-text);
+  color: var(--key-fg);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
@@ -61,7 +61,7 @@
 }
 
 .key[aria-pressed="true"] {
-  color: var(--color-accent);
+  color: var(--key-selected-fg, var(--color-accent));
 }
 
 .key:focus-visible {
