@@ -10,7 +10,7 @@ Toute l'application en images, écran par écran. Pour l'installer, voir le
 Sommaire :
 
 1. [Le tableau de bord](#1-le-tableau-de-bord)
-2. [Trois thèmes](#2-trois-thèmes)
+2. [Apparence](#2-apparence)
 3. [Pages et rail](#3-pages-et-rail)
 4. [Les tuiles](#4-les-tuiles)
 5. [L'encoche au bord de l'écran](#5-lencoche-au-bord-de-lécran)
@@ -26,10 +26,12 @@ ronds pour réduire, agrandir et fermer.
 
 ![Page d'accueil au thème Verre macOS](images/accueil.png)
 
-## 2. Trois thèmes
+## 2. Apparence
 
-Verre macOS (au-dessus), Sombre et Clair. « Comme Windows » choisit entre Sombre et Clair
-d'après le réglage du système.
+Trois thèmes : Verre macOS (au-dessus), Sombre et Clair. « Comme Windows » choisit entre
+Sombre et Clair d'après le réglage du système. Les sous-pages **Tuiles** et **Boutons**
+ajoutent des réglages par-dessus le thème, et les **préréglages** gardent un ensemble de
+réglages sous un nom.
 
 ![Thème Sombre](images/theme-sombre.png)
 
@@ -117,6 +119,12 @@ repliée, puis le lancement à l'ouverture de la session.
 **Apparence** : le thème et le flou des tuiles du thème Verre macOS.
 
 ![Paramètres d'apparence](images/parametres-apparence.png)
+
+Les sous-pages Tuiles et Boutons, puis les préréglages.
+
+![Sous-page Tuiles](images/parametres-apparence-tuiles.png)
+
+![Sous-page Boutons](images/parametres-apparence-boutons.png)
 
 ## 7. Comptes connectés
 

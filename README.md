@@ -63,13 +63,20 @@ bouton « Réessayer ».
 - La **Page notch** est la page affichée dans l'encoche (voir plus bas). Elle se garnit
   comme les autres, depuis la fenêtre normale.
 
-### Trois thèmes
+### Apparence
 
 ![Page d'accueil au thème Verre macOS](docs/images/accueil.png)
 
-Paramètres > Apparence propose **Verre macOS** (tuiles en verre dépoli, flou réglable de
-0 à 100 %), **Sombre** et **Clair**. « Comme Windows » choisit tout seul entre Sombre et
-Clair d'après le réglage du système.
+Paramètres > Apparence a trois sous-pages :
+
+- **Thème** : **Verre macOS** (tuiles en verre dépoli, flou réglable de 0 à 100 %),
+  **Sombre** et **Clair**. « Comme Windows » choisit tout seul entre Sombre et Clair
+  d'après le réglage du système.
+- **Tuiles** et **Boutons** : des réglages par-dessus le thème (couleurs, transparence).
+  Le texte reste lisible sur toute couleur choisie. **Défaut** ou **Réinitialiser**
+  revient au thème d'origine.
+- **Préréglages**, sous les sous-pages : enregistrer les réglages actuels sous un nom,
+  les appliquer, les renommer, les supprimer, ou les exporter et importer en fichier.
 
 ### Formats de taille
 
@@ -110,9 +117,12 @@ l'encoche d'un MacBook ou la Dynamic Island d'un iPhone.
   la souris collée à un bord, ou choisir le bord dans Paramètres > Général > Encoche.
 - **Repliée**, c'est une petite encoche noire, avec le logo ou entièrement noire (réglage
   « Encoche repliée »), toujours au premier plan. Elle montre ce qui se passe : la
-  pochette du morceau en cours ou le temps restant d'un minuteur.
+  pochette du morceau en cours ou le temps restant d'un minuteur. Un trait fait le tour
+  de l'encoche et suit la progression du morceau, dans une couleur propre à la source
+  (vert par défaut).
 - **Au survol** de la souris, elle s'ouvre avec un ressort et montre seulement la
-  **Page notch**, sans rail. Elle se replie quand la souris s'en va.
+  **Page notch**, sans rail, avec les boutons de lecture et de pause du morceau. Elle se
+  replie quand la souris s'en va.
 - **Échap** la replie tout de suite ; elle ne se rouvre qu'une fois la souris sortie puis
   revenue.
 - **Raccourci global** (Ctrl+Alt+Espace par défaut, à changer ou couper dans
