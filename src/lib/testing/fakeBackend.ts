@@ -202,6 +202,12 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
       disks: [{ name: "C:", used: 412 * 1024 ** 3, total: 1000 * 1024 ** 3 }],
     },
     processes_list: [],
+    graphs_gpu: {
+      name: "NVIDIA GeForce RTX 3060",
+      usage: 45,
+      memoryUsed: 2 * 1024 ** 3,
+      memoryTotal: 12 * 1024 ** 3,
+    },
     timers_list: {},
     launcher_icon: null,
     window_autostart_get: false,

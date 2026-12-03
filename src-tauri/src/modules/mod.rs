@@ -10,6 +10,7 @@ pub mod app;
 pub mod claude;
 pub mod github;
 pub mod gmail;
+pub mod graphs;
 pub mod launcher;
 pub mod music;
 pub mod processes;

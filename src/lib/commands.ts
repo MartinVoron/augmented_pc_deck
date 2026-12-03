@@ -6,6 +6,7 @@ import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
 import type { GithubAccount, GithubActivity } from "./modules/github";
 import type { GmailAccount, Inbox } from "./modules/gmail";
 import type { MusicAction, NowPlaying } from "./modules/music";
+import type { GpuUsage } from "./modules/graphs";
 import type { ProcessInfo, Usage } from "./modules/processes";
 import type { Config, Section } from "./modules/settings";
 import type { TimerAlert, TimerRun, TimerRuns } from "./modules/timers";
@@ -51,6 +52,7 @@ export const COMMANDS = {
   processes_usage: command<None, Usage>(),
   processes_list: command<None, ProcessInfo[]>(),
   processes_kill: command<{ pid: number; name: string }, void>(),
+  graphs_gpu: command<None, GpuUsage | null>(),
 
   timers_list: command<None, TimerRuns>(),
   timers_start: command<
