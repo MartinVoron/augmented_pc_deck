@@ -6,9 +6,9 @@ test.describe("Rail en icônes colorées", () => {
     await page.setViewportSize({ width: 1200, height: 760 });
     await page.goto("/");
 
-    // Pas de nom en haut à gauche, ni en bas : seulement la version pour le pied de page.
+    // Ni nom ni version à l'écran.
     await expect(page.getByText("Augmented PC Deck")).toHaveCount(0);
-    await expect(page.getByText("0.1.0", { exact: true })).toBeVisible();
+    await expect(page.getByText("0.1.0", { exact: true })).toHaveCount(0);
 
     // Rail fin : la largeur d'une icône, et les noms des pages ne s'affichent pas.
     const rail = page.getByRole("navigation", { name: "Pages" });
