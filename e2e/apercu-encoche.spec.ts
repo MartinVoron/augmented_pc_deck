@@ -100,7 +100,12 @@ test("le trait de progression suit le bord choisi dans l'aperçu", async ({ page
     const boxes = await island.evaluate((el) => {
       const box = (e: Element) => {
         const b = e.getBoundingClientRect();
-        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) };
+        return {
+          x: Math.round(b.x),
+          y: Math.round(b.y),
+          w: Math.round(b.width),
+          h: Math.round(b.height),
+        };
       };
       return { svg: box(el.querySelector("svg.progress")!), body: box(el.querySelector(".body")!) };
     });
