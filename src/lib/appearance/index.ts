@@ -102,6 +102,38 @@ const TILE_BASE: Record<AppliedTheme, string> = {
   light: "#ffffff",
 };
 
+/** Couleurs du texte posé sur un fond : principale et atténuée. */
+export interface TextColors {
+  text: string;
+  muted: string;
+}
+
+const LIGHT_INK: TextColors = { text: "#f5f5f7", muted: "rgb(245 245 247 / 70%)" };
+const DARK_INK: TextColors = { text: "#101218", muted: "rgb(16 18 24 / 70%)" };
+
+function channels(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
+/** Luminance relative (WCAG) d'une couleur à trois composantes de 0 à 255. */
+function luminance([r, g, b]: number[]): number {
+  const [lr, lg, lb] = [r, g, b].map((value) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+/**
+ * Texte lisible sur une couleur `#rrggbb` affichée à `opacity` % au-dessus de `backdrop` :
+ * clair sur fond sombre, foncé sur fond clair.
+ */
+export function readableText(color: string, opacity = 100, backdrop = "#000000"): TextColors {
+  const alpha = Math.min(100, Math.max(0, opacity)) / 100;
+  const shown = channels(color).map((c, i) => c * alpha + channels(backdrop)[i] * (1 - alpha));
+  return luminance(shown) > 0.18 ? DARK_INK : LIGHT_INK;
+}
+
 /** Couleur de base d'une tuile, pour le sélecteur de couleur. */
 export function tileBaseColor(theme: AppliedTheme): string {
   return TILE_BASE[theme];
@@ -169,6 +201,8 @@ function isButtonDefault(look: ButtonLook): boolean {
 const KEY_VARS = [
   "--key-bg",
   "--key-bg-hover",
+  "--key-fg",
+  "--key-selected-fg",
   "--key-border",
   "--key-shadow",
   "--key-shadow-pressed",
@@ -186,6 +220,10 @@ export function buttonVars(look: ButtonLook | undefined): Record<string, string>
   if (look.color) {
     vars["--key-bg"] = look.color;
     vars["--key-bg-hover"] = `color-mix(in srgb, ${look.color} 85%, white)`;
+    const ink = readableText(look.color);
+    vars["--key-fg"] = ink.text;
+    // Sur un fond clair, le bouton sélectionné passe en foncé (l'accent y serait illisible).
+    if (ink.text === DARK_INK.text) vars["--key-selected-fg"] = ink.text;
   }
   if (look.style === "flat") {
     vars["--key-border"] = "transparent";
@@ -217,6 +255,20 @@ export function tileFill(
   const opacity = look?.opacity ?? 100;
   if (tile.color === undefined && opacity >= 100) return undefined;
   return surfaceFill({ color: tile.color, opacity }, TILE_BASE[theme]);
+}
+
+/**
+ * Couleurs du texte d'une tuile au fond personnalisé (couleur propre ou transparence) ;
+ * `undefined` laisse le texte du thème.
+ */
+export function tileText(
+  tile: { color?: string },
+  look: TilesLook | undefined,
+  theme: AppliedTheme,
+): TextColors | undefined {
+  const opacity = look?.opacity ?? 100;
+  if (tile.color === undefined && opacity >= 100) return undefined;
+  return readableText(tile.color ?? TILE_BASE[theme], opacity, THEME_BASE[theme]);
 }
 
 /** Une zone est personnalisée si elle a une couleur ou n'est pas tout à fait opaque. */
@@ -370,8 +422,13 @@ function applyLook(root: HTMLElement, theme: AppliedTheme, look: Look): void {
     const fill = surfaceFill(app, zoneBase("app", theme));
     const image = backdrop ? `url("${backdrop}") center / cover no-repeat, ` : "";
     root.style.setProperty("--app-bg", `${image}${fill}`);
+    const ink = readableText(app.color ?? zoneBase("app", theme), app.opacity, THEME_BASE[theme]);
+    root.style.setProperty("--color-text", ink.text);
+    root.style.setProperty("--color-text-muted", ink.muted);
   } else {
     root.style.removeProperty("--app-bg");
+    root.style.removeProperty("--color-text");
+    root.style.removeProperty("--color-text-muted");
   }
   setZoneFill(root, "--notch-fill", custom?.notch ?? DEFAULT_CUSTOMIZATION.notch, "notch", theme);
   setZoneFill(

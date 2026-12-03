@@ -30,6 +30,7 @@ describe("réglages des boutons", () => {
     expect(buttonVars({ style: "theme", color: "#336699" })).toEqual({
       "--key-bg": "#336699",
       "--key-bg-hover": "color-mix(in srgb, #336699 85%, white)",
+      "--key-fg": "#f5f5f7",
     });
     expect(buttonVars({ style: "flat" })).toMatchObject({
       "--key-border": "transparent",
@@ -37,5 +38,14 @@ describe("réglages des boutons", () => {
     });
     expect(buttonVars({ style: "relief" })?.["--key-shadow"]).toContain("inset");
     expect(buttonStyle({ style: "flat", color: "#336699" })).toContain("--key-bg: #336699");
+  });
+});
+
+describe("texte des boutons", () => {
+  it("passe le texte en foncé sur un fond clair", () => {
+    expect(buttonVars({ style: "theme", color: "#ffe066" })?.["--key-fg"]).toBe("#101218");
+    expect(buttonStyle({ style: "relief", color: "#1d3557" })).toContain("--key-fg: #f5f5f7");
+    expect(buttonVars({ style: "theme", color: "#ffe066" })?.["--key-selected-fg"]).toBe("#101218");
+    expect(buttonVars({ style: "theme", color: "#1d3557" })?.["--key-selected-fg"]).toBeUndefined();
   });
 });

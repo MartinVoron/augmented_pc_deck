@@ -90,6 +90,7 @@
   /* Touches en relief (keys.css) : bombées, elles s'enfoncent de --key-press au clic */
   --key-bg: linear-gradient(180deg, #23262e, #1a1d23);
   --key-bg-hover: linear-gradient(180deg, #2a2e37, #20232a);
+  --key-fg: #eceef2;
   --key-border: #2f333d;
   --key-shadow: 0 2px 0 #050608, 0 3px 8px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 6%);
   --key-shadow-pressed: 0 0 0 #050608, inset 0 2px 3px rgb(0 0 0 / 45%);
@@ -220,6 +221,7 @@
   --button-bg: rgb(255 255 255 / 10%);
   --key-bg: linear-gradient(180deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 6%));
   --key-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 10%));
+  --key-fg: #fff;
   --key-border: rgb(255 255 255 / 14%);
   --key-shadow:
     0 2px 0 rgb(0 0 0 / 45%), 0 4px 10px rgb(0 0 0 / 30%), inset 0 1px 0 rgb(255 255 255 / 18%);
@@ -271,6 +273,7 @@
   --button-bg: var(--color-surface);
   --key-bg: linear-gradient(180deg, #ffffff, #f1f3f6);
   --key-bg-hover: linear-gradient(180deg, #ffffff, #e9ecf1);
+  --key-fg: #101218;
   --key-border: #d3d8e0;
   --key-shadow: 0 2px 0 #c3c9d3, 0 3px 6px rgb(16 24 40 / 10%), inset 0 1px 0 #fff;
   --key-shadow-pressed: 0 0 0 #c3c9d3, inset 0 2px 3px rgb(16 24 40 / 15%);

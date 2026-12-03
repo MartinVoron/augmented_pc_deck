@@ -90,8 +90,7 @@
     </div>
   {/each}
   <p class="hint">
-    Une couleur remplace le fond des boutons. Le texte garde sa couleur : choisissez un fond
-    contrasté.
+    Une couleur remplace le fond des boutons. Le texte s'adapte pour rester lisible.
   </p>
 
   <div class="reset">
@@ -133,7 +132,7 @@
 
   .segment .selected {
     border-color: var(--color-accent);
-    color: var(--color-accent);
+    color: var(--key-selected-fg, var(--color-accent));
   }
 
   input[type="color"] {
