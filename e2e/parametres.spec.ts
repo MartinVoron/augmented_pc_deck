@@ -60,3 +60,26 @@ test.describe("Paramètres", () => {
     await expect(page.getByRole("region", { name: "Gmail" })).toContainText("moi@example.com");
   });
 });
+
+test.describe("Paramètres : menu fixe au défilement", () => {
+  test.use({ viewport: { width: 900, height: 480 } });
+
+  test("le menu des sections ne bouge pas quand le contenu défile", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
+    await page.getByRole("button", { name: "Apparence" }).click();
+
+    const navItem = page
+      .getByRole("navigation", { name: "Sections des paramètres" })
+      .getByRole("button", { name: "Général" });
+    const title = page.getByRole("heading", { name: "Apparence", level: 2 });
+    const navBefore = await navItem.boundingBox();
+    const titleBefore = await title.boundingBox();
+
+    await page.getByRole("heading", { name: "Apparence", level: 2 }).hover();
+    await page.mouse.wheel(0, 1000);
+
+    await expect.poll(async () => (await title.boundingBox())?.y).not.toBe(titleBefore?.y);
+    expect((await navItem.boundingBox())?.y).toBe(navBefore?.y);
+  });
+});
