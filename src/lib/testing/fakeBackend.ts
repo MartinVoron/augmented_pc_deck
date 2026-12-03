@@ -222,6 +222,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     launcher_launch: undefined,
     launcher_read_image: "data:image/png;base64,AQID",
     appearance_background_import: "fond-1.png",
+    appearance_background_path: "/fonds/fond-1.webm",
     appearance_background_read: "data:image/png;base64,AQID",
     appearance_background_remove: undefined,
     appearance_background_store: "fond-2.png",
