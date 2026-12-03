@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { savedConfig } from "./tauri-mock";
 
 /** Tuile « Tâches à faire » de l'accueil, visible une fois les paramètres fermés. */
