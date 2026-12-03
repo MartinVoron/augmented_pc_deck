@@ -24,6 +24,22 @@ test.describe("Encoche : média et fond de page", () => {
       .toBeUndefined();
   });
 
+  test("un préréglage garde une copie du média de l'encoche", async ({ page }) => {
+    await pick(page, "Image ou vidéo de l'encoche…", "/tmp/logo.png");
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchMedia)
+      .toBe("fond-1.png");
+
+    await page.getByRole("textbox", { name: "Nom du préréglage" }).fill("Logo");
+    await page.getByRole("button", { name: "Enregistrer les réglages actuels" }).click();
+    await expect
+      .poll(
+        async () =>
+          (await savedConfig(page))?.appearancePresets?.[0]?.appearance.custom?.notchMedia,
+      )
+      .toBe("fond-2.png");
+  });
+
   test.describe("vidéo de fond de page", () => {
     test.use({ tauri: { appearance_background_import: "fond-4.webm" } });
 

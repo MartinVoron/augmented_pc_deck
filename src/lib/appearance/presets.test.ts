@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { customize } from ".";
 import {
   nameTaken,
   parsePresetFile,
@@ -6,7 +7,10 @@ import {
   sanitizePresets,
   uniqueName,
   withBackground,
+  withMedia,
   withoutBackground,
+  withoutMedia,
+  mediaNames,
 } from "./presets";
 import { DEFAULT_APPEARANCE, type AppearanceSettings } from ".";
 
@@ -52,12 +56,12 @@ describe("préréglages d'apparence", () => {
   });
 
   it("exporte sans nom de fichier local et réimporte l'image en data URL", () => {
-    const content = presetFile("Nuit", custom, "data:image/png;base64,AQID");
+    const content = presetFile("Nuit", custom, { background: "data:image/png;base64,AQID" });
     expect(content).not.toContain("fond-1.png");
 
     const parsed = parsePresetFile(content);
     expect(parsed.name).toBe("Nuit");
-    expect(parsed.background).toBe("data:image/png;base64,AQID");
+    expect(parsed.media.background).toBe("data:image/png;base64,AQID");
     expect(parsed.appearance.custom?.background).toBeUndefined();
     expect(parsed.appearance.custom?.buttons?.app).toEqual({ style: "flat", color: "#abcdef" });
     expect(parsed.appearance.theme).toBe("light");
@@ -77,7 +81,45 @@ describe("préréglages d'apparence", () => {
       appearance: {},
       background: "<script>",
     });
-    expect(parsePresetFile(text).background).toBeUndefined();
+    expect(parsePresetFile(text).media.background).toBeUndefined();
+  });
+
+  it("exporte et réimporte chaque média : fond, vidéo de fond, page et logo de l'encoche", () => {
+    const withMedia = customize(custom, (next) => {
+      next.background = "fond-1.webm";
+      next.notchPageBackground = "fond-2.mp4";
+      next.notchMedia = "fond-3.png";
+    });
+    const parsed = parsePresetFile(
+      presetFile("Tout", withMedia, {
+        background: "data:video/webm;base64,AQID",
+        notchPageBackground: "data:video/mp4;base64,AQID",
+        notchMedia: "data:image/png;base64,AQID",
+      }),
+    );
+    expect(parsed.media).toEqual({
+      background: "data:video/webm;base64,AQID",
+      notchPageBackground: "data:video/mp4;base64,AQID",
+      notchMedia: "data:image/png;base64,AQID",
+    });
+    expect(withoutMedia(parsed.appearance).custom?.notchMedia).toBeUndefined();
+  });
+
+  it("lit un fichier de la version 1, qui ne porte que le fond", () => {
+    const text = JSON.stringify({
+      format: "augmented-pc-deck/apparence",
+      name: "Ancien",
+      appearance: {},
+      background: "data:image/jpeg;base64,AQID",
+    });
+    expect(parsePresetFile(text).media).toEqual({ background: "data:image/jpeg;base64,AQID" });
+  });
+
+  it("pose les fichiers copiés et retire ceux qui manquent", () => {
+    const copied = withMedia(custom, { notchMedia: "fond-7.png" });
+    expect(copied.custom?.notchMedia).toBe("fond-7.png");
+    expect(copied.custom?.background).toBeUndefined();
+    expect(mediaNames(copied)).toEqual({ notchMedia: "fond-7.png" });
   });
 
   it("pose et retire l'image de fond sans toucher au reste", () => {
