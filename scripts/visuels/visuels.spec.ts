@@ -65,8 +65,6 @@ test("pages", async ({ page }) => {
 /** Fond d'écran factice derrière l'encoche (la fenêtre ancrée est transparente). */
 const DESKTOP = `html, body { background: radial-gradient(circle at 20% 30%, #3b4f8f, transparent 55%),
   radial-gradient(circle at 80% 70%, #1f7a7a, transparent 50%), #14182b !important; }`;
-/** Sous Playwright, le ressort n'avance pas : on pose l'encoche ouverte à sa taille finale. */
-const OPENED = `.island { width: var(--panel-width) !important; height: var(--panel-height) !important; }`;
 
 for (const edge of ["top", "left"] as const) {
   test.describe(`encoche ${edge}`, () => {
@@ -78,10 +76,8 @@ for (const edge of ["top", "left"] as const) {
       await page.goto("/");
       await page.addStyleTag({ content: DESKTOP });
       await page.waitForTimeout(1500);
-      const opened = await page.addStyleTag({ content: OPENED });
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${OUT}/encoche-${edge}-ouverte.png` });
-      await opened.evaluate((style) => (style as Element).remove());
       await emitTauriEvent(page, "dock-state", { edge, expanded: false, refused: false });
       await page.waitForTimeout(1000);
       await page.screenshot({
@@ -228,7 +224,6 @@ test.describe("vidéo", () => {
     await emitTauriEvent(page, "dock-state", { edge: "top", expanded: false, refused: false });
     await pause(1000);
     await emitTauriEvent(page, "dock-state", { edge: "top", expanded: true, refused: false });
-    await page.addStyleTag({ content: OPENED });
     await pause(1500);
     const video = page.video();
     await context.close();
