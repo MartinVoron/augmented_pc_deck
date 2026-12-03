@@ -4,6 +4,14 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.23.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.2...v0.23.0) - 2026-12-03
+
+### Nouveautés
+
+- **processus :** mesurer le GPU avec nvidia-smi ([6c7acbd](https://github.com/MartinVoron/augmented_pc_deck/commit/6c7acbd0ef3c7dbd93d268c94435d7a139f2e256))
+- **interface :** tuile Graphiques système en temps réel ([9264707](https://github.com/MartinVoron/augmented_pc_deck/commit/92647071ec308b26ab74778e12af2a105b3e5f4f))
+- **interface :** choisir les mesures d'une tuile Graphiques ([fe0bc6b](https://github.com/MartinVoron/augmented_pc_deck/commit/fe0bc6bc9967cf17f6f17faeec0f3480feb1bfc7))
+
 ## [0.22.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.1...v0.22.2) - 2026-12-03
 
 ### Corrections
