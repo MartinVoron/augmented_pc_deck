@@ -1,6 +1,6 @@
 <!--
   Contenu de l'encoche repliée, comme boring.notch : la pochette et le titre du morceau
-  en cours, ou seulement le temps restant du minuteur ou du chronomètre qui tourne, centré.
+  en cours, ou le nom et le temps restant du minuteur (ou du chronomètre) qui tourne.
   Au bout, la place du bouton lecture/pause, posé par DockedView (un bouton ne peut pas être
   dans un autre). Sur les bords gauche et droit (encoche debout), seuls les symboles s'affichent.
 -->
@@ -22,12 +22,7 @@
   });
 </script>
 
-<div
-  class="activity"
-  class:vertical
-  class:countdown={activity.kind !== "music"}
-  data-kind={activity.kind}
->
+<div class="activity" class:vertical data-kind={activity.kind}>
   {#if activity.kind === "music"}
     {#if activity.track.thumbnail}
       <img class="art" src={activity.track.thumbnail} alt="" width="20" height="20" />
@@ -41,10 +36,16 @@
     {/if}
     <span class="control-slot" aria-hidden="true"></span>
   {:else if activity.kind === "timer"}
+    {#if !vertical}
+      <span class="label">{activity.run.name}</span>
+    {/if}
     <span class="time" role="timer" aria-label="{activity.run.name} : temps restant">
       {formatDuration(remainingMs(activity.run, activity.run.durationMs, now))}
     </span>
   {:else}
+    {#if !vertical}
+      <span class="label">Chrono</span>
+    {/if}
     <span class="time" role="timer" aria-label="Temps du chronomètre">
       {formatStopwatch(stopwatch?.elapsed(now) ?? 0)}
     </span>
@@ -61,11 +62,6 @@
     padding: 0 var(--notch-inset, 12px);
     color: #f5f5f7;
     font-size: 0.75rem;
-  }
-
-  /* Minuteur et chronomètre : seul le décompte, au milieu de l'encoche. */
-  .activity.countdown {
-    justify-content: center;
   }
 
   .activity.vertical {

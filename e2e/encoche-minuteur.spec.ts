@@ -1,4 +1,4 @@
-// Encoche repliée : minuteur en marche réduit à son décompte, centré (#278).
+// Encoche repliée : minuteur en marche avec son nom et son décompte, sans icône (#278).
 import type { TimerRuns } from "../src/lib/modules/timers";
 import { expect, test } from "./fixtures";
 
@@ -21,16 +21,18 @@ test.describe("Encoche repliée avec un minuteur", () => {
     },
   });
 
-  test("n'affiche que le décompte, au milieu de l'encoche", async ({ page }) => {
+  test("montre le nom et le décompte, sans icône", async ({ page }) => {
     await page.goto("/");
     const notch = page.getByRole("button", { name: "Ouvrir l'application" });
     const time = notch.getByRole("timer", { name: "Thé : temps restant" });
     await expect(time).toBeVisible();
-    await expect(notch.locator(".timer-icon, .label")).toHaveCount(0);
+    await expect(notch.locator(".timer-icon")).toHaveCount(0);
+    await expect(notch.locator(".label")).toHaveText("Thé");
 
-    const n = (await notch.boundingBox())!;
+    // Le nom à gauche, le décompte à droite.
+    const label = (await notch.locator(".label").boundingBox())!;
     const t = (await time.boundingBox())!;
-    expect(Math.abs(t.x + t.width / 2 - (n.x + n.width / 2))).toBeLessThan(4);
+    expect(label.x).toBeLessThan(t.x);
     await notch.screenshot({ path: "/home/user/scratch/notch-minuteur.png" });
   });
 });

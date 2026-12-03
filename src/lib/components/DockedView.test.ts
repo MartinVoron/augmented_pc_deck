@@ -188,7 +188,7 @@ describe("DockedView", () => {
     expect(timer.textContent?.trim()).toMatch(/^2:0[4-6]$/);
   });
 
-  it("n'affiche que le décompte du minuteur, sans icône ni nom, au milieu de l'encoche", async () => {
+  it("montre le nom du minuteur et son décompte, sans icône, dans l'encoche", async () => {
     await start({
       timers_list: {
         "t:1": {
@@ -203,7 +203,8 @@ describe("DockedView", () => {
     render(DockedView);
 
     await screen.findByRole("timer", { name: "Thé : temps restant" });
-    expect(root().querySelector(".timer-icon, .label")).toBeNull();
+    expect(root().querySelector(".timer-icon")).toBeNull();
+    expect(root().querySelector(".label")?.textContent).toBe("Thé");
   });
 
   it("montre le chronomètre qui tourne dans l'encoche repliée", async () => {
