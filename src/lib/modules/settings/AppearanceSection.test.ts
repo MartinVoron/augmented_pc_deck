@@ -147,7 +147,7 @@ describe("AppearanceSection", () => {
     vi.mocked(open).mockResolvedValue("C:/Images/fond.png");
     render(AppearanceSection);
 
-    await fireEvent.click(screen.getByRole("button", { name: "Choisir une image…" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Choisir une image ou une vidéo…" }));
     await vi.waitFor(() => expect(savedAppearance()?.custom?.background).toBe("fond-1.png"));
     expect(backend.callsTo("appearance_background_import")).toEqual([
       { path: "C:/Images/fond.png" },

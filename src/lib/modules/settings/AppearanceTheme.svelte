@@ -8,12 +8,20 @@
     sanitizeAppearance,
     THEME_LABELS,
     zoneBase,
+    zoneInk,
     type AppearanceSettings,
     type Customization,
     type Theme,
     type Zone,
   } from "../../appearance";
-  import { backdrop, blurPreview, loadBackdrop, system } from "../../appearance/state.svelte";
+  import {
+    backdrop,
+    blurPreview,
+    loadBackdrop,
+    loadMedia,
+    system,
+  } from "../../appearance/state.svelte";
+  import MediaLayer from "../../components/MediaLayer.svelte";
   import { settings, updateSettings } from "./state.svelte";
 
   let appearance = $derived(sanitizeAppearance(settings.config?.appearance));
@@ -74,29 +82,46 @@
     return updateSettings((config) => (config.appearance = customize(config.appearance, edit)));
   }
 
-  function changeSurface(zone: Zone, patch: { color?: string | null; opacity?: number }) {
+  function changeSurface(
+    zone: Zone,
+    patch: { color?: string | null; text?: string | null; opacity?: number },
+  ) {
     return changeCustom((next) => {
       const surface = next[zone];
       if (patch.opacity !== undefined) surface.opacity = patch.opacity;
       if (patch.color === null) delete surface.color;
       else if (patch.color !== undefined) surface.color = patch.color;
+      if (patch.text === null) delete surface.text;
+      else if (patch.text !== undefined) surface.text = patch.text;
     });
   }
 
-  /** Remet une zone à sa couleur et son opacité du thème. */
+  /** Remet une zone à sa couleur, son écriture et son opacité du thème. */
   function resetSurface(zone: Zone) {
-    return changeSurface(zone, { color: null, opacity: 100 });
+    return changeSurface(zone, { color: null, text: null, opacity: 100 });
   }
 
-  /** Formats d'image acceptés par le sélecteur (voir background.rs). */
-  const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp"];
+  /** Transparence de l'image ou de la vidéo de fond ; 100 % est la valeur par défaut. */
+  function changeBackgroundOpacity(value: number) {
+    return changeCustom((next) => {
+      if (value >= 100) delete next.backgroundOpacity;
+      else next.backgroundOpacity = value;
+    });
+  }
 
-  /** Choisit une image, la copie dans la configuration et l'applique comme fond. */
+  /** Formats acceptés par le sélecteur : images et vidéos (voir background.rs). */
+  const MEDIA_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "mp4", "webm"];
+
+  /** Choisit une image ou une vidéo, la copie dans la configuration et l'applique comme fond. */
   async function importBackground() {
     const path = await open({
       multiple: false,
-      title: "Choisir une image de fond",
-      filters: [{ name: "Images", extensions: IMAGE_EXTENSIONS }],
+      title: "Choisir une image ou une vidéo de fond",
+      filters: [
+        { name: "Images et vidéos", extensions: MEDIA_EXTENSIONS },
+        { name: "Images", extensions: MEDIA_EXTENSIONS.slice(0, 6) },
+        { name: "Vidéos", extensions: ["mp4", "webm"] },
+      ],
     });
     if (typeof path !== "string") return;
     const name = await call("appearance_background_import", { path });
@@ -106,11 +131,57 @@
     if (previous) await removeCopy(previous);
   }
 
+  /** Champs de personnalisation qui portent une image ou une vidéo copiée. */
+  type MediaField = "notchPageBackground" | "notchMedia";
+
+  /** Choisit une image ou une vidéo pour un champ, la copie et l'applique. */
+  async function pickMedia(field: MediaField) {
+    const path = await open({
+      multiple: false,
+      title: "Choisir une image ou une vidéo",
+      filters: [{ name: "Images et vidéos", extensions: MEDIA_EXTENSIONS }],
+    });
+    if (typeof path !== "string") return;
+    const name = await call("appearance_background_import", { path });
+    const previous = custom?.[field];
+    await changeCustom((next) => (next[field] = name));
+    await loadMedia(name);
+    if (previous) await removeCopy(previous);
+  }
+
+  /** Retire le média d'un champ et son fichier copié, avec sa transparence. */
+  async function removeMedia(field: MediaField) {
+    const name = custom?.[field];
+    if (!name) return;
+    await changeCustom((next) => {
+      delete next[field];
+      delete next[OPACITY_OF[field]];
+    });
+    await removeCopy(name);
+  }
+
+  /** Champ de transparence de chaque média de l'encoche. */
+  const OPACITY_OF = {
+    notchPageBackground: "notchPageBackgroundOpacity",
+    notchMedia: "notchMediaOpacity",
+  } as const;
+
+  /** Règle la transparence d'un média de l'encoche ; 100 % est la valeur par défaut. */
+  function changeMediaOpacity(field: MediaField, value: number) {
+    return changeCustom((next) => {
+      if (value >= 100) delete next[OPACITY_OF[field]];
+      else next[OPACITY_OF[field]] = value;
+    });
+  }
+
   /** Retire l'image de fond et son fichier copié. */
   async function removeBackground() {
     const name = custom?.background;
     if (!name) return;
-    await changeCustom((next) => delete next.background);
+    await changeCustom((next) => {
+      delete next.background;
+      delete next.backgroundOpacity;
+    });
     await removeCopy(name);
   }
 
@@ -126,11 +197,20 @@
   /** Remet toutes les personnalisations de la sous-page à leur valeur par défaut. */
   async function resetAll() {
     const name = custom?.background;
+    const mediaNames = [custom?.notchPageBackground, custom?.notchMedia];
     await changeCustom((next) => {
       for (const { zone } of ZONES) next[zone] = { opacity: 100 };
       delete next.background;
+      delete next.backgroundOpacity;
+      delete next.notchPageBackground;
+      delete next.notchMedia;
+      delete next.notchPageBackgroundOpacity;
+      delete next.notchMediaOpacity;
     });
     if (name) await removeCopy(name);
+    for (const copy of mediaNames) {
+      if (copy) await removeCopy(copy);
+    }
   }
 </script>
 
@@ -165,6 +245,13 @@
         value={surface.color ?? zoneBase(zone, theme)}
         onchange={(event) => changeSurface(zone, { color: event.currentTarget.value })}
       />
+      <input
+        type="color"
+        aria-label="Couleur d'écriture : {label}"
+        title="Couleur d'écriture"
+        value={zoneInk(surface, zone, theme)}
+        onchange={(event) => changeSurface(zone, { text: event.currentTarget.value })}
+      />
       <span class="slider">
         <input
           type="range"
@@ -180,7 +267,9 @@
       <button
         type="button"
         class="key small"
-        disabled={surface.color === undefined && surface.opacity === 100}
+        disabled={surface.color === undefined &&
+          surface.text === undefined &&
+          surface.opacity === 100}
         onclick={() => resetSurface(zone)}
       >
         Défaut
@@ -188,27 +277,126 @@
     </div>
   {/each}
   <p class="hint">
-    Une couleur remplace celle du thème. L'opacité est la transparence de la zone : 0 % la rend
-    invisible. L'encoche garde sa forme ; sa couleur est celle de son fond.
+    Une couleur remplace celle du thème ; la couleur d'écriture (à droite) remplace celle qui se lit
+    sur le fond. L'opacité est la transparence de la zone : 0 % la rend invisible. L'encoche garde
+    sa forme ; sa couleur est celle de son fond.
   </p>
 
   <h3>Image de fond</h3>
   <div class="backdrop">
     {#if backdrop.url}
       <img class="thumb" src={backdrop.url} alt="Aperçu du fond" />
+    {:else if backdrop.video}
+      <video class="thumb" src={backdrop.video} aria-label="Aperçu de la vidéo de fond" muted
+      ></video>
     {:else}
       <span class="thumb empty" aria-hidden="true"></span>
     {/if}
     <span class="backdrop-actions">
-      <button type="button" class="key" onclick={importBackground}>Choisir une image…</button>
+      <button type="button" class="key" onclick={importBackground}>
+        Choisir une image ou une vidéo…
+      </button>
       {#if custom?.background}
         <button type="button" class="key" onclick={removeBackground}>Retirer</button>
       {/if}
     </span>
   </div>
+  {#if custom?.background}
+    <div class="field">
+      <label for="background-opacity">Transparence du fond</label>
+      <span class="slider">
+        <input
+          id="background-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.backgroundOpacity ?? 100}
+          aria-valuetext="{custom.backgroundOpacity ?? 100} %"
+          onchange={(event) => changeBackgroundOpacity(Number(event.currentTarget.value))}
+        />
+        <output for="background-opacity">{custom.backgroundOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
   <p class="hint">
-    L'image couvre le fond de l'application et remplace le dégradé du thème. Elle est copiée dans la
-    configuration de l'application.
+    L'image ou la vidéo couvre le fond de l'application et remplace le dégradé du thème. Une vidéo
+    est lue en boucle, sans son, et se met en pause quand la fenêtre est masquée. Elles sont copiées
+    dans la configuration de l'application (vidéo : 200 Mo au plus, MP4 ou WebM).
+  </p>
+
+  <h3>Page de l'encoche et encoche repliée</h3>
+  <div class="backdrop">
+    <span class="media-thumb" aria-hidden="true">
+      {#if custom?.notchPageBackground}<MediaLayer name={custom.notchPageBackground} />{/if}
+    </span>
+    <span class="backdrop-actions">
+      <button type="button" class="key" onclick={() => pickMedia("notchPageBackground")}>
+        Fond de la page…
+      </button>
+      {#if custom?.notchPageBackground}
+        <button type="button" class="key" onclick={() => removeMedia("notchPageBackground")}>
+          Retirer
+        </button>
+      {/if}
+    </span>
+  </div>
+  {#if custom?.notchPageBackground}
+    <div class="field">
+      <label for="notch-page-opacity">Transparence du fond de la page</label>
+      <span class="slider">
+        <input
+          id="notch-page-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.notchPageBackgroundOpacity ?? 100}
+          aria-valuetext="{custom.notchPageBackgroundOpacity ?? 100} %"
+          onchange={(event) =>
+            changeMediaOpacity("notchPageBackground", Number(event.currentTarget.value))}
+        />
+        <output for="notch-page-opacity">{custom.notchPageBackgroundOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
+  <div class="backdrop">
+    <span class="media-thumb round" aria-hidden="true">
+      {#if custom?.notchMedia}<MediaLayer name={custom.notchMedia} />{/if}
+    </span>
+    <span class="backdrop-actions">
+      <button type="button" class="key" onclick={() => pickMedia("notchMedia")}>
+        Image ou vidéo de l'encoche…
+      </button>
+      {#if custom?.notchMedia}
+        <button type="button" class="key" onclick={() => removeMedia("notchMedia")}>
+          Retirer
+        </button>
+      {/if}
+    </span>
+  </div>
+  {#if custom?.notchMedia}
+    <div class="field">
+      <label for="notch-media-opacity">Transparence du média de l'encoche</label>
+      <span class="slider">
+        <input
+          id="notch-media-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.notchMediaOpacity ?? 100}
+          aria-valuetext="{custom.notchMediaOpacity ?? 100} %"
+          onchange={(event) => changeMediaOpacity("notchMedia", Number(event.currentTarget.value))}
+        />
+        <output for="notch-media-opacity">{custom.notchMediaOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
+  <p class="hint">
+    Le fond de la page remplace la couleur de la page de l'encoche. L'image ou la vidéo de l'encoche
+    remplace le logo quand l'encoche repliée est noire avec le logo. Elles suivent les mêmes règles
+    que le fond de l'application (MP4 ou WebM, 200 Mo au plus).
   </p>
 
   <div class="reset">
@@ -484,6 +672,23 @@
     align-items: center;
     gap: 1rem;
     padding: 0.5rem 0;
+  }
+
+  /* Aperçu d'un média de l'encoche ou de sa page : le média remplit la case. */
+  .media-thumb {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 6rem;
+    height: 3.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .media-thumb.round {
+    width: 3.6rem;
+    border-radius: 0.6rem;
   }
 
   .thumb {

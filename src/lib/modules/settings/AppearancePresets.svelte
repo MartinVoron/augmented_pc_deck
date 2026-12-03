@@ -6,15 +6,17 @@
   import {
     cleanName,
     makePreset,
+    MEDIA_FIELDS,
+    mediaNames,
     nameTaken,
     parsePresetFile,
     PRESET_NAME_MAX,
     presetFile,
     sanitizePresets,
     uniqueName,
-    withBackground,
-    withoutBackground,
+    withMedia,
     type AppearancePreset,
+    type MediaCopies,
   } from "../../appearance/presets";
   import { loadBackdrop } from "../../appearance/state.svelte";
   import { logError } from "../../logging";
@@ -35,10 +37,25 @@
     failed = error;
   }
 
-  /** Copie une image de fond (lue puis réenregistrée) : chaque préréglage a la sienne. */
-  async function copyBackground(background: string): Promise<string> {
-    const dataUrl = await call("appearance_background_read", { name: background });
+  /** Copie un fichier (image ou vidéo), lu puis réenregistré : chaque préréglage a le sien. */
+  async function copyFile(name: string): Promise<string> {
+    const dataUrl = await call("appearance_background_read", { name });
     return call("appearance_background_store", { dataUrl });
+  }
+
+  /** Copie chaque fichier des médias donnés ; les champs vides restent vides. */
+  async function copyMedia(copies: MediaCopies): Promise<MediaCopies> {
+    const result: MediaCopies = {};
+    for (const field of MEDIA_FIELDS) {
+      const name = copies[field];
+      if (name) result[field] = await copyFile(name);
+    }
+    return result;
+  }
+
+  /** Supprime les fichiers copiés des médias donnés. */
+  async function removeMedia(copies: MediaCopies) {
+    for (const field of MEDIA_FIELDS) await removeCopy(copies[field]);
   }
 
   /** Supprime une copie d'image ; un échec ne bloque pas l'opération. */
@@ -60,9 +77,8 @@
     const label = cleanName(name);
     if (!label) return report("Donnez un nom au préréglage.", true);
     if (nameTaken(presets, label)) return report("Un préréglage porte déjà ce nom.", true);
-    const background = current.custom?.background;
-    const copy = background ? await copyBackground(background) : undefined;
-    const appearance = withBackground(current, copy);
+    const copies = await copyMedia(mediaNames(current));
+    const appearance = withMedia(current, copies);
     await writePresets([...presets, makePreset(label, appearance)]);
     name = "";
     report(`Préréglage « ${label} » enregistré.`);
@@ -70,13 +86,12 @@
 
   /** Applique un préréglage : ses réglages remplacent ceux de l'application. */
   async function apply(preset: AppearancePreset) {
-    const previous = current.custom?.background;
-    const background = preset.appearance.custom?.background;
-    const copy = background ? await copyBackground(background) : undefined;
-    const next: AppearanceSettings = withBackground(preset.appearance, copy);
+    const previous = mediaNames(current);
+    const copies = await copyMedia(mediaNames(preset.appearance));
+    const next: AppearanceSettings = withMedia(preset.appearance, copies);
     await updateSettings((config) => (config.appearance = next));
-    await loadBackdrop(copy);
-    await removeCopy(previous);
+    await loadBackdrop(copies.background);
+    await removeMedia(previous);
     report(`Préréglage « ${preset.name} » appliqué.`);
   }
 
@@ -102,7 +117,7 @@
   /** Supprime un préréglage et sa copie d'image. */
   async function remove(preset: AppearancePreset) {
     await writePresets(presets.filter((item) => item.id !== preset.id));
-    await removeCopy(preset.appearance.custom?.background);
+    await removeMedia(mediaNames(preset.appearance));
     report(`Préréglage « ${preset.name} » supprimé.`);
   }
 
@@ -114,11 +129,11 @@
       filters: [{ name: "Préréglage d'apparence", extensions: ["json"] }],
     });
     if (!path) return;
-    const background = preset.appearance.custom?.background;
-    const dataUrl = background
-      ? await call("appearance_background_read", { name: background })
-      : undefined;
-    const content = presetFile(preset.name, withoutBackground(preset.appearance), dataUrl);
+    const media: MediaCopies = {};
+    for (const [field, name] of Object.entries(mediaNames(preset.appearance))) {
+      media[field as keyof MediaCopies] = await call("appearance_background_read", { name });
+    }
+    const content = presetFile(preset.name, preset.appearance, media);
     await call("appearance_preset_write", { path, content });
     report(`Préréglage « ${preset.name} » exporté.`);
   }
@@ -132,11 +147,13 @@
     });
     if (typeof path !== "string") return;
     const parsed = parsePresetFile(await call("appearance_preset_read", { path }));
-    const copy = parsed.background
-      ? await call("appearance_background_store", { dataUrl: parsed.background })
-      : undefined;
+    const copies: MediaCopies = {};
+    for (const field of MEDIA_FIELDS) {
+      const dataUrl = parsed.media[field];
+      if (dataUrl) copies[field] = await call("appearance_background_store", { dataUrl });
+    }
     const label = uniqueName(presets, parsed.name);
-    await writePresets([...presets, makePreset(label, withBackground(parsed.appearance, copy))]);
+    await writePresets([...presets, makePreset(label, withMedia(parsed.appearance, copies))]);
     report(`Préréglage « ${label} » importé.`);
   }
 

@@ -57,6 +57,7 @@ pub fn run() {
             settings::settings_get,
             settings::settings_update,
             settings::background::appearance_background_import,
+            settings::background::appearance_background_path,
             settings::background::appearance_background_read,
             settings::background::appearance_background_remove,
             settings::background::appearance_background_store,

@@ -61,6 +61,39 @@ export function uniqueName(presets: AppearancePreset[], name: string): string {
   return candidate;
 }
 
+/** Champs de personnalisation qui portent un fichier copié (image ou vidéo). */
+export const MEDIA_FIELDS = ["background", "notchPageBackground", "notchMedia"] as const;
+export type MediaField = (typeof MEDIA_FIELDS)[number];
+/** Noms de fichiers copiés (ou contenus en `data:` URL dans un fichier), par champ. */
+export type MediaCopies = Partial<Record<MediaField, string>>;
+
+/** Fichiers copiés des réglages, par champ. */
+export function mediaNames(appearance: AppearanceSettings): MediaCopies {
+  const names: MediaCopies = {};
+  for (const field of MEDIA_FIELDS) {
+    const name = appearance.custom?.[field];
+    if (name) names[field] = name;
+  }
+  return names;
+}
+
+/** Réglages sans fichier copié : leurs noms n'ont de sens que dans cette installation. */
+export function withoutMedia(appearance: AppearanceSettings): AppearanceSettings {
+  return customize(appearance, (custom) => {
+    for (const field of MEDIA_FIELDS) delete custom[field];
+  });
+}
+
+/** Réglages avec les fichiers copiés donnés (un champ absent est retiré). */
+export function withMedia(appearance: AppearanceSettings, copies: MediaCopies): AppearanceSettings {
+  return customize(appearance, (custom) => {
+    for (const field of MEDIA_FIELDS) {
+      if (copies[field]) custom[field] = copies[field];
+      else delete custom[field];
+    }
+  });
+}
+
 /** Réglages sans image de fond : le nom du fichier n'a de sens que dans cette installation. */
 export function withoutBackground(appearance: AppearanceSettings): AppearanceSettings {
   return customize(appearance, (custom) => delete custom.background);
@@ -77,30 +110,41 @@ export function withBackground(
   });
 }
 
-/** Contenu d'un fichier de préréglage. `background` est l'image en `data:` URL, si elle existe. */
+/**
+ * Contenu d'un fichier de préréglage. `media` contient chaque fichier en `data:` URL (image ou
+ * vidéo), par champ.
+ */
 export function presetFile(
   name: string,
   appearance: AppearanceSettings,
-  background?: string,
+  media: MediaCopies = {},
 ): string {
   return JSON.stringify(
     {
       format: PRESET_FORMAT,
-      version: 1,
+      version: 2,
       name,
-      appearance: withoutBackground(appearance),
-      ...(background ? { background } : {}),
+      appearance: withoutMedia(appearance),
+      ...(Object.keys(media).length > 0 ? { media } : {}),
     },
     null,
     2,
   );
 }
 
-/** Lit un fichier de préréglage. Lève une erreur en français si le fichier n'en est pas un. */
+/** Une `data:` URL d'image ou de vidéo, telle qu'attendue dans un fichier de préréglage. */
+function isMediaDataUrl(value: unknown): value is string {
+  return typeof value === "string" && /^data:(image|video)\//.test(value);
+}
+
+/**
+ * Lit un fichier de préréglage. Lève une erreur en français si le fichier n'en est pas un.
+ * Les fichiers de la version 1 (fond seul, champ `background`) restent lisibles.
+ */
 export function parsePresetFile(text: string): {
   name: string;
   appearance: AppearanceSettings;
-  background?: string;
+  media: MediaCopies;
 } {
   const invalid = new Error("Ce fichier n'est pas un préréglage d'apparence.");
   let data: unknown;
@@ -111,14 +155,16 @@ export function parsePresetFile(text: string): {
   }
   if (!isRecord(data) || data.format !== PRESET_FORMAT || !isRecord(data.appearance)) throw invalid;
   const name = typeof data.name === "string" ? cleanName(data.name) : "";
-  const background =
-    typeof data.background === "string" && data.background.startsWith("data:image/")
-      ? data.background
-      : undefined;
+  const media: MediaCopies = {};
+  const listed = isRecord(data.media) ? data.media : {};
+  for (const field of MEDIA_FIELDS) {
+    const value = field === "background" && !listed.background ? data.background : listed[field];
+    if (isMediaDataUrl(value)) media[field] = value;
+  }
   return {
     name: name || "Préréglage importé",
-    appearance: withoutBackground(sanitizeAppearance(data.appearance as never)),
-    background,
+    appearance: withoutMedia(sanitizeAppearance(data.appearance as never)),
+    media,
   };
 }
 
