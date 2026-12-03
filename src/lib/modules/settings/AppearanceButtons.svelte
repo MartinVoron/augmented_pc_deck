@@ -3,6 +3,7 @@
   import {
     customize,
     DEFAULT_BUTTONS,
+    readableText,
     sanitizeAppearance,
     type ButtonLook,
     type TileStyle,
@@ -79,18 +80,26 @@
         value={buttons[zone].color ?? THEME_KEY_COLOR}
         onchange={(event) => changeButton(zone, { color: event.currentTarget.value })}
       />
+      <input
+        type="color"
+        aria-label="Couleur d'écriture des boutons : {label}"
+        title="Couleur d'écriture"
+        value={buttons[zone].text ?? readableText(buttons[zone].color ?? THEME_KEY_COLOR).text}
+        onchange={(event) => changeButton(zone, { text: event.currentTarget.value })}
+      />
       <button
         type="button"
         class="key small"
-        disabled={buttons[zone].color === undefined}
-        onclick={() => changeButton(zone, { color: undefined })}
+        disabled={buttons[zone].color === undefined && buttons[zone].text === undefined}
+        onclick={() => changeButton(zone, { color: undefined, text: undefined })}
       >
         Défaut
       </button>
     </div>
   {/each}
   <p class="hint">
-    Une couleur remplace le fond des boutons. Le texte s'adapte pour rester lisible.
+    Une couleur remplace le fond des boutons ; la couleur d'écriture (à droite) remplace celle qui
+    se lit sur ce fond.
   </p>
 
   <div class="reset">

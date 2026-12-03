@@ -130,7 +130,7 @@ test.describe("Préréglage avec image de fond", () => {
     await page.evaluate(() => {
       (window as unknown as { __dialogPath: string }).__dialogPath = "/tmp/fond.png";
     });
-    await page.getByRole("button", { name: "Choisir une image…" }).click();
+    await page.getByRole("button", { name: "Choisir une image ou une vidéo…" }).click();
     await expect
       .poll(async () => (await savedConfig(page))?.appearance?.custom?.background)
       .toBe("fond-1.png");

@@ -60,7 +60,7 @@
   } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
-  import { buttonStyle, sanitizeAppearance } from "../appearance";
+  import { buttonStyle, inkVars, sanitizeAppearance } from "../appearance";
   import { notchPage, sanitizePages } from "../grid/layout";
   import { notchBand, notchShape } from "../grid/sizes";
   import { logError } from "../logging";
@@ -78,7 +78,11 @@
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
   /** Boutons personnalisés : ceux de la page de l'encoche et de l'encoche (lecture). */
-  let buttons = $derived(sanitizeAppearance(settings.config?.appearance).custom?.buttons);
+  let custom = $derived(sanitizeAppearance(settings.config?.appearance).custom);
+  let buttons = $derived(custom?.buttons);
+  /** Écriture de l'encoche et de sa page, quand elles sont personnalisées. */
+  let notchInk = $derived(inkVars(custom?.notch.text));
+  let pageInk = $derived(inkVars(custom?.notchPage.text));
   // Place fixe, d'après le format choisi dans les paramètres (voir grid/sizes.ts).
   let band = $derived(
     notchBand(settings.config?.window.notchSize ?? "small", settings.config?.window.notchGrid),
@@ -246,6 +250,8 @@
     class="island"
     style:width="{size.current.width}px"
     style:height="{size.current.height}px"
+    style:--color-text={notchInk?.text}
+    style:--color-text-muted={notchInk?.muted}
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
@@ -255,7 +261,12 @@
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         <div class="band" aria-hidden="true"></div>
-        <div class="tiles" style={buttonStyle(buttons?.notchPage)}>
+        <div
+          class="tiles"
+          style={buttonStyle(buttons?.notchPage)}
+          style:--color-text={pageInk?.text}
+          style:--color-text-muted={pageInk?.muted}
+        >
           <Dashboard
             docked
             pageId={page.id}

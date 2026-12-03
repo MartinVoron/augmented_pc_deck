@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Check, LayoutGrid, Settings } from "@lucide/svelte";
   import { untrack } from "svelte";
+  import { inkVars, sanitizeAppearance } from "./lib/appearance";
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
+  import AppBackdrop from "./lib/components/AppBackdrop.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
   import NotchPreview from "./lib/components/NotchPreview.svelte";
   import { dock, dockKnown, watchDock } from "./lib/dock/state.svelte";
@@ -27,6 +29,10 @@
   let pageId = $state("");
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
+  /** Écriture de la page de l'encoche (aperçu dans la fenêtre), quand elle est personnalisée. */
+  let pageInk = $derived(
+    inkVars(sanitizeAppearance(settings.config?.appearance).custom?.notchPage.text),
+  );
   let currentPage = $derived(pageToShow(pages, pageId));
   let currentPageId = $derived(currentPage.id);
 
@@ -90,6 +96,7 @@
 {#if docked}
   <DockedView />
 {:else}
+  <AppBackdrop />
   <div class="window">
     <TitleBar />
     {#if dock.refused}
@@ -134,7 +141,11 @@
             {/if}
             {#if currentPage.notch && !editing}
               <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
-              <div class="notch-page">
+              <div
+                class="notch-page"
+                style:--color-text={pageInk?.text}
+                style:--color-text-muted={pageInk?.muted}
+              >
                 <NotchPreview />
               </div>
             {:else}

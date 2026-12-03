@@ -8,6 +8,7 @@
     sanitizeAppearance,
     THEME_LABELS,
     zoneBase,
+    zoneInk,
     type AppearanceSettings,
     type Customization,
     type Theme,
@@ -74,29 +75,46 @@
     return updateSettings((config) => (config.appearance = customize(config.appearance, edit)));
   }
 
-  function changeSurface(zone: Zone, patch: { color?: string | null; opacity?: number }) {
+  function changeSurface(
+    zone: Zone,
+    patch: { color?: string | null; text?: string | null; opacity?: number },
+  ) {
     return changeCustom((next) => {
       const surface = next[zone];
       if (patch.opacity !== undefined) surface.opacity = patch.opacity;
       if (patch.color === null) delete surface.color;
       else if (patch.color !== undefined) surface.color = patch.color;
+      if (patch.text === null) delete surface.text;
+      else if (patch.text !== undefined) surface.text = patch.text;
     });
   }
 
-  /** Remet une zone à sa couleur et son opacité du thème. */
+  /** Remet une zone à sa couleur, son écriture et son opacité du thème. */
   function resetSurface(zone: Zone) {
-    return changeSurface(zone, { color: null, opacity: 100 });
+    return changeSurface(zone, { color: null, text: null, opacity: 100 });
   }
 
-  /** Formats d'image acceptés par le sélecteur (voir background.rs). */
-  const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp"];
+  /** Transparence de l'image ou de la vidéo de fond ; 100 % est la valeur par défaut. */
+  function changeBackgroundOpacity(value: number) {
+    return changeCustom((next) => {
+      if (value >= 100) delete next.backgroundOpacity;
+      else next.backgroundOpacity = value;
+    });
+  }
 
-  /** Choisit une image, la copie dans la configuration et l'applique comme fond. */
+  /** Formats acceptés par le sélecteur : images et vidéos (voir background.rs). */
+  const MEDIA_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "mp4", "webm"];
+
+  /** Choisit une image ou une vidéo, la copie dans la configuration et l'applique comme fond. */
   async function importBackground() {
     const path = await open({
       multiple: false,
-      title: "Choisir une image de fond",
-      filters: [{ name: "Images", extensions: IMAGE_EXTENSIONS }],
+      title: "Choisir une image ou une vidéo de fond",
+      filters: [
+        { name: "Images et vidéos", extensions: MEDIA_EXTENSIONS },
+        { name: "Images", extensions: MEDIA_EXTENSIONS.slice(0, 6) },
+        { name: "Vidéos", extensions: ["mp4", "webm"] },
+      ],
     });
     if (typeof path !== "string") return;
     const name = await call("appearance_background_import", { path });
@@ -110,7 +128,10 @@
   async function removeBackground() {
     const name = custom?.background;
     if (!name) return;
-    await changeCustom((next) => delete next.background);
+    await changeCustom((next) => {
+      delete next.background;
+      delete next.backgroundOpacity;
+    });
     await removeCopy(name);
   }
 
@@ -129,6 +150,7 @@
     await changeCustom((next) => {
       for (const { zone } of ZONES) next[zone] = { opacity: 100 };
       delete next.background;
+      delete next.backgroundOpacity;
     });
     if (name) await removeCopy(name);
   }
@@ -165,6 +187,13 @@
         value={surface.color ?? zoneBase(zone, theme)}
         onchange={(event) => changeSurface(zone, { color: event.currentTarget.value })}
       />
+      <input
+        type="color"
+        aria-label="Couleur d'écriture : {label}"
+        title="Couleur d'écriture"
+        value={zoneInk(surface, zone, theme)}
+        onchange={(event) => changeSurface(zone, { text: event.currentTarget.value })}
+      />
       <span class="slider">
         <input
           type="range"
@@ -180,7 +209,9 @@
       <button
         type="button"
         class="key small"
-        disabled={surface.color === undefined && surface.opacity === 100}
+        disabled={surface.color === undefined &&
+          surface.text === undefined &&
+          surface.opacity === 100}
         onclick={() => resetSurface(zone)}
       >
         Défaut
@@ -188,27 +219,52 @@
     </div>
   {/each}
   <p class="hint">
-    Une couleur remplace celle du thème. L'opacité est la transparence de la zone : 0 % la rend
-    invisible. L'encoche garde sa forme ; sa couleur est celle de son fond.
+    Une couleur remplace celle du thème ; la couleur d'écriture (à droite) remplace celle qui se lit
+    sur le fond. L'opacité est la transparence de la zone : 0 % la rend invisible. L'encoche garde
+    sa forme ; sa couleur est celle de son fond.
   </p>
 
   <h3>Image de fond</h3>
   <div class="backdrop">
     {#if backdrop.url}
       <img class="thumb" src={backdrop.url} alt="Aperçu du fond" />
+    {:else if backdrop.video}
+      <video class="thumb" src={backdrop.video} aria-label="Aperçu de la vidéo de fond" muted
+      ></video>
     {:else}
       <span class="thumb empty" aria-hidden="true"></span>
     {/if}
     <span class="backdrop-actions">
-      <button type="button" class="key" onclick={importBackground}>Choisir une image…</button>
+      <button type="button" class="key" onclick={importBackground}>
+        Choisir une image ou une vidéo…
+      </button>
       {#if custom?.background}
         <button type="button" class="key" onclick={removeBackground}>Retirer</button>
       {/if}
     </span>
   </div>
+  {#if custom?.background}
+    <div class="field">
+      <label for="background-opacity">Transparence du fond</label>
+      <span class="slider">
+        <input
+          id="background-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.backgroundOpacity ?? 100}
+          aria-valuetext="{custom.backgroundOpacity ?? 100} %"
+          onchange={(event) => changeBackgroundOpacity(Number(event.currentTarget.value))}
+        />
+        <output for="background-opacity">{custom.backgroundOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
   <p class="hint">
-    L'image couvre le fond de l'application et remplace le dégradé du thème. Elle est copiée dans la
-    configuration de l'application.
+    L'image ou la vidéo couvre le fond de l'application et remplace le dégradé du thème. Une vidéo
+    est lue en boucle, sans son, et se met en pause quand la fenêtre est masquée. Elles sont copiées
+    dans la configuration de l'application (vidéo : 200 Mo au plus, MP4 ou WebM).
   </p>
 
   <div class="reset">
