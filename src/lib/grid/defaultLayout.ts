@@ -28,6 +28,8 @@ export interface TileConfig {
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
+  /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
+  color?: string;
 }
 
 /** Une page de tuiles (un onglet). */

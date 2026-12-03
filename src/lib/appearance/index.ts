@@ -21,13 +21,28 @@ export interface Surface {
 /** Zones de l'interface personnalisables, dans l'ordre de la sous-page Thème. */
 export type Zone = "app" | "notch" | "notchPage";
 
-/** Personnalisations posées par-dessus le thème (sous-page Thème). */
+/** Style d'une tuile : celui du thème, à plat (sans bordure ni ombre) ou en relief. */
+export type TileStyle = "theme" | "flat" | "relief";
+
+/** Réglages des tuiles (sous-page Tuiles) : transparence commune, style par zone. */
+export interface TilesLook {
+  /** Opacité du fond des tuiles, de 0 (transparent) à 100 (opaque). */
+  opacity: number;
+  /** Style des tuiles de l'application. */
+  app: TileStyle;
+  /** Style des tuiles de la page de l'encoche (et de l'encoche ancrée). */
+  notchPage: TileStyle;
+}
+
+/** Personnalisations posées par-dessus le thème (sous-pages Thème et Tuiles). */
 export interface Customization {
   app: Surface;
   notch: Surface;
   notchPage: Surface;
   /** Nom du fichier de l'image de fond, dans le dossier `fonds` de la configuration. */
   background?: string;
+  /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
+  tiles?: TilesLook;
 }
 
 export interface AppearanceSettings {
@@ -67,6 +82,18 @@ const THEME_BASE: Record<AppliedTheme, string> = {
   light: "#eef0f4",
 };
 
+/** Couleur de fond d'une tuile du thème, avant la couleur choisie. */
+const TILE_BASE: Record<AppliedTheme, string> = {
+  glass: "#0c0a18",
+  dark: "#14161b",
+  light: "#ffffff",
+};
+
+/** Couleur de base d'une tuile, pour le sélecteur de couleur. */
+export function tileBaseColor(theme: AppliedTheme): string {
+  return TILE_BASE[theme];
+}
+
 /** Couleur de base d'une zone, avant la couleur choisie. */
 export function zoneBase(zone: Zone, theme: AppliedTheme): string {
   return zone === "app" ? THEME_BASE[theme] : "#000000";
@@ -89,6 +116,32 @@ export function sanitizeSurface(value: unknown): Surface {
   return color ? { color: color.toLowerCase(), opacity } : { opacity };
 }
 
+/** Réglages des tuiles tels qu'enregistrés ; `undefined` s'ils sont tous par défaut. */
+export function sanitizeTilesLook(value: unknown): TilesLook | undefined {
+  if (!isRecord(value)) return undefined;
+  const opacity =
+    typeof value.opacity === "number" && Number.isFinite(value.opacity)
+      ? Math.round(Math.min(100, Math.max(0, value.opacity)))
+      : 100;
+  const style = (raw: unknown): TileStyle => (raw === "flat" || raw === "relief" ? raw : "theme");
+  const look: TilesLook = { opacity, app: style(value.app), notchPage: style(value.notchPage) };
+  return opacity === 100 && look.app === "theme" && look.notchPage === "theme" ? undefined : look;
+}
+
+/**
+ * Fond d'une tuile, si elle est personnalisée (couleur propre ou transparence) ;
+ * `undefined` laisse le fond du thème.
+ */
+export function tileFill(
+  tile: { color?: string },
+  look: TilesLook | undefined,
+  theme: AppliedTheme,
+): string | undefined {
+  const opacity = look?.opacity ?? 100;
+  if (tile.color === undefined && opacity >= 100) return undefined;
+  return surfaceFill({ color: tile.color, opacity }, TILE_BASE[theme]);
+}
+
 /** Une zone est personnalisée si elle a une couleur ou n'est pas tout à fait opaque. */
 function isSurfaceCustomized(surface: Surface): boolean {
   return surface.color !== undefined || surface.opacity !== 100;
@@ -105,8 +158,11 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   if (typeof value.background === "string" && value.background) {
     custom.background = value.background;
   }
+  const tiles = sanitizeTilesLook(value.tiles);
+  if (tiles) custom.tiles = tiles;
   const customized =
     custom.background !== undefined ||
+    custom.tiles !== undefined ||
     (["app", "notch", "notchPage"] as const).some((zone) => isSurfaceCustomized(custom[zone]));
   return customized ? custom : undefined;
 }
@@ -126,6 +182,9 @@ export function customize(
   const plain: AppearanceSettings = { theme: appearance.theme, blur: appearance.blur };
   return sanitized ? { ...plain, custom: sanitized } : plain;
 }
+
+/** Réglages des tuiles à leur valeur par défaut. */
+export const DEFAULT_TILES: TilesLook = { opacity: 100, app: "theme", notchPage: "theme" };
 
 /** Personnalisations à leur valeur par défaut. */
 export const DEFAULT_CUSTOMIZATION: Customization = {

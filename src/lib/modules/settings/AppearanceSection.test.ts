@@ -123,7 +123,7 @@ describe("AppearanceSection", () => {
 
     await fireEvent.click(screen.getByRole("button", { name: "Tuiles" }));
     expect(screen.queryByRole("radiogroup", { name: "Thème" })).toBeNull();
-    expect(screen.getByText(/arrivent bientôt/)).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Opacité des tuiles" })).toBeTruthy();
   });
 
   it("enregistre une couleur et une opacité de zone, puis les réinitialise", async () => {

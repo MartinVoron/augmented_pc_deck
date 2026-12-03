@@ -1,6 +1,7 @@
 <!-- Section « Apparence » : trois sous-pages, Thème, Tuiles et Boutons. -->
 <script lang="ts">
   import AppearanceTheme from "./AppearanceTheme.svelte";
+  import AppearanceTiles from "./AppearanceTiles.svelte";
 
   type Page = "theme" | "tiles" | "buttons";
 
@@ -28,8 +29,10 @@
 
 {#if page === "theme"}
   <AppearanceTheme />
+{:else if page === "tiles"}
+  <AppearanceTiles />
 {:else}
-  <p class="soon">Les réglages des {page === "tiles" ? "tuiles" : "boutons"} arrivent bientôt.</p>
+  <p class="soon">Les réglages des boutons arrivent bientôt.</p>
 {/if}
 
 <style>

@@ -9,6 +9,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import type { TileStyle } from "../appearance";
   import { tileSpan, type TileAccent, type TileSize } from "../grid/types";
   import { STAGGER_MAX } from "../motion";
   import TileBoundary from "./TileBoundary.svelte";
@@ -19,6 +20,10 @@
     accent?: TileAccent;
     /** Icône affichée à côté du titre (un composant de @lucide/svelte). */
     icon?: Component<{ size?: number | string }>;
+    /** Fond propre à la tuile (couleur ou transparence) ; absent : celui du thème. */
+    fill?: string;
+    /** Style de la tuile : celui du thème, à plat ou en relief. */
+    variant?: TileStyle;
     /** Affiche l'en-tête (icône + titre) : seulement en mode édition. */
     showHeader?: boolean;
     /** Rang dans la page : les tuiles arrivent l'une après l'autre (cascade). */
@@ -30,6 +35,8 @@
     title,
     size = "1x1",
     accent = "accent",
+    fill,
+    variant = "theme",
     icon: Icon,
     showHeader = false,
     order = 0,
@@ -44,7 +51,9 @@
   {...rest}
   class="tile enter-cascade"
   data-size={size}
+  data-style={variant}
   style:--i={Math.min(order, STAGGER_MAX)}
+  style:--tile-fill={fill}
   style:grid-column="span {span.columns}"
   style:grid-row="span {span.rows}"
   style:--tile-family="var(--color-{accent})"
@@ -77,7 +86,7 @@
     --tile-color: var(--color-accent);
     border-top: var(--tile-accent-width) solid var(--tile-accent-color, var(--tile-family));
     border-radius: var(--tile-radius);
-    background: var(--tile-bg);
+    background: var(--tile-fill, var(--tile-bg));
     box-shadow: var(--tile-shadow);
     backdrop-filter: var(--tile-backdrop);
     overflow: hidden;
@@ -88,8 +97,21 @@
 
   /* Survol : la tuile monte de quelques pixels (pas en mouvement réduit). */
   .tile:hover {
-    background: var(--tile-bg-hover);
+    background: var(--tile-fill, var(--tile-bg-hover));
     transform: translateY(calc(var(--motion) * -3px));
+  }
+
+  /* Style « à plat » : ni bordure ni ombre. « En relief » : ombre et biseau. */
+  .tile[data-style="flat"] {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .tile[data-style="relief"] {
+    box-shadow:
+      0 12px 24px rgb(0 0 0 / 35%),
+      inset 0 1px 0 rgb(255 255 255 / 20%),
+      inset 0 -3px 0 rgb(0 0 0 / 25%);
   }
 
   header {

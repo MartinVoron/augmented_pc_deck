@@ -15,6 +15,8 @@
     resizeTile,
     sanitizePages,
   } from "../grid/layout";
+  import { appliedAppearance, sanitizeAppearance, tileFill } from "../appearance";
+  import { system } from "../appearance/state.svelte";
   import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
   import { notchBand, notchShape, tilesFit, type GridShape } from "../grid/sizes";
   import {
@@ -37,16 +39,29 @@
    * `pageId` : page affichée (l'écran d'accueil si absente ou inconnue).
    * `columns` : nombre de colonnes fixe (panneau de la fenêtre ancrée).
    * `emptyHint` : message d'une page vide hors édition, s'il diffère du message habituel.
+   * `docked` : vrai dans l'encoche ancrée (ses tuiles reprennent le style de la page de l'encoche).
    */
   let {
     editing = false,
     pageId,
     columns,
     emptyHint,
-  }: { editing?: boolean; pageId?: string; columns?: number; emptyHint?: string } = $props();
+    docked = false,
+  }: {
+    editing?: boolean;
+    pageId?: string;
+    columns?: number;
+    emptyHint?: string;
+    docked?: boolean;
+  } = $props();
 
+  /** Réglages des tuiles et thème affiché : fond propre et style de chaque tuile. */
+  let appearance = $derived(settings.config?.appearance);
+  let tilesLook = $derived(sanitizeAppearance(appearance).custom?.tiles);
+  let theme = $derived(appliedAppearance(appearance, system.dark, docked).theme);
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
   let page = $derived(pageToShow(pages, pageId));
+  let variant = $derived(tilesLook?.[docked || page.notch ? "notchPage" : "app"] ?? "theme");
   let tiles = $derived(page.tiles);
   let draggedId = $state<string | null>(null);
 
@@ -159,6 +174,8 @@
       size={tile.size}
       order={index}
       accent={TILES[tile.kind].accent}
+      fill={tileFill(tile, tilesLook, theme)}
+      {variant}
       icon={TILES[tile.kind].icon}
       showHeader={editing}
       draggable={editing}
