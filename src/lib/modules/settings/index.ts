@@ -16,6 +16,8 @@ export interface TileSettings {
   id: string;
   kind: string;
   title: string;
+  /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
+  color?: string;
   /** Largeur × hauteur en cases (`"2x1"`), voir `src/lib/grid/types.ts`. */
   size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */

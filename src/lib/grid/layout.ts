@@ -2,7 +2,7 @@ import { DEFAULT_PAGES, defaultNotchPage, type PageConfig, type TileConfig } fro
 import { isTileKind, TILES, type TileKind } from "./registry";
 import { parseTileSize, type TileSize } from "./types";
 
-type RawTile = { id: string; kind: string; title: string; size: string };
+type RawTile = { id: string; kind: string; title: string; size: string; color?: unknown };
 
 /**
  * Garde seulement les tuiles valides d'une liste lue dans la configuration
@@ -12,9 +12,15 @@ type RawTile = { id: string; kind: string; title: string; size: string };
 export function sanitizeTiles(tiles: RawTile[]): TileConfig[] {
   return tiles.flatMap((tile) => {
     const size = parseTileSize(tile.size);
-    return isTileKind(tile.kind) && size ? [{ ...tile, kind: tile.kind, size }] : [];
+    const color =
+      typeof tile.color === "string" && HEX_COLOR.test(tile.color)
+        ? tile.color.toLowerCase()
+        : undefined;
+    return isTileKind(tile.kind) && size ? [{ ...tile, kind: tile.kind, size, color }] : [];
   });
 }
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /** Pages lues dans la configuration ; la disposition par défaut tant qu'elle n'est pas chargée. */
 export function sanitizePages(

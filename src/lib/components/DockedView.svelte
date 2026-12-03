@@ -254,6 +254,7 @@
         <div class="band" aria-hidden="true"></div>
         <div class="tiles">
           <Dashboard
+            docked
             pageId={page.id}
             columns={layout.columns}
             emptyHint="La page de l'encoche est vide. Garnissez-la depuis la fenêtre normale, avec « Modifier la disposition »."
