@@ -157,6 +157,13 @@ test("paramètres", async ({ page }) => {
   await sections.getByRole("button", { name: "Apparence" }).click();
   await page.waitForTimeout(600);
   await shot(page, "parametres-apparence");
+  const pages = page.getByRole("navigation", { name: "Sous-pages d'apparence" });
+  await pages.getByRole("button", { name: "Tuiles" }).click();
+  await page.waitForTimeout(500);
+  await shot(page, "parametres-apparence-tuiles");
+  await pages.getByRole("button", { name: "Boutons" }).click();
+  await page.waitForTimeout(500);
+  await shot(page, "parametres-apparence-boutons");
   await sections.getByRole("button", { name: "Claude" }).click();
   await page.waitForTimeout(600);
   await shot(page, "claude-parametres");
