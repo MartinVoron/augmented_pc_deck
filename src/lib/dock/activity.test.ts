@@ -45,6 +45,16 @@ describe("pickActivity", () => {
     expect(pickActivity(track("stopped"), {}, true)).toBeNull();
   });
 
+  it("montre le chronomètre en marche après les minuteurs", () => {
+    expect(pickActivity(null, {}, false, "tuile-1")).toEqual({
+      kind: "stopwatch",
+      tileId: "tuile-1",
+    });
+    expect(pickActivity(null, { a: run("Thé", "running", 10) }, false, "tuile-1")?.kind).toBe(
+      "timer",
+    );
+  });
+
   it("ne montre rien sans lecture ni minuteur en marche", () => {
     expect(pickActivity(null, {})).toBeNull();
     expect(pickActivity(track("stopped"), { c: run("Pause", "paused", null) })).toBeNull();

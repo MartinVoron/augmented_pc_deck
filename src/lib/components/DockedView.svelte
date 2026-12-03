@@ -42,6 +42,7 @@
     setDockPointer,
   } from "../dock";
   import { dragToEdge } from "../dock/dragToEdge";
+  import { runningStopwatchTile } from "../modules/timers/stopwatch.svelte";
   import {
     live,
     pickActivity,
@@ -104,7 +105,9 @@
   $effect(() => watchActivity());
   // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
   // trop longtemps quitte alors l'encoche.
-  let activity = $derived(pickActivity(live.track, live.runs, playedRecently(Date.now())));
+  let activity = $derived(
+    pickActivity(live.track, live.runs, playedRecently(Date.now()), runningStopwatchTile()),
+  );
   let vertical = $derived(edge === "left" || edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit

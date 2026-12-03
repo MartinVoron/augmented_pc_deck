@@ -10,6 +10,7 @@ import type { Config } from "../modules/settings";
 import { loadSettings } from "../modules/settings/state.svelte";
 import type { FakeBackend, Overrides } from "../testing/fakeBackend";
 import { useFakeBackend } from "../testing/vitest";
+import { stopwatchFor } from "../modules/timers/stopwatch.svelte";
 import DockedView from "./DockedView.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -185,6 +186,37 @@ describe("DockedView", () => {
 
     const timer = await screen.findByRole("timer", { name: "Thé : temps restant" });
     expect(timer.textContent?.trim()).toMatch(/^2:0[4-6]$/);
+  });
+
+  it("n'affiche que le décompte du minuteur, sans icône ni nom, au milieu de l'encoche", async () => {
+    await start({
+      timers_list: {
+        "t:1": {
+          name: "Thé",
+          status: "running",
+          durationMs: 180000,
+          remainingMs: 180000,
+          endsAt: Date.now() + 125000,
+        },
+      },
+    });
+    render(DockedView);
+
+    await screen.findByRole("timer", { name: "Thé : temps restant" });
+    expect(root().querySelector(".timer-icon, .label")).toBeNull();
+  });
+
+  it("montre le chronomètre qui tourne dans l'encoche repliée", async () => {
+    const stopwatch = stopwatchFor("minuteurs-test");
+    stopwatch.start(Date.now() - 7300);
+    try {
+      render(DockedView);
+
+      const time = await screen.findByRole("timer", { name: "Temps du chronomètre" });
+      expect(time.textContent?.trim()).toMatch(/^0:0[7-9],\d$/);
+    } finally {
+      stopwatch.reset();
+    }
   });
 
   it("ouvert, affiche les tuiles et ouvre l'application d'un clic sur l'encoche", async () => {
