@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.22.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.1...v0.22.2) - 2026-12-03
+
+### Corrections
+
+- **interface :** réduire l'heure avec secondes dans la tuile ([de605d4](https://github.com/MartinVoron/augmented_pc_deck/commit/de605d43647768ea73bd0532a5cf589a32a68266))
+- **musique :** agrandir la pochette dans la tuile 2x2 ([966bd56](https://github.com/MartinVoron/augmented_pc_deck/commit/966bd568316fffae3a01ba7667009db948b06516))
+
 ## [0.22.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.0...v0.22.1) - 2026-12-03
 
 ### Corrections
