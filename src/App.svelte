@@ -5,7 +5,7 @@
   import Dashboard from "./lib/components/Dashboard.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
   import NotchPreview from "./lib/components/NotchPreview.svelte";
-  import { dock, watchDock } from "./lib/dock/state.svelte";
+  import { dock, dockKnown, watchDock } from "./lib/dock/state.svelte";
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
   import { pageToShow, sanitizePages } from "./lib/grid/layout";
@@ -70,10 +70,12 @@
     return () => observer.disconnect();
   });
   // Seulement quand le format, l'ancrage ou le plein écran changent : la fenêtre
-  // garde sinon sa taille.
+  // garde sinon sa taille. Pas avant de connaître l'ancrage : au démarrage en
+  // encoche, la fenêtre prendrait la taille du format et, sous Linux, ne pourrait
+  // plus redevenir une encoche (non redimensionnable).
   $effect(() => {
     const size = windowSize;
-    if (!loaded || docked || fullscreen) return;
+    if (!loaded || !dockKnown() || docked || fullscreen) return;
     untrack(() => {
       if (content) void applyWindowPreset(size, gridArea(content));
     });

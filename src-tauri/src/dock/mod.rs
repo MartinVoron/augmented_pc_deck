@@ -781,6 +781,13 @@ fn log_failures<const N: usize>(what: &str, steps: [(&str, tauri::Result<()>); N
 }
 
 fn set_rect<R: Runtime>(window: &WebviewWindow<R>, rect: Rect) {
+    // Sous Linux (GTK), une fenêtre non redimensionnable garde sa taille : l'encoche
+    // ne prendrait pas la sienne et le bureau la repousserait hors du bord. Rien ne
+    // doit l'avoir rendue fixe depuis `enter_dock` ; on le redit par sûreté.
+    #[cfg(target_os = "linux")]
+    if let Err(e) = window.set_resizable(true) {
+        log::warn!("impossible de rendre la fenêtre ancrée redimensionnable : {e}");
+    }
     if let Err(e) = window.set_position(PhysicalPosition::new(rect.x, rect.y)) {
         log::warn!("impossible de placer la fenêtre ancrée : {e}");
     }
