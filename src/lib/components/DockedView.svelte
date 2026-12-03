@@ -247,7 +247,7 @@
     data-folded-height={folded.height}
   >
     {#if activity?.kind === "music"}
-      <NotchProgress {outline} edge={dock.edge} track={activity.track} />
+      <NotchProgress {outline} {edge} track={activity.track} />
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>

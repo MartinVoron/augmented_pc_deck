@@ -83,3 +83,27 @@ test("l'aperçu des paramètres suit la taille du panneau", async ({ page }) => 
 
   expect(await dockCalls(page)).toEqual([]);
 });
+
+test("le trait de progression suit le bord choisi dans l'aperçu", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Page notch" }).click();
+  const island = page.getByTestId("notch-preview").locator(".island");
+  await expect(island.locator("svg.progress")).toBeVisible();
+
+  // Le trait couvre le fond noir, sur chaque bord, sans décalage.
+  for (const name of ["En haut", "À gauche"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(island.locator("svg.progress")).toHaveAttribute(
+      "data-edge",
+      name === "En haut" ? "top" : "left",
+    );
+    const boxes = await island.evaluate((el) => {
+      const box = (e: Element) => {
+        const b = e.getBoundingClientRect();
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) };
+      };
+      return { svg: box(el.querySelector("svg.progress")!), body: box(el.querySelector(".body")!) };
+    });
+    expect(boxes.svg).toEqual(boxes.body);
+  }
+});
