@@ -4,6 +4,7 @@
 //! Il porte un numéro de version (voir [`config::CURRENT_VERSION`]) pour pouvoir
 //! migrer les anciens fichiers quand le format change.
 
+pub mod background;
 pub mod config;
 pub mod store;
 

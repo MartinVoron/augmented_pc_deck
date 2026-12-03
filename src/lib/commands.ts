@@ -27,6 +27,9 @@ export const COMMANDS = {
 
   settings_get: command<None, Config>(),
   settings_update: command<{ section: Section; value: unknown }, Config>(),
+  appearance_background_import: command<{ path: string }, string>(),
+  appearance_background_read: command<{ name: string }, string>(),
+  appearance_background_remove: command<{ name: string }, void>(),
   window_autostart_get: command<None, boolean>(),
   window_autostart_set: command<{ enabled: boolean }, void>(),
   shortcut_status: command<None, ShortcutStatus>(),
