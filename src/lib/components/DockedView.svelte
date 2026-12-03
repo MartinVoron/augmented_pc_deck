@@ -60,6 +60,7 @@
   } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
+  import { buttonStyle, sanitizeAppearance } from "../appearance";
   import { notchPage, sanitizePages } from "../grid/layout";
   import { notchBand, notchShape } from "../grid/sizes";
   import { logError } from "../logging";
@@ -76,6 +77,8 @@
   /** Seule la page de l'encoche s'affiche au survol. */
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
+  /** Boutons personnalisés : ceux de la page de l'encoche et de l'encoche (lecture). */
+  let buttons = $derived(sanitizeAppearance(settings.config?.appearance).custom?.buttons);
   // Place fixe, d'après le format choisi dans les paramètres (voir grid/sizes.ts).
   let band = $derived(
     notchBand(settings.config?.window.notchSize ?? "small", settings.config?.window.notchGrid),
@@ -252,7 +255,7 @@
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         <div class="band" aria-hidden="true"></div>
-        <div class="tiles">
+        <div class="tiles" style={buttonStyle(buttons?.notchPage)}>
           <Dashboard
             docked
             pageId={page.id}
@@ -291,6 +294,7 @@
         <button
           type="button"
           class="play"
+          style={buttonStyle(buttons?.notch)}
           aria-label={playing ? "Mettre en pause" : "Lecture"}
           title={playing ? "Mettre en pause" : "Lecture"}
           disabled={!activity.track.canPlayPause}
@@ -481,13 +485,18 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.12);
+    background: var(--key-bg, rgb(255 255 255 / 0.12));
+    box-shadow: var(--key-shadow, none);
     color: #f5f5f7;
     cursor: pointer;
   }
 
-  .play:hover {
-    background: rgb(255 255 255 / 0.22);
+  .play:hover:not(:disabled) {
+    background: var(--key-bg-hover, rgb(255 255 255 / 0.22));
+  }
+
+  .play:active:not(:disabled) {
+    box-shadow: var(--key-shadow-pressed, none);
   }
 
   .play:disabled {

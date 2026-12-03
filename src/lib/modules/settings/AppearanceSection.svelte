@@ -1,5 +1,6 @@
 <!-- Section « Apparence » : trois sous-pages, Thème, Tuiles et Boutons. -->
 <script lang="ts">
+  import AppearanceButtons from "./AppearanceButtons.svelte";
   import AppearanceTheme from "./AppearanceTheme.svelte";
   import AppearanceTiles from "./AppearanceTiles.svelte";
 
@@ -32,7 +33,7 @@
 {:else if page === "tiles"}
   <AppearanceTiles />
 {:else}
-  <p class="soon">Les réglages des boutons arrivent bientôt.</p>
+  <AppearanceButtons />
 {/if}
 
 <style>
@@ -65,11 +66,5 @@
   .pages button.active {
     background: var(--tab-active-bg);
     color: var(--tab-active-color);
-  }
-
-  .soon {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
   }
 </style>
