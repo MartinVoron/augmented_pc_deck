@@ -5,9 +5,11 @@ import AppearanceSection from "./AppearanceSection.svelte";
 import { blurPreview } from "../../appearance/state.svelte";
 import type { FakeBackend } from "../../testing/fakeBackend";
 import { useFakeBackend } from "../../testing/vitest";
+import { open } from "@tauri-apps/plugin-dialog";
 import { loadSettings } from "./state.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 
 let backend: FakeBackend;
 
@@ -112,5 +114,50 @@ describe("AppearanceSection", () => {
     expect(container.querySelector(".blur-sample")).toBeNull();
     await fireEvent.click(screen.getByRole("radio", { name: "Verre macOS" }));
     await vi.waitFor(() => expect(container.querySelector(".blur-sample")).not.toBeNull());
+  });
+
+  it("propose les sous-pages Thème, Tuiles et Boutons", async () => {
+    render(AppearanceSection);
+    expect(screen.getByRole("button", { name: "Tuiles" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Boutons" })).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole("button", { name: "Tuiles" }));
+    expect(screen.queryByRole("radiogroup", { name: "Thème" })).toBeNull();
+    expect(screen.getByText(/arrivent bientôt/)).toBeTruthy();
+  });
+
+  it("enregistre une couleur et une opacité de zone, puis les réinitialise", async () => {
+    render(AppearanceSection);
+
+    await fireEvent.change(screen.getByLabelText("Couleur : Encoche"), {
+      target: { value: "#203040" },
+    });
+    expect(savedAppearance()?.custom?.notch).toEqual({ color: "#203040", opacity: 100 });
+
+    await fireEvent.change(screen.getByLabelText("Opacité : Application"), {
+      target: { value: "60" },
+    });
+    expect(savedAppearance()?.custom?.app).toEqual({ opacity: 60 });
+
+    await fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }));
+    expect(savedAppearance()).toEqual({ theme: "dark", blur: 100 });
+  });
+
+  it("importe une image de fond choisie, puis la retire", async () => {
+    vi.mocked(open).mockResolvedValue("C:/Images/fond.png");
+    render(AppearanceSection);
+
+    await fireEvent.click(screen.getByRole("button", { name: "Choisir une image…" }));
+    await vi.waitFor(() => expect(savedAppearance()?.custom?.background).toBe("fond-1.png"));
+    expect(backend.callsTo("appearance_background_import")).toEqual([
+      { path: "C:/Images/fond.png" },
+    ]);
+
+    const remove = await vi.waitFor(() => screen.getByRole("button", { name: "Retirer" }));
+    await fireEvent.click(remove);
+    await vi.waitFor(() => expect(savedAppearance()?.custom).toBeUndefined());
+    await vi.waitFor(() =>
+      expect(backend.callsTo("appearance_background_remove")).toEqual([{ name: "fond-1.png" }]),
+    );
   });
 });

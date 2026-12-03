@@ -357,7 +357,7 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #000;
+    background: var(--notch-fill, #000);
   }
 
   [data-edge="top"] .body,
@@ -533,6 +533,7 @@
     /* Taille du panneau ouvert, sans dépasser la fenêtre (BOUNCE_ROOM : 16 px). */
     width: min(var(--panel-width), calc(100vw - 2 * var(--ear) - 16px));
     height: min(var(--panel-height), calc(100vh - 16px));
+    background: var(--notch-page-fill, transparent);
     opacity: 0;
     transition: opacity 100ms ease;
   }

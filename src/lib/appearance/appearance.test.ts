@@ -3,9 +3,11 @@ import {
   appliedAppearance,
   applyToDocument,
   clampBlur,
+  customize,
   DEFAULT_APPEARANCE,
   resolveTheme,
   sanitizeAppearance,
+  surfaceFill,
 } from ".";
 
 describe("apparence", () => {
@@ -76,5 +78,61 @@ describe("apparence", () => {
     applyToDocument(root, { theme: "glass", scheme: "dark", blur: 100 });
     expect(root.dataset.theme).toBe("glass");
     expect(root.style.getPropertyValue("--glass-level")).toBe("1");
+  });
+
+  it("garde les personnalisations valides et efface les autres", () => {
+    const custom = sanitizeAppearance({
+      theme: "dark",
+      custom: { app: { color: "#FF0000", opacity: 150 }, notch: { color: "rouge" } },
+    }).custom;
+    expect(custom?.app).toEqual({ color: "#ff0000", opacity: 100 });
+    expect(custom?.notch).toEqual({ opacity: 100 });
+    expect(sanitizeAppearance({ theme: "dark", custom: { app: { opacity: 100 } } })).toEqual(
+      DEFAULT_APPEARANCE,
+    );
+  });
+
+  it("retire les personnalisations quand tout revient par défaut", () => {
+    const set = customize(undefined, (custom) => (custom.app = { color: "#123456", opacity: 80 }));
+    expect(set.custom?.app).toEqual({ color: "#123456", opacity: 80 });
+
+    const reset = customize(set, (custom) => (custom.app = { opacity: 100 }));
+    expect(reset).toEqual(DEFAULT_APPEARANCE);
+    expect("custom" in reset).toBe(false);
+  });
+
+  it("calcule la couleur d'une zone avec son opacité", () => {
+    expect(surfaceFill({ opacity: 100 }, "#0a0b0e")).toBe("#0a0b0e");
+    expect(surfaceFill({ color: "#ff8000", opacity: 100 }, "#000000")).toBe("#ff8000");
+    expect(surfaceFill({ color: "#ff8000", opacity: 50 }, "#000000")).toBe("rgb(255 128 0 / 0.5)");
+    expect(surfaceFill({ opacity: 0 }, "#000000")).toBe("rgb(0 0 0 / 0)");
+  });
+
+  it("pose les variables de personnalisation et les retire par défaut", () => {
+    const root = document.createElement("html");
+    const applied = { theme: "dark" as const, scheme: "dark" as const, blur: 100 };
+    const custom = {
+      app: { color: "#112233", opacity: 100 },
+      notch: { opacity: 40 },
+      notchPage: { opacity: 100 },
+      background: "fond-1.png",
+    };
+    applyToDocument(root, applied, { custom, backdrop: "data:image/png;base64,AQID" });
+    expect(root.style.getPropertyValue("--app-bg")).toContain("data:image/png;base64,AQID");
+    expect(root.style.getPropertyValue("--app-bg")).toContain("#112233");
+    expect(root.style.getPropertyValue("--notch-fill")).toBe("rgb(0 0 0 / 0.4)");
+    expect(root.style.getPropertyValue("--notch-page-fill")).toBe("");
+
+    applyToDocument(root, applied, {});
+    expect(root.style.getPropertyValue("--app-bg")).toBe("");
+    expect(root.style.getPropertyValue("--notch-fill")).toBe("");
+  });
+
+  it("ne touche pas au fond de l'application quand l'encoche est ancrée", () => {
+    const root = document.createElement("html");
+    const applied = { theme: "dark" as const, scheme: "dark" as const, blur: 100 };
+    const custom = { app: { opacity: 30 }, notch: { opacity: 100 }, notchPage: { opacity: 100 } };
+    applyToDocument(root, applied, { custom, app: false });
+    expect(root.style.getPropertyValue("--app-bg")).toBe("");
   });
 });

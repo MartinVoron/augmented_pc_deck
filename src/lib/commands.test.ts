@@ -6,7 +6,12 @@ import { COMMANDS } from "./commands";
 function rustCommands(): string[] {
   const source = readFileSync("src-tauri/src/lib.rs", "utf8");
   const list = source.match(/generate_handler!\[([^\]]*)\]/)?.[1] ?? "";
-  return [...list.matchAll(/::(\w+)/g)].map((match) => match[1]).sort();
+  // Chaque entrée est un chemin (`module::commande`) : on garde le nom de la commande.
+  return list
+    .split(",")
+    .map((entry) => entry.trim().split("::").pop() ?? "")
+    .filter((name) => name !== "")
+    .sort();
 }
 
 describe("table des commandes", () => {

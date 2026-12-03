@@ -203,6 +203,7 @@
 
   .notch-page {
     padding: var(--tile-gap);
+    background: var(--notch-page-fill, transparent);
   }
 
   main {
