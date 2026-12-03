@@ -29,9 +29,12 @@ test.describe("Encoche repliée avec un minuteur", () => {
     await expect(notch.locator(".timer-icon")).toHaveCount(0);
     await expect(notch.locator(".label")).toHaveText("Thé");
 
-    // Le nom à gauche, le décompte à droite.
+    // Le nom et le décompte sont centrés dans l'encoche, côte à côte.
+    const n = (await notch.boundingBox())!;
     const label = (await notch.locator(".label").boundingBox())!;
     const t = (await time.boundingBox())!;
+    const groupCenter = (label.x + t.x + t.width) / 2;
+    expect(Math.abs(groupCenter - (n.x + n.width / 2))).toBeLessThan(6);
     expect(label.x).toBeLessThan(t.x);
     await notch.screenshot({ path: "/home/user/scratch/notch-minuteur.png" });
   });

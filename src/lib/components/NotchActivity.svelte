@@ -22,7 +22,12 @@
   });
 </script>
 
-<div class="activity" class:vertical data-kind={activity.kind}>
+<div
+  class="activity"
+  class:vertical
+  class:countdown={activity.kind !== "music"}
+  data-kind={activity.kind}
+>
   {#if activity.kind === "music"}
     {#if activity.track.thumbnail}
       <img class="art" src={activity.track.thumbnail} alt="" width="20" height="20" />
@@ -62,6 +67,15 @@
     padding: 0 var(--notch-inset, 12px);
     color: #f5f5f7;
     font-size: 0.75rem;
+  }
+
+  /* Minuteur et chronomètre : le nom et le décompte, centrés ensemble dans l'encoche. */
+  .activity.countdown {
+    justify-content: center;
+  }
+
+  .activity.countdown .label {
+    flex: 0 1 auto;
   }
 
   .activity.vertical {
