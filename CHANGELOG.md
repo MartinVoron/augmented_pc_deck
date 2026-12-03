@@ -4,6 +4,16 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.25.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.24.0...v0.25.0) - 2026-12-03
+
+### Nouveautés
+
+- **tauri :** lire les vidéos de fond par le protocole asset ([9d9f16c](https://github.com/MartinVoron/augmented_pc_deck/commit/9d9f16c4b53a0c7d125c92c83423c37bde7cdfae))
+- **reglages :** fond vidéo, transparence et couleur d'écriture ([2bbd37e](https://github.com/MartinVoron/augmented_pc_deck/commit/2bbd37e05d9f7b4089fa7e7cab03539e89ce4fc5))
+- **reglages :** média de l'encoche et fond de sa page ([e0ab573](https://github.com/MartinVoron/augmented_pc_deck/commit/e0ab57357502cb198704f6b0cbe85f59935740ad))
+- **reglages :** garder les médias dans les préréglages ([479f84a](https://github.com/MartinVoron/augmented_pc_deck/commit/479f84a88b24b2d97fc4838da79e9967c2f5c21a))
+- **reglages :** transparence du fond de la page et de l'encoche ([ffc1cdd](https://github.com/MartinVoron/augmented_pc_deck/commit/ffc1cdd57b0d9bef2574ae144a6f7762e2b947c4))
+
 ## [0.24.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.23.1...v0.24.0) - 2026-12-03
 
 ### Nouveautés
