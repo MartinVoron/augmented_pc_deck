@@ -62,6 +62,10 @@ export interface Customization {
   notchPageBackground?: string;
   /** Image ou vidéo affichée dans l'encoche repliée à la place du logo ; même dossier. */
   notchMedia?: string;
+  /** Opacité du fond de la page de l'encoche, de 0 à 100 ; absente : 100. */
+  notchPageBackgroundOpacity?: number;
+  /** Opacité du média de l'encoche repliée, de 0 à 100 ; absente : 100. */
+  notchMediaOpacity?: number;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
   /** Boutons ; absents tant que tout est à sa valeur par défaut. */
@@ -325,6 +329,12 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   }
   if (typeof value.notchMedia === "string" && value.notchMedia) {
     custom.notchMedia = value.notchMedia;
+    const opacity = clampPercent(value.notchMediaOpacity);
+    if (opacity !== 100) custom.notchMediaOpacity = opacity;
+  }
+  if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
+    const opacity = clampPercent(value.notchPageBackgroundOpacity);
+    if (opacity !== 100) custom.notchPageBackgroundOpacity = opacity;
   }
   if (typeof value.background === "string" && value.background) {
     custom.background = value.background;

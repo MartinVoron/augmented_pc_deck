@@ -231,7 +231,9 @@
   {:else if activity}
     <NotchActivity {activity} {vertical} />
   {:else if logo && custom?.notchMedia}
-    <span class="notch-media"><MediaLayer name={custom.notchMedia} /></span>
+    <span class="notch-media">
+      <MediaLayer name={custom.notchMedia} opacity={custom.notchMediaOpacity} />
+    </span>
   {:else if logo}
     <img src="/favicon.png" alt="" width="16" height="16" />
   {/if}
@@ -264,7 +266,10 @@
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         {#if custom?.notchPageBackground}
-          <MediaLayer name={custom.notchPageBackground} />
+          <MediaLayer
+            name={custom.notchPageBackground}
+            opacity={custom.notchPageBackgroundOpacity}
+          />
         {/if}
         <div class="band" aria-hidden="true"></div>
         <div

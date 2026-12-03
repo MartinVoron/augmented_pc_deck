@@ -111,3 +111,13 @@ describe("médias de l'encoche", () => {
     expect(appearance.custom?.notchPageBackground).toBeUndefined();
   });
 });
+
+describe("transparence des médias de l'encoche", () => {
+  it("garde la transparence seulement si le média existe et n'est pas plein", () => {
+    const appearance = sanitizeAppearance({
+      custom: { notchMedia: "fond-5.png", notchMediaOpacity: 30, notchPageBackgroundOpacity: 20 },
+    });
+    expect(appearance.custom?.notchMediaOpacity).toBe(30);
+    expect(appearance.custom?.notchPageBackgroundOpacity).toBeUndefined();
+  });
+});

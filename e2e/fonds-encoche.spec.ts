@@ -49,10 +49,17 @@ test.describe("Encoche : média et fond de page", () => {
         .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageBackground)
         .toBe("fond-4.webm");
 
+      await page.getByRole("slider", { name: "Transparence du fond de la page" }).focus();
+      for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+      await expect
+        .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageBackgroundOpacity)
+        .toBe(60);
+
       await page.getByRole("tab", { name: "Page notch" }).click();
       const layer = page.locator(".notch-page video.media");
       await expect(layer).toHaveCount(1);
       await expect(layer).toHaveJSProperty("muted", true);
+      await expect(layer).toHaveCSS("opacity", "0.6");
     });
   });
 });

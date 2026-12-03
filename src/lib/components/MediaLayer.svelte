@@ -6,7 +6,8 @@
 <script lang="ts">
   import { loadMedia, media } from "../appearance/state.svelte";
 
-  let { name }: { name: string } = $props();
+  /** Opacité du média, de 0 à 100 (100 par défaut). */
+  let { name, opacity = 100 }: { name: string; opacity?: number } = $props();
   let source = $derived(media[name]);
   let video: HTMLVideoElement | undefined = $state();
 
@@ -45,9 +46,10 @@
     preload="auto"
     aria-hidden="true"
     tabindex="-1"
+    style:opacity={opacity / 100}
   ></video>
 {:else if source?.url}
-  <img class="media" src={source.url} alt="" />
+  <img class="media" src={source.url} alt="" style:opacity={opacity / 100} />
 {/if}
 
 <style>

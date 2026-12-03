@@ -149,12 +149,29 @@
     if (previous) await removeCopy(previous);
   }
 
-  /** Retire le média d'un champ et son fichier copié. */
+  /** Retire le média d'un champ et son fichier copié, avec sa transparence. */
   async function removeMedia(field: MediaField) {
     const name = custom?.[field];
     if (!name) return;
-    await changeCustom((next) => delete next[field]);
+    await changeCustom((next) => {
+      delete next[field];
+      delete next[OPACITY_OF[field]];
+    });
     await removeCopy(name);
+  }
+
+  /** Champ de transparence de chaque média de l'encoche. */
+  const OPACITY_OF = {
+    notchPageBackground: "notchPageBackgroundOpacity",
+    notchMedia: "notchMediaOpacity",
+  } as const;
+
+  /** Règle la transparence d'un média de l'encoche ; 100 % est la valeur par défaut. */
+  function changeMediaOpacity(field: MediaField, value: number) {
+    return changeCustom((next) => {
+      if (value >= 100) delete next[OPACITY_OF[field]];
+      else next[OPACITY_OF[field]] = value;
+    });
   }
 
   /** Retire l'image de fond et son fichier copié. */
@@ -187,6 +204,8 @@
       delete next.backgroundOpacity;
       delete next.notchPageBackground;
       delete next.notchMedia;
+      delete next.notchPageBackgroundOpacity;
+      delete next.notchMediaOpacity;
     });
     if (name) await removeCopy(name);
     for (const copy of mediaNames) {
@@ -322,6 +341,25 @@
       {/if}
     </span>
   </div>
+  {#if custom?.notchPageBackground}
+    <div class="field">
+      <label for="notch-page-opacity">Transparence du fond de la page</label>
+      <span class="slider">
+        <input
+          id="notch-page-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.notchPageBackgroundOpacity ?? 100}
+          aria-valuetext="{custom.notchPageBackgroundOpacity ?? 100} %"
+          onchange={(event) =>
+            changeMediaOpacity("notchPageBackground", Number(event.currentTarget.value))}
+        />
+        <output for="notch-page-opacity">{custom.notchPageBackgroundOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
   <div class="backdrop">
     <span class="media-thumb round" aria-hidden="true">
       {#if custom?.notchMedia}<MediaLayer name={custom.notchMedia} />{/if}
@@ -337,6 +375,24 @@
       {/if}
     </span>
   </div>
+  {#if custom?.notchMedia}
+    <div class="field">
+      <label for="notch-media-opacity">Transparence du média de l'encoche</label>
+      <span class="slider">
+        <input
+          id="notch-media-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={custom.notchMediaOpacity ?? 100}
+          aria-valuetext="{custom.notchMediaOpacity ?? 100} %"
+          onchange={(event) => changeMediaOpacity("notchMedia", Number(event.currentTarget.value))}
+        />
+        <output for="notch-media-opacity">{custom.notchMediaOpacity ?? 100} %</output>
+      </span>
+    </div>
+  {/if}
   <p class="hint">
     Le fond de la page remplace la couleur de la page de l'encoche. L'image ou la vidéo de l'encoche
     remplace le logo quand l'encoche repliée est noire avec le logo. Elles suivent les mêmes règles
