@@ -48,6 +48,8 @@ export interface PageSettings {
   home?: boolean;
   /** Page de l'encoche : seule affichée au survol, elle ne peut pas être supprimée. */
   notch?: boolean;
+  /** Couleur de l'icône de la page dans le rail ; sans elle, celle du thème. */
+  color?: string;
   tiles: TileSettings[];
 }
 

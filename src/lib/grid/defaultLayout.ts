@@ -46,6 +46,8 @@ export interface PageConfig {
    * Elle se garnit depuis la fenêtre normale et ne peut pas être supprimée.
    */
   notch?: boolean;
+  /** Couleur de l'icône de la page dans le rail (une couleur CSS) ; sans elle, celle du thème. */
+  color?: string;
   tiles: TileConfig[];
 }
 

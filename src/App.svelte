@@ -101,7 +101,7 @@
     {/if}
     <div class="body">
       <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
-      <Rail edge="left" currentId={currentPageId} {editing} onselect={selectPage}>
+      <Rail edge="left" thin currentId={currentPageId} {editing} onselect={selectPage}>
         {#snippet actions()}
           <button
             type="button"
@@ -113,14 +113,19 @@
             }}
           >
             {#if editing}
-              <Check size={18} /> Terminé
+              <Check size={18} /><span class="label">Terminé</span>
             {:else}
-              <LayoutGrid size={18} /> Disposition
+              <LayoutGrid size={18} /><span class="label">Disposition</span>
             {/if}
           </button>
-          <button type="button" aria-label="Ouvrir les paramètres" onclick={() => openSettings()}>
+          <button
+            type="button"
+            aria-label="Ouvrir les paramètres"
+            title="Paramètres"
+            onclick={() => openSettings()}
+          >
             <Settings size={18} />
-            Paramètres
+            <span class="label">Paramètres</span>
           </button>
         {/snippet}
       </Rail>

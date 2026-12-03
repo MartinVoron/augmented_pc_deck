@@ -156,7 +156,7 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
 - **Tuile** : fond `--tile-bg` (survol `--tile-bg-hover`), bordure `--tile-border`, liseré
   `--tile-accent-color` en haut, titre court, contenu dense mais aéré.
 - **Rail des pages** (`Rail.svelte`) : collé au bord de l'encoche. Fenêtre normale : à
-  gauche, vertical, icône et nom de chaque page, puis « Disposition » et « Paramètres » en bas.
+  gauche, vertical et fin, une icône colorée par page (couleur réglable dans Apparence > Pages, sans nom), puis « Disposition » et « Paramètres » en bas.
   Encoche : vertical fin à gauche ou à droite, horizontal en haut ou en bas, icônes seules
   (le nom reste dans `title` et pour les lecteurs d'écran), avec le bouton Détacher au bout.
   Page active en pilule contrastée `--tab-active-bg` / `--tab-active-color`. Les actions sur
