@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.26.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.25.0...v0.26.0) - 2026-12-04
+
+### Nouveautés
+
+- **interface :** remplacer l'icône de l'accueil par le logo 08 ([7682b91](https://github.com/MartinVoron/augmented_pc_deck/commit/7682b91ff5e3f6f29d8ac4c4d8f36eeaa2febb0f))
+
 ## [0.25.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.24.0...v0.25.0) - 2026-12-03
 
 ### Nouveautés
