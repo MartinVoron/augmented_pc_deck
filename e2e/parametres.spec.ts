@@ -83,3 +83,16 @@ test.describe("Paramètres : menu fixe au défilement", () => {
     expect((await navItem.boundingBox())?.y).toBe(navBefore?.y);
   });
 });
+
+test.describe("Paramètres : barre de défilement à droite", () => {
+  test.use({ viewport: { width: 900, height: 480 } });
+
+  test("la zone qui défile va jusqu'au bord droit de la fenêtre", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
+    await page.getByRole("button", { name: "Apparence" }).click();
+
+    const pane = await page.getByRole("region", { name: "Apparence" }).boundingBox();
+    expect(pane?.x! + pane?.width!).toBeCloseTo(900, 0);
+  });
+});
