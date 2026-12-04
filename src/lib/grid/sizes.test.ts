@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  autoColumns,
   cellsToPixels,
+  cellUnit,
   cleanNotchCustom,
   notchBand,
   notchShape,
@@ -50,5 +52,20 @@ describe("cases et pixels", () => {
     expect(pixelsToCells(cellsToPixels(4, 140, 12), 140, 12)).toBe(4);
     expect(pixelsToCells(cellsToPixels(4, 140, 12) - 1, 140, 12)).toBe(3);
     expect(pixelsToCells(10, 140, 12)).toBe(1);
+  });
+});
+
+describe("grille à quatre cases par côté", () => {
+  it("une case de 26 px et un écart de 12 px font une tuile 1×1 de 140 px", () => {
+    expect(cellUnit(140, 12)).toBe(26);
+    expect(cellsToPixels(4, cellUnit(140, 12), 12)).toBe(cellsToPixels(1, 140, 12));
+  });
+
+  it("compte quatre cases par ancienne colonne de tuile", () => {
+    // Une colonne de tuile : 4 × 26 + 3 × 12 = 140 px, et 12 px d'écart.
+    expect(autoColumns(1000, 26, 12)).toBe(4 * Math.floor((1000 - 12) / 152));
+    expect(autoColumns(1000, 26, 12)).toBe(24);
+    // Au moins deux colonnes de tuile, même sur un petit écran.
+    expect(autoColumns(100, 26, 12)).toBe(8);
   });
 });
