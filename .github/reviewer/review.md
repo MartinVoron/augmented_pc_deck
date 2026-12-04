@@ -125,7 +125,7 @@ Forme du JSON :
   Ne mets **jamais** `APPROVE`.
 - **Balise de suite** : si la revue contient au moins un constat hors `SUGGESTION` (`WARNING`, `MINOR`,
   `MAJOR`, `CRITICAL`), termine le `body` par une ligne cachée, sur une seule ligne, avec le commit relu
-  (`git rev-parse HEAD`) et la liste de ces constats :
+  (`gh pr view <numéro> --json headRefOid -q .headRefOid`, la tête de la PR et non le commit de fusion) et la liste de ces constats :
   `<!-- relecture-etat: {"sha":"<commit>","constats":[{"fichier":"src/x.ts","niveau":"MAJOR","titre":"…"}]} -->`
   Sans constat hors `SUGGESTION`, n'écris pas de balise : la prochaine relecture repartira de zéro.
 - `line` doit être une ligne **ajoutée ou modifiée** dans le diff (côté `RIGHT`). Une ligne hors du
