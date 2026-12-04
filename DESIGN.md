@@ -72,7 +72,7 @@ Règles :
 
 | Élément        | Variables                              | Sombre et Clair     | Verre macOS         |
 | -------------- | -------------------------------------- | ------------------- | ------------------- |
-| Grille         | `--tile-unit`, `--tile-gap`            | 140px, 12px         | 140px, 14px         |
+| Grille         | `--tile-unit`, `--cell-unit`, `--tile-gap` | 140px, 26px (case), 12px | 140px, 24,5px (case), 14px |
 | Tuile          | `--tile-radius`, `--tile-accent-width` | 18px, liseré 1px    | 22px, liseré 1px    |
 | Onglets        | `--tabs-radius`, `--tab-radius`        | pilule, pilule      | pilule, pilule      |
 | Rail des pages | `--rail-width`, `--rail-thickness`     | 76px, 44px          | 76px, 44px          |
@@ -172,9 +172,11 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   de « + N autres » (`HiddenCount.svelte`). La page, le panneau de l'encoche, les paramètres et
   les dialogues gardent une barre fine aux couleurs du thème (`--scrollbar-thumb`, `app.css`).
 - **Formats de taille** (`src/lib/grid/sizes.ts`) : Petit, Moyen, Grand ou Personnalisé, en
-  cases de la grille. Fenêtre : 4 × 3, 6 × 4, 8 × 5 (moins si l'écran est trop petit),
-  Personnalisé laisse la redimensionner. Panneau de l'encoche en haut ou en bas : 4 × 1, 4 × 2,
-  6 × 2 ou au choix ; sur les côtés, deux colonnes et autant de cases. Une page pleine refuse une
+  cases de la grille (une case = un quart de l'ancienne ; une tuile 1×1 fait 4 × 4 cases, sa
+  taille minimale). Fenêtre : 16 × 12, 24 × 16, 32 × 20 (moins si l'écran est trop petit),
+  Personnalisé laisse la redimensionner. Panneau de l'encoche en haut ou en bas : 16 × 4, 16 × 8,
+  24 × 8 ou au choix ; sur les côtés, deux colonnes (8 cases) et autant de cases. Les dispositions
+  enregistrées sont migrées à la version 4 de la configuration (`config.rs`). Une page pleine refuse une
   nouvelle tuile (« Page pleine » en mode Disposition) ; la page de l'encoche doit tenir dans les
   deux sens.
 - **Boutons d'une tuile** : tous restent accessibles, quelle que soit la taille de la tuile
@@ -183,7 +185,7 @@ s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`e
   `(max-width: …)`. Dans l'ordre : réduire le texte secondaire, réduire les boutons, les
   déplacer (dans un coin, à côté du titre), passer en icônes seules (nom dans `title` et
   `aria-label`), et pour un formulaire, l'ouvrir dans une fenêtre de dialogue.
-  `e2e/boutons-tuiles.spec.ts` vérifie chaque tuile en 1×1, 2×1, 3×1, 1×2 et 2×2.
+  `e2e/boutons-tuiles.spec.ts` vérifie chaque tuile en 4×4, 8×4, 12×4, 4×8 et 8×8 cases.
 - **Messages** : erreur et réussite avec les couleurs `*-bg` / `*-text`, placés près de l'élément concerné.
 
 ## À faire / à éviter

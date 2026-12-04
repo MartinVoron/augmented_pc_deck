@@ -10,7 +10,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 let backend: FakeBackend;
 
-const tile: TileConfig = { id: "weather-1", kind: "weather", title: "Météo", size: "2x2" };
+const tile: TileConfig = { id: "weather-1", kind: "weather", title: "Météo", size: "8x8" };
 const forecast: Forecast = {
   current: { temperature: 9.4, feelsLike: 6.8, code: 61, isDay: true, wind: 21 },
   days: [
@@ -65,7 +65,7 @@ group("WeatherTile", () => {
   it("utilise la ville de la tuile et affiche une erreur réseau", async () => {
     backend.set("weather_forecast", fail("other", "Le service météo ne répond pas"));
     const place = { name: "Bayeux", latitude: 49.27, longitude: -0.7, detail: "" };
-    render(WeatherTile, { tile: { ...tile, size: "1x1", location: place } });
+    render(WeatherTile, { tile: { ...tile, size: "4x4", location: place } });
 
     expect((await screen.findByRole("alert")).textContent).toContain("ne répond pas");
     expect(backend.callsTo("weather_forecast")).toContainEqual({
@@ -75,7 +75,7 @@ group("WeatherTile", () => {
   });
 
   it("actualise à la demande", async () => {
-    render(WeatherTile, { tile: { ...tile, size: "2x1" } });
+    render(WeatherTile, { tile: { ...tile, size: "8x4" } });
     await screen.findByText("9°");
     await fireEvent.click(screen.getByRole("button", { name: "Actualiser la météo" }));
     expect(backend.callsTo("weather_forecast")).toHaveLength(2);

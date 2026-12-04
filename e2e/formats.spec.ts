@@ -24,7 +24,7 @@ test.describe("Page pleine", () => {
     await page.getByRole("tab", { name: "Page notch" }).click();
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
 
-    // Petit : 4 × 1 cases, déjà occupées par l'horloge et la musique (2 × 1 chacune).
+    // Petit : 16 × 4 cases, déjà occupées par l'horloge et la musique (8 × 4 chacune).
     await expect(page.getByRole("status").filter({ hasText: "Page pleine" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ajouter", exact: true })).toHaveCount(0);
     // Une tuile ne peut pas grandir au-delà de la place.
@@ -60,7 +60,7 @@ test.describe("Page pleine", () => {
     const config = defaultConfig();
     config.layout.pages[1].tiles = Array.from(
       { length: 60 },
-      (_, i) => ({ id: `clock-${i}`, kind: "clock", title: "Horloge", size: "1x1" }) as TileConfig,
+      (_, i) => ({ id: `clock-${i}`, kind: "clock", title: "Horloge", size: "4x4" }) as TileConfig,
     );
     test.use({ tauri: { settings_get: config } });
 
@@ -89,7 +89,7 @@ test.describe("Taille de la fenêtre", () => {
     const select = page.getByRole("combobox", { name: "Taille de la fenêtre" });
     await expect(select).toHaveValue("medium");
     await expect(
-      page.getByRole("img", { name: "Tuiles de la fenêtre : 6 × 4 cases" }),
+      page.getByRole("img", { name: "Tuiles de la fenêtre : 24 × 16 cases" }),
     ).toBeVisible();
 
     await select.selectOption("large");

@@ -41,7 +41,7 @@ test.describe("Disposition des tuiles", () => {
         const tiles = (await savedConfig(page))?.layout.pages[0].tiles;
         return tiles?.find((t) => t.id === "claude-1")?.size;
       })
-      .toBe("2x2");
+      .toBe("8x8");
   });
 
   test("crée une nouvelle page", async ({ page }) => {

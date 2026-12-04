@@ -19,11 +19,11 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     name: "Travail",
     description: "GitHub, Gmail, Claude, tâches et raccourcis",
     tiles: [
-      { kind: "github", size: "2x1" },
-      { kind: "gmail", size: "2x1" },
-      { kind: "claude", size: "2x1" },
-      { kind: "todos", size: "2x2" },
-      { kind: "launcher", size: "2x1" },
+      { kind: "github", size: "8x4" },
+      { kind: "gmail", size: "8x4" },
+      { kind: "claude", size: "8x4" },
+      { kind: "todos", size: "8x8" },
+      { kind: "launcher", size: "8x4" },
     ],
   },
   {
@@ -31,9 +31,9 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     name: "Système",
     description: "Processeur et mémoire, minuteurs et raccourcis",
     tiles: [
-      { kind: "processes", size: "2x2" },
-      { kind: "timers", size: "2x1" },
-      { kind: "launcher", size: "2x1" },
+      { kind: "processes", size: "8x8" },
+      { kind: "timers", size: "8x4" },
+      { kind: "launcher", size: "8x4" },
     ],
   },
   {
@@ -41,9 +41,9 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     name: "Détente",
     description: "Musique, météo et horloge",
     tiles: [
-      { kind: "music", size: "2x2" },
-      { kind: "clock", size: "2x1" },
-      { kind: "weather", size: "2x1" },
+      { kind: "music", size: "8x8" },
+      { kind: "clock", size: "8x4" },
+      { kind: "weather", size: "8x4" },
     ],
   },
   {
@@ -51,9 +51,9 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     name: "Concentration",
     description: "Minuteurs (Pomodoro), tâches et horloge",
     tiles: [
-      { kind: "timers", size: "2x2" },
-      { kind: "todos", size: "2x2" },
-      { kind: "clock", size: "2x1" },
+      { kind: "timers", size: "8x8" },
+      { kind: "todos", size: "8x8" },
+      { kind: "clock", size: "8x4" },
     ],
   },
   { id: "vide", name: "Page vide", description: "Ajoutez vos tuiles une à une", tiles: [] },

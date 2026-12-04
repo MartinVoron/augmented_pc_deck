@@ -56,7 +56,7 @@ describe("waitingSessions", () => {
 
 describe("ClaudeTile", () => {
   it("liste les notifications récentes et les sessions en attente", async () => {
-    render(ClaudeTile, { tile: tile("2x2") });
+    render(ClaudeTile, { tile: tile("8x8") });
 
     expect(await screen.findByText("Autoriser Bash : npm test ?")).toBeTruthy();
     expect(screen.getByText(/session en attente/).textContent).toContain("1");
@@ -65,7 +65,7 @@ describe("ClaudeTile", () => {
   });
 
   it("efface les notifications", async () => {
-    render(ClaudeTile, { tile: tile("2x1") });
+    render(ClaudeTile, { tile: tile("8x4") });
 
     await fireEvent.click(await screen.findByRole("button", { name: "Effacer les notifications" }));
 
@@ -74,7 +74,7 @@ describe("ClaudeTile", () => {
   });
 
   it("en 1×1, montre le nombre de sessions en attente", async () => {
-    render(ClaudeTile, { tile: tile("1x1") });
+    render(ClaudeTile, { tile: tile("4x4") });
 
     expect(await screen.findByText("attend")).toBeTruthy();
     expect(screen.getByText("augmented_pc_deck")).toBeTruthy();
@@ -82,7 +82,7 @@ describe("ClaudeTile", () => {
 
   it("invite à installer le hook sans notification", async () => {
     list = [];
-    render(ClaudeTile, { tile: tile("2x2") });
+    render(ClaudeTile, { tile: tile("8x8") });
 
     expect(await screen.findByText(/Paramètres › Claude/)).toBeTruthy();
   });

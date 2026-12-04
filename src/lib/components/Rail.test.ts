@@ -13,12 +13,12 @@ const startPages: PageSettings[] = [
   {
     id: "page-1",
     name: "Principal",
-    tiles: [{ id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" }],
+    tiles: [{ id: "timers-1", kind: "timers", title: "Minuteurs", size: "4x4" }],
   },
   {
     id: "page-2",
     name: "Musique",
-    tiles: [{ id: "clock-1", kind: "clock", title: "Horloge", size: "2x1" }],
+    tiles: [{ id: "clock-1", kind: "clock", title: "Horloge", size: "8x4" }],
   },
 ];
 
@@ -145,7 +145,7 @@ describe("rail des pages de tuiles", () => {
         id: "accueil",
         name: "Accueil",
         home: true,
-        tiles: [{ id: "clock-2", kind: "clock", title: "Mon horloge", size: "2x1" }],
+        tiles: [{ id: "clock-2", kind: "clock", title: "Mon horloge", size: "8x4" }],
       },
     ]);
     await openApp();

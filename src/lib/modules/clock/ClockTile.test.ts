@@ -4,7 +4,7 @@ import { formatDate, formatShortDate, formatTime, nextTickDelay } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
 import ClockTile from "./ClockTile.svelte";
 
-const tile: TileConfig = { id: "clock-1", kind: "clock", title: "Horloge", size: "2x1" };
+const tile: TileConfig = { id: "clock-1", kind: "clock", title: "Horloge", size: "8x4" };
 const date = new Date(2026, 10, 27, 14, 5, 9, 250);
 
 describe("horloge", () => {
@@ -38,7 +38,7 @@ describe("ClockTile", () => {
   });
 
   it("affiche les secondes si demandé, et une date courte en 1×1", () => {
-    render(ClockTile, { tile: { ...tile, size: "1x1", showSeconds: true } });
+    render(ClockTile, { tile: { ...tile, size: "4x4", showSeconds: true } });
     expect(screen.getByText("14:05:09")).toBeTruthy();
     expect(screen.getByText("ven. 27 nov.")).toBeTruthy();
   });

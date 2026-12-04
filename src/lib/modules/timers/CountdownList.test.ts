@@ -16,7 +16,7 @@ const tile: TileConfig = {
   id: "timers-1",
   kind: "timers",
   title: "Minuteurs",
-  size: "1x1",
+  size: "4x4",
   timers: [
     { id: "minuteur-1", name: "Thé", durationSecs: 240 },
     { id: "minuteur-2", name: "Pâtes", durationSecs: 600 },

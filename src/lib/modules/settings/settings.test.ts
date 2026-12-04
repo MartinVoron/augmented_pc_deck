@@ -15,7 +15,7 @@ const config: Config = {
       {
         id: "page-1",
         name: "Principal",
-        tiles: [{ id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" }],
+        tiles: [{ id: "timers-1", kind: "timers", title: "Minuteurs", size: "4x4" }],
       },
       { id: "notch", name: "Ma page notch", notch: true, tiles: [] },
     ],

@@ -14,7 +14,7 @@ const pages: PageConfig[] = [
   {
     id: "page-1",
     name: "Principal",
-    tiles: [{ id: "github-1", kind: "github", title: "GitHub", size: "1x1" }],
+    tiles: [{ id: "github-1", kind: "github", title: "GitHub", size: "4x4" }],
   },
   { id: "page-2", name: "Vide", tiles: [] },
 ];
@@ -35,7 +35,7 @@ describe("pages", () => {
       "todos-1",
       "launcher-1",
     ]);
-    expect(page.tiles[0]).toMatchObject({ kind: "github", title: "GitHub", size: "2x1" });
+    expect(page.tiles[0]).toMatchObject({ kind: "github", title: "GitHub", size: "8x4" });
   });
 
   it("crée une page vide avec le nom choisi", () => {

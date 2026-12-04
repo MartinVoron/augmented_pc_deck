@@ -38,3 +38,12 @@ if (typeof Element.prototype.animate !== "function") {
     return animation as unknown as Animation;
   };
 }
+
+// jsdom n'a pas ResizeObserver : bind:clientWidth en a besoin. Un observateur vide suffit.
+if (!("ResizeObserver" in globalThis)) {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}

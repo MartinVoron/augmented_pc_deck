@@ -54,7 +54,7 @@ const TILES: { kind: string; title: string; buttons: string[]; extra?: object }[
 ];
 
 /** Tailles proposées et personnalisées, dont les plus basses et les plus étroites. */
-const SIZES: TileSize[] = ["1x1", "2x1", "3x1", "1x2", "2x2"];
+const SIZES: TileSize[] = ["4x4", "8x4", "12x4", "4x8", "8x8"];
 
 /** Une page par type de tuile, chacune avec une seule tuile de la taille `size`. */
 function onePagePerTile(size: TileSize) {
@@ -101,10 +101,14 @@ for (const size of SIZES) {
 
     test("Tâches à faire : les boutons d'une tâche, au survol", async ({ page }) => {
       test.skip(
-        !size.endsWith("x2"),
+        !size.endsWith("x8"),
         "Sur une seule ligne, la liste n'a la place pour aucune tâche.",
       );
       const tile = await openPage(page, "Tâches à faire");
+      // Attendre la fin de l'arrivée en cascade : la ligne bouge tant qu'elle joue.
+      await tile.evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      );
       await tile.getByText("Tâche 0", { exact: true }).hover();
       await expect(tile.getByRole("button", { name: "Supprimer Tâche 0" })).toBeVisible();
       expect(await unreachableControls(tile.locator("li").first())).toEqual([]);

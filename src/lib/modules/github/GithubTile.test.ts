@@ -75,7 +75,7 @@ describe("fonctions d'affichage", () => {
 
 describe("GithubTile", () => {
   it("affiche les compteurs et la liste choisie", async () => {
-    render(GithubTile, { tile: tile("2x2") });
+    render(GithubTile, { tile: tile("8x8") });
 
     expect(await screen.findByText("Ajouter le minuteur")).toBeTruthy();
     expect(screen.getByText(/o\/r#12/).textContent).toContain("3 h");
@@ -85,7 +85,7 @@ describe("GithubTile", () => {
   });
 
   it("ouvre un élément dans le navigateur", async () => {
-    render(GithubTile, { tile: tile("1x2") });
+    render(GithubTile, { tile: tile("4x8") });
 
     await fireEvent.click(await screen.findByText("Ajouter le minuteur"));
 
@@ -112,7 +112,7 @@ describe("GithubTile", () => {
         notifications: { items: [commit, { ...commit }], total: 2, error: null },
       },
     });
-    render(GithubTile, { tile: tile("1x2") });
+    render(GithubTile, { tile: tile("4x8") });
 
     await fireEvent.click(await screen.findByRole("button", { name: /Notifications non lues/ }));
 
@@ -120,7 +120,7 @@ describe("GithubTile", () => {
   });
 
   it("montre l'erreur d'une seule liste sans cacher les autres", async () => {
-    render(GithubTile, { tile: tile("2x2") });
+    render(GithubTile, { tile: tile("8x8") });
 
     await fireEvent.click(await screen.findByRole("button", { name: /Issues assignées/ }));
 
@@ -128,7 +128,7 @@ describe("GithubTile", () => {
     expect(screen.getByRole("button", { name: /PR à relire/ }).textContent).toContain("2");
   });
 
-  it.each(["1x1", "2x1", "3x1"] as const)(
+  it.each(["4x4", "8x4", "12x4"] as const)(
     "en %s (une seule ligne), un compteur ouvre la page GitHub de la liste",
     async (size) => {
       render(GithubTile, { tile: tile(size) });
@@ -148,7 +148,7 @@ describe("GithubTile", () => {
 
   it("invite à se connecter sans compte", async () => {
     backend.set("github_activity", fail("not_connected", "un message reformulé par le Rust"));
-    render(GithubTile, { tile: tile("2x2") });
+    render(GithubTile, { tile: tile("8x8") });
 
     await fireEvent.click(await screen.findByRole("button", { name: "Se connecter" }));
 

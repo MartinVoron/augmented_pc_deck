@@ -6,7 +6,7 @@ import GraphsEditOptions from "./GraphsEditOptions.svelte";
 const updateTile = vi.fn();
 vi.mock("../../grid/state", () => ({ updateTile: (...args: unknown[]) => updateTile(...args) }));
 
-const tile: TileConfig = { id: "graphs-1", kind: "graphs", title: "Graphiques", size: "2x2" };
+const tile: TileConfig = { id: "graphs-1", kind: "graphs", title: "Graphiques", size: "8x8" };
 
 describe("GraphsEditOptions", () => {
   it("coche toutes les mesures par défaut", () => {

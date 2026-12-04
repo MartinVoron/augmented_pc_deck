@@ -132,7 +132,7 @@ async function scrollingInTiles(page: Page): Promise<string[]> {
   });
 }
 
-for (const size of ["1x1", "2x1", "2x2"] as const) {
+for (const size of ["4x4", "8x4", "8x8"] as const) {
   test.describe(`Tuiles ${size} bien remplies`, () => {
     test.use({ tauri: crowdedReplies(size) });
 
@@ -152,7 +152,7 @@ for (const size of ["1x1", "2x1", "2x2"] as const) {
 }
 
 test.describe("Listes coupées", () => {
-  test.use({ tauri: crowdedReplies("2x2") });
+  test.use({ tauri: crowdedReplies("8x8") });
 
   test("une liste trop longue indique combien d'éléments sont cachés", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });

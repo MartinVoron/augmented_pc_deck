@@ -9,7 +9,7 @@ const tile: TileConfig = {
   id: "graphs-1",
   kind: "graphs",
   title: "Graphiques système",
-  size: "2x2",
+  size: "8x8",
 };
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));

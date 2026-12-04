@@ -62,8 +62,8 @@ export function defaultNotchPage(): PageConfig {
     name: NOTCH_PAGE_NAME,
     notch: true,
     tiles: [
-      { id: "notch-clock", kind: "clock", title: "Horloge", size: "2x1" },
-      { id: "notch-music", kind: "music", title: "Musique", size: "2x1" },
+      { id: "notch-clock", kind: "clock", title: "Horloge", size: "8x4" },
+      { id: "notch-music", kind: "music", title: "Musique", size: "8x4" },
     ],
   };
 }
@@ -78,22 +78,22 @@ export const DEFAULT_PAGES: PageConfig[] = [
     name: "Accueil",
     home: true,
     tiles: [
-      { id: "clock-1", kind: "clock", title: "Horloge", size: "2x1" },
-      { id: "weather-1", kind: "weather", title: "Météo", size: "2x1" },
-      { id: "todos-1", kind: "todos", title: "Tâches à faire", size: "2x2" },
+      { id: "clock-1", kind: "clock", title: "Horloge", size: "8x4" },
+      { id: "weather-1", kind: "weather", title: "Météo", size: "8x4" },
+      { id: "todos-1", kind: "todos", title: "Tâches à faire", size: "8x8" },
     ],
   },
   {
     id: "page-1",
     name: "Principal",
     tiles: [
-      { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "2x1" },
-      { id: "processes-1", kind: "processes", title: "Processeur et mémoire", size: "2x1" },
-      { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
-      { id: "timers-1", kind: "timers", title: "Minuteurs", size: "2x2" },
-      { id: "github-1", kind: "github", title: "GitHub", size: "1x1" },
-      { id: "gmail-1", kind: "gmail", title: "Gmail", size: "1x1" },
-      { id: "claude-1", kind: "claude", title: "Claude", size: "1x1" },
+      { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "8x4" },
+      { id: "processes-1", kind: "processes", title: "Processeur et mémoire", size: "8x4" },
+      { id: "music-1", kind: "music", title: "Musique", size: "8x8" },
+      { id: "timers-1", kind: "timers", title: "Minuteurs", size: "8x8" },
+      { id: "github-1", kind: "github", title: "GitHub", size: "4x4" },
+      { id: "gmail-1", kind: "gmail", title: "Gmail", size: "4x4" },
+      { id: "claude-1", kind: "claude", title: "Claude", size: "4x4" },
     ],
   },
   defaultNotchPage(),

@@ -12,9 +12,9 @@ import {
 } from "./layout";
 
 const tiles: TileConfig[] = [
-  { id: "a", kind: "timers", title: "A", size: "1x1" },
-  { id: "b", kind: "music", title: "B", size: "2x2" },
-  { id: "c", kind: "gmail", title: "C", size: "1x1" },
+  { id: "a", kind: "timers", title: "A", size: "4x4" },
+  { id: "b", kind: "music", title: "B", size: "8x8" },
+  { id: "c", kind: "gmail", title: "C", size: "4x4" },
 ];
 
 const ids = (list: TileConfig[]) => list.map((tile) => tile.id);
@@ -25,7 +25,7 @@ describe("disposition de la grille", () => {
     const twice = addTile(once, "timers");
 
     expect(twice.map((t) => t.id)).toEqual(["timers-1", "timers-2"]);
-    expect(twice[1]).toMatchObject({ kind: "timers", title: "Minuteurs", size: "1x1" });
+    expect(twice[1]).toMatchObject({ kind: "timers", title: "Minuteurs", size: "4x4" });
   });
 
   it("garde des identifiants uniques d'une page à l'autre", () => {
@@ -38,9 +38,9 @@ describe("disposition de la grille", () => {
   });
 
   it("redimensionne une tuile sans toucher aux autres", () => {
-    const result = resizeTile(tiles, "a", "2x1");
+    const result = resizeTile(tiles, "a", "8x4");
 
-    expect(result[0].size).toBe("2x1");
+    expect(result[0].size).toBe("8x4");
     expect(result[1]).toBe(tiles[1]);
   });
 
@@ -56,8 +56,8 @@ describe("disposition de la grille", () => {
 
   it("ignore les tuiles inconnues lues dans la configuration", () => {
     const result = sanitizeTiles([
-      { id: "a", kind: "timers", title: "A", size: "1x1" },
-      { id: "x", kind: "inconnu", title: "Inconnu", size: "1x1" },
+      { id: "a", kind: "timers", title: "A", size: "4x4" },
+      { id: "x", kind: "inconnu", title: "Inconnu", size: "4x4" },
       { id: "y", kind: "music", title: "Musique", size: "grande" },
     ]);
 
@@ -66,12 +66,12 @@ describe("disposition de la grille", () => {
 
   it("garde une taille personnalisée, ramenée dans les bornes", () => {
     const result = sanitizeTiles([
-      { id: "a", kind: "timers", title: "A", size: "3x2" },
-      { id: "b", kind: "music", title: "B", size: "40x9" },
+      { id: "a", kind: "timers", title: "A", size: "12x8" },
+      { id: "b", kind: "music", title: "B", size: "400x30" },
       { id: "c", kind: "gmail", title: "C", size: "0x2" },
     ]);
 
-    expect(result.map((tile) => tile.size)).toEqual(["3x2", "10x6"]);
+    expect(result.map((tile) => tile.size)).toEqual(["12x8", "40x24"]);
   });
 
   it("affiche la page demandée, sinon l'écran d'accueil", () => {

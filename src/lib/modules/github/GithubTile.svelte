@@ -14,7 +14,7 @@
     type SectionKey,
   } from ".";
   import type { TileConfig } from "../../grid/defaultLayout";
-  import { tileSpan } from "../../grid/types";
+  import { CELLS_PER_UNIT, tileLook, tileSpan } from "../../grid/types";
   import { openInBrowser } from "../../browser";
   import ConnectPrompt from "../../components/ConnectPrompt.svelte";
   import { fitItems } from "../../actions/fitItems";
@@ -49,7 +49,8 @@
    * Une seule ligne de cases : la liste n'aurait pas la place. Les compteurs ouvrent
    * alors chaque liste sur GitHub, et le pied de page garde ses boutons.
    */
-  let compact = $derived(tileSpan(tile.size).rows === 1);
+  /** Une seule ligne de cases (moins de deux anciennes lignes). */
+  let compact = $derived(tileSpan(tile.size).rows < 2 * CELLS_PER_UNIT);
   let section = $derived(activity?.[current]);
   let error = $derived(feed.error || openError);
 
@@ -68,7 +69,7 @@
   }
 </script>
 
-<div class="github" data-size={tile.size}>
+<div class="github" data-size={tileLook(tile.size)}>
   {#if feed.status === "disconnected"}
     <ConnectPrompt service="GitHub" section="github" />
   {:else if !activity && error}
