@@ -26,6 +26,8 @@ permissions:
   contents: read
   pull-requests: write
   issues: write
+  # Requis par l'action pour obtenir son jeton GitHub (sans lui, elle échoue avant de relire).
+  id-token: write
 
 concurrency:
   group: relecture-${{ github.event.pull_request.number || inputs.pr }}
