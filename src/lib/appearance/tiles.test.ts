@@ -35,8 +35,8 @@ describe("réglages des tuiles", () => {
 
   it("garde seulement une couleur hexadécimale valide", () => {
     const [valid, invalid] = sanitizeTiles([
-      { id: "a", kind: "todos", title: "A", size: "1x1", color: "#FF8800" },
-      { id: "b", kind: "todos", title: "B", size: "1x1", color: "rouge" },
+      { id: "a", kind: "todos", title: "A", size: "4x4", color: "#FF8800" },
+      { id: "b", kind: "todos", title: "B", size: "4x4", color: "rouge" },
     ]);
     expect(valid.color).toBe("#ff8800");
     expect(invalid.color).toBeUndefined();

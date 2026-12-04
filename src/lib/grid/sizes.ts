@@ -1,7 +1,7 @@
 // Formats de taille prédéfinis (Petit, Moyen, Grand, Personnalisé) de la fenêtre
 // normale et du panneau de l'encoche, en nombre de cases de la grille. Une page
 // pleine refuse une nouvelle tuile : rien ne défile (voir DESIGN.md).
-import { tileSpan, type TileSize } from "./types";
+import { CELLS_PER_UNIT, tileSpan, type TileSize } from "./types";
 
 /** Format choisi dans les paramètres. */
 export type SizePreset = "small" | "medium" | "large" | "custom";
@@ -22,14 +22,15 @@ export interface GridShape {
 }
 
 /**
- * Fenêtre normale : cases de la grille des tuiles, à droite du rail. Moyen est
- * proche de l'ancienne taille par défaut (1024 × 640). Personnalisé : la taille
- * que l'on donne soi-même à la fenêtre, retenue d'une fois sur l'autre.
+ * Fenêtre normale : cases de la grille des tuiles, à droite du rail (4 fois plus
+ * serrées que l'ancienne grille). Moyen est proche de l'ancienne taille par défaut
+ * (1024 × 640). Personnalisé : la taille que l'on donne soi-même à la fenêtre,
+ * retenue d'une fois sur l'autre.
  */
 export const WINDOW_PRESETS: Record<Exclude<SizePreset, "custom">, GridShape> = {
-  small: { columns: 4, rows: 3 },
-  medium: { columns: 6, rows: 4 },
-  large: { columns: 8, rows: 5 },
+  small: { columns: 16, rows: 12 },
+  medium: { columns: 24, rows: 16 },
+  large: { columns: 32, rows: 20 },
 };
 
 /**
@@ -38,18 +39,18 @@ export const WINDOW_PRESETS: Record<Exclude<SizePreset, "custom">, GridShape> = 
  * au départ (l'heure et la musique).
  */
 export const NOTCH_PRESETS: Record<Exclude<SizePreset, "custom">, GridShape> = {
-  small: { columns: 4, rows: 1 },
-  medium: { columns: 4, rows: 2 },
-  large: { columns: 6, rows: 2 },
+  small: { columns: 16, rows: 4 },
+  medium: { columns: 16, rows: 8 },
+  large: { columns: 24, rows: 8 },
 };
 
 /** Bornes du format personnalisé de l'encoche (en haut ou en bas). */
 export const NOTCH_CUSTOM_LIMITS = {
-  columns: { min: 2, max: 10 },
-  rows: { min: 1, max: 3 },
+  columns: { min: 2 * CELLS_PER_UNIT, max: 10 * CELLS_PER_UNIT },
+  rows: { min: 1 * CELLS_PER_UNIT, max: 3 * CELLS_PER_UNIT },
 } as const;
 
-export const DEFAULT_NOTCH_CUSTOM: GridShape = { columns: 4, rows: 2 };
+export const DEFAULT_NOTCH_CUSTOM: GridShape = { columns: 16, rows: 8 };
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)));
@@ -75,7 +76,31 @@ export function notchBand(preset: SizePreset, custom?: Partial<GridShape>): Grid
  */
 export function notchShape(band: GridShape, vertical: boolean): GridShape {
   if (!vertical) return band;
-  return { columns: 2, rows: Math.ceil((band.columns * band.rows) / 2) };
+  // Deux anciennes colonnes, autant de cases (arrondies à l'ancienne case entière).
+  const cells = 2 * CELLS_PER_UNIT * CELLS_PER_UNIT;
+  return {
+    columns: 2 * CELLS_PER_UNIT,
+    rows: CELLS_PER_UNIT * Math.ceil((band.columns * band.rows) / cells),
+  };
+}
+
+/**
+ * Taille d'une case de la grille, à partir de la taille d'une tuile d'avant (ses
+ * `CELLS_PER_UNIT` cases et les écarts entre elles tiennent dans la même place).
+ */
+export function cellUnit(tileUnit: number, gap: number): number {
+  return (tileUnit - (CELLS_PER_UNIT - 1) * gap) / CELLS_PER_UNIT;
+}
+
+/**
+ * Nombre de cases en largeur quand la grille n'a pas de format fixe : autant
+ * d'anciennes colonnes de tuile qu'il en tient (deux au moins), chacune en quatre
+ * cases. Ainsi une tuile 1×1 garde la largeur qu'elle avait avant.
+ */
+export function autoColumns(width: number, unit: number, gap: number): number {
+  const tile = CELLS_PER_UNIT * unit + (CELLS_PER_UNIT - 1) * gap;
+  const tiles = Math.max(2, Math.floor((width - gap) / (tile + gap)));
+  return tiles * CELLS_PER_UNIT;
 }
 
 /** Taille en pixels de `count` cases, avec l'écart autour et entre elles. */

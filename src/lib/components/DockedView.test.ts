@@ -16,8 +16,8 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 /** Tuiles de la page de l'encoche, seule affichée au survol. */
 const tiles: TileConfig[] = [
-  { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
-  { id: "todos-1", kind: "todos", title: "Tâches", size: "2x2" },
+  { id: "clock-1", kind: "clock", title: "Horloge", size: "4x4" },
+  { id: "todos-1", kind: "todos", title: "Tâches", size: "8x8" },
 ];
 
 function makeConfig(notchStyle: "logo" | "black" = "logo"): Partial<Config> {
@@ -29,7 +29,7 @@ function makeConfig(notchStyle: "logo" | "black" = "logo"): Partial<Config> {
           id: "home",
           name: "Accueil",
           home: true,
-          tiles: [{ id: "weather-1", kind: "weather", title: "Météo", size: "2x1" }],
+          tiles: [{ id: "weather-1", kind: "weather", title: "Météo", size: "8x4" }],
         },
         { id: "notch", name: "Page notch", notch: true, tiles },
       ],
@@ -96,7 +96,16 @@ describe("DockedView", () => {
     await tick();
 
     // Le panneau, plus les oreilles et la marge du rebond.
-    const expected = windowForPanel("top", panelLayout({ columns: 4, rows: 1 }, "top"));
+    const screen = globalThis.screen;
+    const expected = windowForPanel(
+      "top",
+      panelLayout(
+        { columns: 16, rows: 4 },
+        "top",
+        screen?.availWidth || undefined,
+        screen?.availHeight || undefined,
+      ),
+    );
     expect(backend.callsTo("dock_set_panel")).toContainEqual({
       width: expected.width,
       height: expected.height,
@@ -104,7 +113,15 @@ describe("DockedView", () => {
 
     dock.edge = "left";
     await tick();
-    const vertical = windowForPanel("left", panelLayout({ columns: 2, rows: 2 }, "left"));
+    const vertical = windowForPanel(
+      "left",
+      panelLayout(
+        { columns: 8, rows: 8 },
+        "left",
+        screen?.availWidth || undefined,
+        screen?.availHeight || undefined,
+      ),
+    );
     expect(backend.callsTo("dock_set_panel").at(-1)).toEqual({
       width: vertical.width,
       height: vertical.height,

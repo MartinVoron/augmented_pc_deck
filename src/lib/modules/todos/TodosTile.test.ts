@@ -14,7 +14,7 @@ const todos: Todo[] = [
   { id: "tache-2", text: "Courses", done: false },
   { id: "tache-3", text: "Payer la facture", done: false },
 ];
-const tile: TileConfig = { id: "todos-1", kind: "todos", title: "Tâches", size: "2x2", todos };
+const tile: TileConfig = { id: "todos-1", kind: "todos", title: "Tâches", size: "8x8", todos };
 
 let backend: FakeBackend;
 

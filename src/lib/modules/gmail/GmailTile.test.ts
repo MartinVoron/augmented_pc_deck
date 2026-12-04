@@ -50,7 +50,7 @@ describe("fonctions", () => {
 
 describe("GmailTile", () => {
   it("affiche le nombre de non lus et les derniers messages", async () => {
-    render(GmailTile, { tile: tile("2x2") });
+    render(GmailTile, { tile: tile("8x8") });
 
     expect(await screen.findByText("Votre colis arrive demain")).toBeTruthy();
     expect(screen.getByText("La Poste")).toBeTruthy();
@@ -60,7 +60,7 @@ describe("GmailTile", () => {
   });
 
   it("ouvre un message dans Gmail", async () => {
-    render(GmailTile, { tile: tile("2x1") });
+    render(GmailTile, { tile: tile("8x4") });
 
     await fireEvent.click(await screen.findByText("Votre colis arrive demain"));
 
@@ -71,7 +71,7 @@ describe("GmailTile", () => {
   });
 
   it("en 1×1, n'affiche que le nombre", async () => {
-    render(GmailTile, { tile: tile("1x1") });
+    render(GmailTile, { tile: tile("4x4") });
 
     await fireEvent.click(await screen.findByRole("button", { name: /12 non lus/ }));
 
@@ -84,7 +84,7 @@ describe("GmailTile", () => {
 
   it("invite à se connecter sans compte", async () => {
     backend.set("gmail_unread", fail("not_connected", "un message reformulé par le Rust"));
-    render(GmailTile, { tile: tile("2x2") });
+    render(GmailTile, { tile: tile("8x8") });
 
     await fireEvent.click(await screen.findByRole("button", { name: "Se connecter" }));
 
@@ -92,7 +92,7 @@ describe("GmailTile", () => {
   });
 
   it("garde les messages affichés si une actualisation échoue", async () => {
-    render(GmailTile, { tile: tile("2x2") });
+    render(GmailTile, { tile: tile("8x8") });
     await screen.findByText("Votre colis arrive demain");
 
     backend.set("gmail_unread", fail("other", "Gmail ne répond pas : pas de connexion à Internet"));

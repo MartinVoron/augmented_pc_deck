@@ -1,5 +1,5 @@
 // Taille du panneau ouvert d'une fenêtre ancrée, d'après le format de l'encoche.
-import { cellsToPixels, type GridShape } from "../grid/sizes";
+import { cellsToPixels, cellUnit, type GridShape } from "../grid/sizes";
 import { NOTCH_DEPTH, type DockEdge } from ".";
 
 /** Côté d'une case de la grille et écart entre les cases (voir `theme.css`). */
@@ -21,7 +21,7 @@ export interface PanelLayout {
 }
 
 function cells(count: number): number {
-  return cellsToPixels(count, TILE_UNIT, TILE_GAP);
+  return cellsToPixels(count, cellUnit(TILE_UNIT, TILE_GAP), TILE_GAP);
 }
 
 /**

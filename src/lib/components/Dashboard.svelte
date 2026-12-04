@@ -20,9 +20,13 @@
   import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
   import { notchBand, notchShape, tilesFit, type GridShape } from "../grid/sizes";
   import {
+    CELLS_PER_UNIT,
     isPresetTileSize,
     PRESET_TILE_SIZES,
+    presetTileSize,
     TILE_SPAN_LIMITS,
+    TILE_SPAN_MIN,
+    tileLook,
     tileSize,
     tileSpan,
     type PresetTileSize,
@@ -85,7 +89,7 @@
     return grids.every((grid) => tilesFit(next, grid));
   }
 
-  let canAdd = $derived(fits([...sizes, "1x1"]));
+  let canAdd = $derived(fits([...sizes, presetTileSize("1x1")]));
 
   /** Taille possible pour la tuile `index` sans faire déborder la page. */
   function sizeFits(index: number, size: TileSize): boolean {
@@ -124,13 +128,13 @@
       return;
     }
     customId = null;
-    save(resizeTile(tiles, tile.id, value as TileSize));
+    save(resizeTile(tiles, tile.id, presetTileSize(value as PresetTileSize)));
   }
 
   /** Change la largeur ou la hauteur ; refusé si la page déborderait. */
   function setSpan(index: number, tile: TileConfig, change: Partial<TileSpan>): boolean {
     const span = { ...tileSpan(tile.size), ...change };
-    if (!(span.columns >= 1 && span.rows >= 1)) return false;
+    if (!(span.columns >= TILE_SPAN_MIN.columns && span.rows >= TILE_SPAN_MIN.rows)) return false;
     const size = tileSize(span);
     if (!sizeFits(index, size)) {
       refusedId = tile.id;
@@ -224,11 +228,13 @@
           <span>Taille</span>
           <select
             aria-label="Taille de {tile.title}"
-            value={custom ? "custom" : tile.size}
+            value={custom ? "custom" : tileLook(tile.size)}
             onchange={(event) => chooseSize(tile, event.currentTarget.value)}
           >
             {#each PRESET_TILE_SIZES as size (size)}
-              <option value={size} disabled={!sizeFits(index, size)}>{SIZE_LABELS[size]}</option>
+              <option value={size} disabled={!sizeFits(index, presetTileSize(size))}>
+                {SIZE_LABELS[size]}
+              </option>
             {/each}
             <option value="custom">
               Personnalisée{custom ? ` (${span.columns}×${span.rows})` : "…"}
@@ -241,7 +247,7 @@
               type="number"
               aria-label="Largeur de {tile.title} en cases"
               title="Largeur en cases"
-              min="1"
+              min={TILE_SPAN_MIN.columns}
               max={maxSpan.columns}
               step="1"
               value={span.columns}
@@ -252,7 +258,7 @@
               type="number"
               aria-label="Hauteur de {tile.title} en cases"
               title="Hauteur en cases"
-              min="1"
+              min={TILE_SPAN_MIN.rows}
               max={maxSpan.rows}
               step="1"
               value={span.rows}
@@ -278,7 +284,13 @@
   {/each}
 
   {#if editing}
-    <div class="add" data-full={!canAdd || undefined}>
+    <!-- Une case 1×1 de la grille, comme une tuile : la page ne déborde pas. -->
+    <div
+      class="add"
+      data-full={!canAdd || undefined}
+      style:grid-column="span {CELLS_PER_UNIT}"
+      style:grid-row="span {CELLS_PER_UNIT}"
+    >
       {#if canAdd}
         <label>
           <span>Ajouter une tuile</span>

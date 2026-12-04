@@ -38,6 +38,8 @@
   /* Grille de tuiles */
   --tile-unit: 140px;
   --tile-gap: 12px;
+  /* Une case = un quart de tuile 1×1 d'avant, écarts compris (4 cases + 3 écarts = 140px) */
+  --cell-unit: calc((var(--tile-unit) - 3 * var(--tile-gap)) / 4);
   --tile-radius: 18px;
 
   /* Fond de la fenêtre (une lueur violette très discrète), barre de titre */
@@ -205,6 +207,7 @@
 
   --tile-radius: 22px;
   --tile-gap: 14px;
+  --cell-unit: calc((var(--tile-unit) - 3 * var(--tile-gap)) / 4);
   --tile-bg: rgb(12 10 24 / calc(0.2 + var(--glass-level) * 0.38));
   --tile-bg-hover: rgb(28 24 48 / calc(0.26 + var(--glass-level) * 0.36));
   --tile-border: rgb(255 255 255 / 9%);

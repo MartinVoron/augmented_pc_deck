@@ -3,7 +3,9 @@
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { logError } from "../logging";
 import {
+  autoColumns,
   cellsToPixels,
+  cellUnit,
   pixelsToCells,
   WINDOW_PRESETS,
   type GridShape,
@@ -21,7 +23,8 @@ export function tileMetrics(): { unit: number; gap: number } {
   const style = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: number) =>
     Number.parseFloat(style.getPropertyValue(name)) || fallback;
-  return { unit: read("--tile-unit", 140), gap: read("--tile-gap", 12) };
+  const gap = read("--tile-gap", 12);
+  return { unit: cellUnit(read("--tile-unit", 140), gap), gap };
 }
 
 /**
@@ -36,7 +39,7 @@ export interface GridArea {
 /** Mesure la grille de la fenêtre normale. */
 export function measureGrid({ content, reserved }: GridArea): void {
   const { unit, gap } = tileMetrics();
-  windowGrid.columns = pixelsToCells(content.clientWidth, unit, gap);
+  windowGrid.columns = autoColumns(content.clientWidth, unit, gap);
   windowGrid.rows = pixelsToCells(content.clientHeight - reserved, unit, gap);
 }
 

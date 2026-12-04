@@ -30,14 +30,14 @@ describe("Tile", () => {
   });
 
   it.each([
-    ["1x1", "span 1", "span 1"],
-    ["2x1", "span 2", "span 1"],
-    ["2x2", "span 2", "span 2"],
-  ] as const)("occupe la bonne place pour la taille %s", (size, columns, rows) => {
+    ["4x4", "1x1", "span 4", "span 4"],
+    ["8x4", "2x1", "span 8", "span 4"],
+    ["8x8", "2x2", "span 8", "span 8"],
+  ] as const)("occupe la bonne place pour la taille %s", (size, look, columns, rows) => {
     render(Tile, { title: "Musique", size });
 
     const tile = screen.getByRole("region", { name: "Musique" });
-    expect(tile.dataset.size).toBe(size);
+    expect(tile.dataset.size).toBe(look);
     expect(tile.style.gridColumn).toBe(columns);
     expect(tile.style.gridRow).toBe(rows);
   });

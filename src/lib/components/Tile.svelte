@@ -10,7 +10,7 @@
   import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import type { TileStyle } from "../appearance";
-  import { tileSpan, type TileAccent, type TileSize } from "../grid/types";
+  import { tileLook, tileSpan, type TileAccent, type TileSize } from "../grid/types";
   import { STAGGER_MAX } from "../motion";
   import TileBoundary from "./TileBoundary.svelte";
 
@@ -33,7 +33,7 @@
 
   let {
     title,
-    size = "1x1",
+    size = "4x4",
     accent = "accent",
     fill,
     variant = "theme",
@@ -45,12 +45,14 @@
   }: Props = $props();
 
   let span = $derived(tileSpan(size));
+  /** Taille proposée la plus proche : règle les modules (`data-size`). */
+  let look = $derived(tileLook(size));
 </script>
 
 <section
   {...rest}
   class="tile enter-cascade"
-  data-size={size}
+  data-size={look}
   data-style={variant}
   style:--i={Math.min(order, STAGGER_MAX)}
   style:--tile-fill={fill}

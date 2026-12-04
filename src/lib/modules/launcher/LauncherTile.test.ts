@@ -18,7 +18,7 @@ const tile: TileConfig = {
   id: "launcher-1",
   kind: "launcher",
   title: "Raccourcis",
-  size: "2x1",
+  size: "8x4",
   shortcuts: [
     { id: "s1", name: "Bloc-notes", target: "C:\\Windows\\notepad.exe", args: "notes.txt" },
     { id: "s2", name: "Ancien jeu", target: "D:\\Jeux\\parti.exe" },

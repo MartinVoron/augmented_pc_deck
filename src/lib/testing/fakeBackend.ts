@@ -64,7 +64,7 @@ function rememberDock(config: Config, before: Config) {
 /** Configuration de départ : une page d'accueil avec une tuile de chaque sorte. */
 export function defaultConfig(): Config {
   return {
-    version: 3,
+    version: 4,
     general: { language: "fr", notificationsEnabled: true },
     window: {
       alwaysOnTop: false,
@@ -85,38 +85,38 @@ export function defaultConfig(): Config {
           name: "Accueil",
           home: true,
           tiles: [
-            { id: "clock-1", kind: "clock", title: "Horloge", size: "2x1" },
-            { id: "weather-1", kind: "weather", title: "Météo", size: "2x1" },
-            { id: "claude-1", kind: "claude", title: "Claude", size: "1x1" },
-            { id: "gmail-1", kind: "gmail", title: "Gmail", size: "1x1" },
+            { id: "clock-1", kind: "clock", title: "Horloge", size: "8x4" },
+            { id: "weather-1", kind: "weather", title: "Météo", size: "8x4" },
+            { id: "claude-1", kind: "claude", title: "Claude", size: "4x4" },
+            { id: "gmail-1", kind: "gmail", title: "Gmail", size: "4x4" },
             {
               id: "todos-1",
               kind: "todos",
               title: "Tâches à faire",
-              size: "2x2",
+              size: "8x8",
               todos: [
                 { id: "a", text: "Relire les PR", done: false },
                 { id: "b", text: "Acheter du pain", done: true },
               ],
             },
-            { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
-            { id: "processes-1", kind: "processes", title: "Processeur et mémoire", size: "2x1" },
+            { id: "music-1", kind: "music", title: "Musique", size: "8x8" },
+            { id: "processes-1", kind: "processes", title: "Processeur et mémoire", size: "8x4" },
             {
               id: "launcher-1",
               kind: "launcher",
               title: "Raccourcis",
-              size: "2x1",
+              size: "8x4",
               shortcuts: [
                 { id: "s1", name: "VS Code", target: "C:\\Code.exe" },
                 { id: "s2", name: "Documents", target: "C:\\Users\\Documents" },
               ],
             },
-            { id: "github-1", kind: "github", title: "GitHub", size: "1x1" },
+            { id: "github-1", kind: "github", title: "GitHub", size: "4x4" },
             {
               id: "timers-1",
               kind: "timers",
               title: "Minuteurs",
-              size: "1x1",
+              size: "4x4",
               timers: [{ id: "t1", name: "Thé", durationSecs: 240 }],
             },
           ],

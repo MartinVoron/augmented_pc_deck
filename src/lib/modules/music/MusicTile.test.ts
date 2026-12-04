@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 let backend: FakeBackend;
 
-const tile: TileConfig = { id: "music-1", kind: "music", title: "Musique", size: "2x2" };
+const tile: TileConfig = { id: "music-1", kind: "music", title: "Musique", size: "8x8" };
 const track: NowPlaying = {
   title: "Clair de lune",
   artist: "Claude Debussy",

@@ -15,7 +15,7 @@ describe("CityDialog", () => {
   beforeEach(async () => {
     backend = useFakeBackend(
       { weather_search: ({ name }) => (name === "Bayeux" ? [bayeux] : []) },
-      onePage([{ id: "weather-1", kind: "weather", title: "Météo", size: "2x1" }]),
+      onePage([{ id: "weather-1", kind: "weather", title: "Météo", size: "8x4" }]),
     );
     await loadSettings();
   });

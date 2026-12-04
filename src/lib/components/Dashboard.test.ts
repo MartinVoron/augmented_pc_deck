@@ -9,8 +9,8 @@ import Dashboard from "./Dashboard.svelte";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 const defaultTiles: TileConfig[] = [
-  { id: "timers-1", kind: "timers", title: "Minuteurs", size: "1x1" },
-  { id: "music-1", kind: "music", title: "Musique", size: "2x2" },
+  { id: "timers-1", kind: "timers", title: "Minuteurs", size: "4x4" },
+  { id: "music-1", kind: "music", title: "Musique", size: "8x8" },
 ];
 
 let backend: FakeBackend;
@@ -86,7 +86,7 @@ describe("Dashboard", () => {
       target: { value: "2x1" },
     });
 
-    expect(savedTiles()[0].size).toBe("2x1");
+    expect(savedTiles()[0].size).toBe("8x4");
     await vi.waitFor(() => expect(timers.dataset.size).toBe("2x1"));
   });
 
@@ -99,19 +99,19 @@ describe("Dashboard", () => {
     });
     await fireEvent.change(
       await within(timers).findByRole("spinbutton", { name: "Largeur de Minuteurs en cases" }),
-      { target: { value: "3" } },
+      { target: { value: "12" } },
     );
-    expect(savedTiles()[0].size).toBe("3x1");
+    expect(savedTiles()[0].size).toBe("12x4");
 
     await fireEvent.change(
       within(timers).getByRole("spinbutton", { name: "Hauteur de Minuteurs en cases" }),
-      { target: { value: "2" } },
+      { target: { value: "8" } },
     );
-    expect(savedTiles()[0].size).toBe("3x2");
+    expect(savedTiles()[0].size).toBe("12x8");
     await vi.waitFor(() => {
-      expect(timers.dataset.size).toBe("3x2");
-      expect(timers.style.gridColumn).toBe("span 3");
-      expect(timers.style.gridRow).toBe("span 2");
+      expect(timers.dataset.size).toBe("2x2");
+      expect(timers.style.gridColumn).toBe("span 12");
+      expect(timers.style.gridRow).toBe("span 8");
     });
   });
 
@@ -119,9 +119,9 @@ describe("Dashboard", () => {
     backend = useFakeBackend(
       {},
       onePage([
-        { id: "clock-1", kind: "clock", title: "Horloge", size: "1x1" },
-        { id: "weather-1", kind: "weather", title: "Météo", size: "1x1" },
-        { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "1x1" },
+        { id: "clock-1", kind: "clock", title: "Horloge", size: "4x4" },
+        { id: "weather-1", kind: "weather", title: "Météo", size: "4x4" },
+        { id: "launcher-1", kind: "launcher", title: "Raccourcis", size: "4x4" },
       ]),
     );
     await loadSettings();

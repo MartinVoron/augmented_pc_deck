@@ -15,7 +15,7 @@ const tile: TileConfig = {
   id: "timers-9",
   kind: "timers",
   title: "Minuteurs",
-  size: "2x2",
+  size: "8x8",
   pomodoro: { workMins: 50, shortBreakMins: 10, longBreakMins: 20, sessionsBeforeLongBreak: 3 },
 };
 

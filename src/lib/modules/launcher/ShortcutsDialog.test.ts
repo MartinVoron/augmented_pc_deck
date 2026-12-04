@@ -29,7 +29,7 @@ describe("ShortcutsDialog", () => {
           id: "launcher-1",
           kind: "launcher",
           title: "Raccourcis",
-          size: "2x1",
+          size: "8x4",
           shortcuts: [{ id: "raccourci-1", name: "Bloc-notes", target: "C:\\notepad.exe" }],
         },
       ]),

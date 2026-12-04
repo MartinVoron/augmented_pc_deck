@@ -1,6 +1,6 @@
 import { DEFAULT_PAGES, defaultNotchPage, type PageConfig, type TileConfig } from "./defaultLayout";
 import { isTileKind, TILES, type TileKind } from "./registry";
-import { parseTileSize, type TileSize } from "./types";
+import { parseTileSize, presetTileSize, type TileSize } from "./types";
 
 type RawTile = { id: string; kind: string; title: string; size: string; color?: unknown };
 
@@ -62,7 +62,7 @@ export function newTileId(taken: { id: string }[], kind: TileKind): string {
 }
 
 /**
- * Ajoute une tuile 1×1 d'un module à la fin de la grille. `taken` : toutes les tuiles
+ * Ajoute une tuile 1×1 (4 × 4 cases) d'un module à la fin de la grille. `taken` : toutes les tuiles
  * existantes, pour que l'identifiant reste unique d'une page à l'autre.
  */
 export function addTile(
@@ -70,7 +70,10 @@ export function addTile(
   kind: TileKind,
   taken: { id: string }[] = tiles,
 ): TileConfig[] {
-  return [...tiles, { id: newTileId(taken, kind), kind, title: TILES[kind].title, size: "1x1" }];
+  return [
+    ...tiles,
+    { id: newTileId(taken, kind), kind, title: TILES[kind].title, size: presetTileSize("1x1") },
+  ];
 }
 
 export function removeTile(tiles: TileConfig[], id: string): TileConfig[] {
