@@ -78,7 +78,7 @@ En bas de la fenêtre, deux boutons :
 - **Modifier la disposition** : passe en mode édition. Vous pouvez alors :
   - ajouter une tuile (**Ajouter une tuile** : choisir le module, puis **Ajouter**) ;
   - changer sa taille : petite (1×1), large (2×1), grande (2×2) ou **Personnalisée**
-    (une largeur et une hauteur en cases ; une taille qui ne tient pas dans la page est refusée) ;
+    (une largeur et une hauteur, par exemple 3×2 ; une taille qui ne tient pas dans la page est refusée) ;
   - la déplacer (glisser, ou flèches avant/après) et la supprimer ;
   - régler certaines tuiles : **Raccourcis…** pour le lanceur, **Ville…** pour la météo,
     « Afficher les secondes » pour l'horloge.
