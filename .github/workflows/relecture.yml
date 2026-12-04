@@ -76,7 +76,7 @@ jobs:
           show_full_output: true
           # Sonnet 5.5 relit seul (Haiku avec conseiller Sonnet refusé à cette connexion).
           # Le plafond de tours limite la consommation (à ajuster après les premiers essais).
-          claude_args: "--model claude-sonnet-5-5 --max-turns 40"
+          claude_args: "--model claude-sonnet-5-5 --max-turns 40 --max-budget-usd 0.50"
           prompt: |
             Tu es le reviewer de la Pull Request n° ${{ github.event.pull_request.number || inputs.pr }} de ce dépôt.
             Suis à la lettre les consignes de `.github/reviewer/review.md` : elles disent quoi
