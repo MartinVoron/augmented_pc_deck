@@ -16,7 +16,7 @@ use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, github, launcher, settings, weather};
+use modules::{app, github, graphs, launcher, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -57,8 +57,12 @@ pub fn run() {
             settings::settings_get,
             settings::settings_update,
             settings::background::appearance_background_import,
+            settings::background::appearance_background_path,
             settings::background::appearance_background_read,
             settings::background::appearance_background_remove,
+            settings::background::appearance_background_store,
+            settings::presets::appearance_preset_read,
+            settings::presets::appearance_preset_write,
             window::window_autostart_get,
             dock::dock_status,
             dock::dock_hold,
@@ -74,6 +78,7 @@ pub fn run() {
             processes::processes_usage,
             processes::processes_list,
             processes::processes_kill,
+            graphs::graphs_gpu,
             timers::timers_list,
             timers::timers_start,
             timers::timers_pause,

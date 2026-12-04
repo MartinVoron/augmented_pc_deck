@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Check, LayoutGrid, Settings } from "@lucide/svelte";
   import { untrack } from "svelte";
+  import { inkVars, sanitizeAppearance } from "./lib/appearance";
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
+  import AppBackdrop from "./lib/components/AppBackdrop.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
   import NotchPreview from "./lib/components/NotchPreview.svelte";
   import { dock, dockKnown, watchDock } from "./lib/dock/state.svelte";
@@ -20,13 +22,16 @@
     settingsScreen,
   } from "./lib/navigation/settingsScreen.svelte";
 
-  let version = $state("");
   let error = $state("");
   let editing = $state(false);
   /** Page affichée ; l'application s'ouvre sur l'écran d'accueil. */
   let pageId = $state("");
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
+  /** Écriture de la page de l'encoche (aperçu dans la fenêtre), quand elle est personnalisée. */
+  let pageInk = $derived(
+    inkVars(sanitizeAppearance(settings.config?.appearance).custom?.notchPage.text),
+  );
   let currentPage = $derived(pageToShow(pages, pageId));
   let currentPageId = $derived(currentPage.id);
 
@@ -37,9 +42,7 @@
   }
 
   // Vérifie que l'interface et le Rust communiquent bien.
-  getAppVersion()
-    .then((v) => (version = v))
-    .catch((e: Error) => (error = e.message));
+  getAppVersion().catch((e: Error) => (error = e.message));
 
   void loadSettings();
 
@@ -90,18 +93,11 @@
 {#if docked}
   <DockedView />
 {:else}
+  <AppBackdrop />
   <div class="window">
-    <TitleBar />
-    {#if dock.refused}
-      <p class="dock-refused" role="status">
-        Ton bureau ne laisse pas l'application se placer contre le bord de l'écran : l'encoche ne
-        peut pas s'y coller, la fenêtre est revenue en mode normal.
-        <button type="button" onclick={() => (dock.refused = false)}>OK</button>
-      </p>
-    {/if}
     <div class="body">
       <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
-      <Rail edge="left" currentId={currentPageId} {editing} onselect={selectPage}>
+      <Rail edge="left" thin currentId={currentPageId} {editing} onselect={selectPage}>
         {#snippet actions()}
           <button
             type="button"
@@ -113,43 +109,58 @@
             }}
           >
             {#if editing}
-              <Check size={18} /> Terminé
+              <Check size={18} /><span class="label">Terminé</span>
             {:else}
-              <LayoutGrid size={18} /> Disposition
+              <LayoutGrid size={18} /><span class="label">Disposition</span>
             {/if}
           </button>
-          <button type="button" aria-label="Ouvrir les paramètres" onclick={() => openSettings()}>
+          <button
+            type="button"
+            aria-label="Ouvrir les paramètres"
+            title="Paramètres"
+            onclick={() => openSettings()}
+          >
             <Settings size={18} />
-            Paramètres
+            <span class="label">Paramètres</span>
           </button>
         {/snippet}
       </Rail>
-      <div class="content" bind:this={content}>
-        {#if settingsScreen.open}
-          <SettingsScreen onclose={closeSettings} />
-        {:else}
-          <main>
-            {#if editing}
-              <PageActions currentId={currentPageId} onselect={selectPage} />
-            {/if}
-            {#if currentPage.notch && !editing}
-              <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
-              <div class="notch-page">
-                <NotchPreview />
-              </div>
-            {:else}
-              <Dashboard {editing} pageId={currentPageId} />
-            {/if}
-
-            <footer bind:this={footer}>
-              {#if version}
-                Augmented PC Deck {version}
-              {:else if error}
-                Le moteur Tauri n'est pas joignable : {error}
-              {/if}
-            </footer>
-          </main>
+      <div class="column">
+        <TitleBar />
+        {#if dock.refused}
+          <p class="dock-refused" role="status">
+            Ton bureau ne laisse pas l'application se placer contre le bord de l'écran : l'encoche
+            ne peut pas s'y coller, la fenêtre est revenue en mode normal.
+            <button type="button" onclick={() => (dock.refused = false)}>OK</button>
+          </p>
         {/if}
+        <div class="content" bind:this={content}>
+          {#if settingsScreen.open}
+            <SettingsScreen onclose={closeSettings} />
+          {:else}
+            <main>
+              {#if editing}
+                <PageActions currentId={currentPageId} onselect={selectPage} />
+              {/if}
+              {#if currentPage.notch && !editing}
+                <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
+                <div
+                  class="notch-page"
+                  style:--color-text={pageInk?.text}
+                  style:--color-text-muted={pageInk?.muted}
+                >
+                  <NotchPreview />
+                </div>
+              {:else}
+                <Dashboard {editing} pageId={currentPageId} />
+              {/if}
+
+              {#if error}
+                <footer bind:this={footer}>Le moteur Tauri n'est pas joignable : {error}</footer>
+              {/if}
+            </main>
+          {/if}
+        </div>
       </div>
     </div>
   </div>
@@ -193,6 +204,14 @@
 
   .body > :global(.rail) {
     margin: var(--tile-gap) 0 var(--tile-gap) var(--tile-gap);
+  }
+
+  .column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
   }
 
   .content {

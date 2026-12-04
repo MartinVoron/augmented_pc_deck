@@ -161,6 +161,8 @@
   }
 
   .music[data-size="2x2"] {
+    height: 100%;
+    align-content: center;
     grid-template-areas:
       "cover"
       "info"
@@ -186,7 +188,7 @@
   }
 
   .music[data-size="2x2"] .cover {
-    width: min(5.5rem, 100%);
+    width: min(100%, max(5.5rem, calc(100cqb - 9.5rem)));
     box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
   }
 

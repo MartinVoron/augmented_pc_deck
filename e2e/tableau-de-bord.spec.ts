@@ -13,7 +13,7 @@ test.describe("Tableau de bord", () => {
     for (const title of ["Horloge", "Météo", "Claude", "Gmail", "Musique", "GitHub"]) {
       await expect(page.getByRole("region", { name: title })).toBeVisible();
     }
-    await expect(page.getByText("Augmented PC Deck 0.1.0")).toBeVisible();
+    await expect(page.getByText("0.1.0", { exact: true })).toHaveCount(0);
     expect(pageErrors).toEqual([]);
   });
 

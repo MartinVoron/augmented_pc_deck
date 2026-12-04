@@ -1,15 +1,18 @@
-<!-- Section « Apparence » : trois sous-pages, Thème, Tuiles et Boutons. -->
+<!-- Section « Apparence » : quatre sous-pages, Thème, Tuiles, Boutons et Pages (icônes du rail). -->
 <script lang="ts">
   import AppearanceButtons from "./AppearanceButtons.svelte";
+  import AppearancePages from "./AppearancePages.svelte";
+  import AppearancePresets from "./AppearancePresets.svelte";
   import AppearanceTheme from "./AppearanceTheme.svelte";
   import AppearanceTiles from "./AppearanceTiles.svelte";
 
-  type Page = "theme" | "tiles" | "buttons";
+  type Page = "theme" | "tiles" | "buttons" | "pages";
 
   const PAGES: { id: Page; label: string }[] = [
     { id: "theme", label: "Thème" },
     { id: "tiles", label: "Tuiles" },
     { id: "buttons", label: "Boutons" },
+    { id: "pages", label: "Pages" },
   ];
 
   let page: Page = $state("theme");
@@ -32,9 +35,13 @@
   <AppearanceTheme />
 {:else if page === "tiles"}
   <AppearanceTiles />
-{:else}
+{:else if page === "buttons"}
   <AppearanceButtons />
+{:else}
+  <AppearancePages />
 {/if}
+
+<AppearancePresets />
 
 <style>
   .pages {

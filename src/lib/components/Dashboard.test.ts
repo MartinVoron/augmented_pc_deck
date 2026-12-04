@@ -81,10 +81,15 @@ describe("Dashboard", () => {
   it("redimensionne une tuile", async () => {
     render(Dashboard, { editing: true });
     const timers = screen.getByRole("region", { name: "Minuteurs" });
+    await fireEvent.click(within(timers).getByRole("button", { name: "Réglages de Minuteurs" }));
+    const settings = screen.getByRole("dialog", { name: "Réglages de Minuteurs" });
 
-    await fireEvent.change(within(timers).getByRole("combobox", { name: "Taille de Minuteurs" }), {
-      target: { value: "2x1" },
-    });
+    await fireEvent.change(
+      within(settings).getByRole("combobox", { name: "Taille de Minuteurs" }),
+      {
+        target: { value: "2x1" },
+      },
+    );
 
     expect(savedTiles()[0].size).toBe("8x4");
     await vi.waitFor(() => expect(timers.dataset.size).toBe("2x1"));
@@ -93,18 +98,23 @@ describe("Dashboard", () => {
   it("donne une taille personnalisée, en cases entières", async () => {
     render(Dashboard, { editing: true });
     const timers = screen.getByRole("region", { name: "Minuteurs" });
+    await fireEvent.click(within(timers).getByRole("button", { name: "Réglages de Minuteurs" }));
+    const settings = screen.getByRole("dialog", { name: "Réglages de Minuteurs" });
 
-    await fireEvent.change(within(timers).getByRole("combobox", { name: "Taille de Minuteurs" }), {
-      target: { value: "custom" },
-    });
     await fireEvent.change(
-      await within(timers).findByRole("spinbutton", { name: "Largeur de Minuteurs en cases" }),
+      within(settings).getByRole("combobox", { name: "Taille de Minuteurs" }),
+      {
+        target: { value: "custom" },
+      },
+    );
+    await fireEvent.change(
+      await within(settings).findByRole("spinbutton", { name: "Largeur de Minuteurs en cases" }),
       { target: { value: "12" } },
     );
     expect(savedTiles()[0].size).toBe("12x4");
 
     await fireEvent.change(
-      within(timers).getByRole("spinbutton", { name: "Hauteur de Minuteurs en cases" }),
+      within(settings).getByRole("spinbutton", { name: "Hauteur de Minuteurs en cases" }),
       { target: { value: "8" } },
     );
     expect(savedTiles()[0].size).toBe("12x8");
@@ -128,12 +138,21 @@ describe("Dashboard", () => {
     render(Dashboard, { editing: true });
 
     const clock = screen.getByRole("region", { name: "Horloge" });
-    await fireEvent.click(within(clock).getByRole("checkbox", { name: "Afficher les secondes" }));
+    await fireEvent.click(within(clock).getByRole("button", { name: "Réglages de Horloge" }));
+    await fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Réglages de Horloge" })).getByRole("checkbox", {
+        name: "Afficher les secondes",
+      }),
+    );
     expect(savedTiles().find((t) => t.id === "clock-1")?.showSeconds).toBe(true);
 
     const weather = screen.getByRole("region", { name: "Météo" });
-    expect(within(weather).getByRole("button", { name: "Ville…" })).toBeTruthy();
+    await fireEvent.click(within(weather).getByRole("button", { name: "Réglages de Météo" }));
+    const weatherSettings = screen.getByRole("dialog", { name: "Réglages de Météo" });
+    expect(within(weatherSettings).getByRole("button", { name: "Ville…" })).toBeTruthy();
     const launcher = screen.getByRole("region", { name: "Raccourcis" });
-    expect(within(launcher).getByRole("button", { name: "Raccourcis…" })).toBeTruthy();
+    await fireEvent.click(within(launcher).getByRole("button", { name: "Réglages de Raccourcis" }));
+    const launcherSettings = screen.getByRole("dialog", { name: "Réglages de Raccourcis" });
+    expect(within(launcherSettings).getByRole("button", { name: "Raccourcis…" })).toBeTruthy();
   });
 });

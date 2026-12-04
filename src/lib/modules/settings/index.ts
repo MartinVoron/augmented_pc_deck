@@ -1,10 +1,12 @@
 // Paramètres : lecture et enregistrement de la configuration (voir src-tauri/src/modules/settings).
 import type { AppearanceSettings } from "../../appearance";
+import type { AppearancePreset } from "../../appearance/presets";
 import type { DockEdge, NotchStyle } from "../../dock";
 import { DEFAULT_PAGES, defaultNotchPage } from "../../grid/defaultLayout";
 import type { GridShape, SizePreset } from "../../grid/sizes";
 import type { TileSize } from "../../grid/types";
 import { call } from "../../tauri";
+import type { GraphMetric } from "../graphs";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
@@ -30,6 +32,8 @@ export interface TileSettings {
   todos?: Todo[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
+  metrics?: GraphMetric[];
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
@@ -44,6 +48,8 @@ export interface PageSettings {
   home?: boolean;
   /** Page de l'encoche : seule affichée au survol, elle ne peut pas être supprimée. */
   notch?: boolean;
+  /** Couleur de l'icône de la page dans le rail ; sans elle, celle du thème. */
+  color?: string;
   tiles: TileSettings[];
 }
 
@@ -97,6 +103,8 @@ export interface Config {
   };
   /** Thème et mode clair ou sombre (absents d'une ancienne configuration). */
   appearance?: AppearanceSettings;
+  /** Préréglages d'apparence, par ordre d'enregistrement (aucun si absent). */
+  appearancePresets?: AppearancePreset[];
 }
 
 /** Sections que le Rust garde sans les lire : leur forme n'est vérifiée qu'ici. */

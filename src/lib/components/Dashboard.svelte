@@ -4,7 +4,7 @@
   et redimensionner les tuiles. Chaque changement est enregistré tout de suite.
 -->
 <script lang="ts">
-  import { ArrowLeft, ArrowRight, Plus, Trash2 } from "@lucide/svelte";
+  import { ArrowLeft, ArrowRight, Plus, Settings, Trash2 } from "@lucide/svelte";
   import type { TileConfig } from "../grid/defaultLayout";
   import {
     addTile,
@@ -15,7 +15,7 @@
     resizeTile,
     sanitizePages,
   } from "../grid/layout";
-  import { appliedAppearance, sanitizeAppearance, tileFill } from "../appearance";
+  import { appliedAppearance, sanitizeAppearance, tileFill, tileText } from "../appearance";
   import { system } from "../appearance/state.svelte";
   import { TILE_KINDS, TILES, type TileKind } from "../grid/registry";
   import { notchBand, notchShape, tilesFit, type GridShape } from "../grid/sizes";
@@ -35,6 +35,7 @@
   } from "../grid/types";
   import { windowGrid } from "../grid/windowGrid.svelte";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
+  import Dialog from "./Dialog.svelte";
   import Tile from "./Tile.svelte";
   import TileContent from "./TileContent.svelte";
   import TileGrid from "./TileGrid.svelte";
@@ -120,6 +121,8 @@
   let customId = $state<string | null>(null);
   /** Tuile dont la dernière taille demandée ne tenait pas dans la page. */
   let refusedId = $state<string | null>(null);
+  /** Tuile dont la fenêtre de réglages est ouverte (taille, options du module). */
+  let settingsId = $state<string | null>(null);
 
   function chooseSize(tile: TileConfig, value: string) {
     refusedId = null;
@@ -179,6 +182,7 @@
       order={index}
       accent={TILES[tile.kind].accent}
       fill={tileFill(tile, tilesLook, theme)}
+      text={tileText(tile, tilesLook, theme)}
       {variant}
       icon={TILES[tile.kind].icon}
       showHeader={editing}
@@ -221,62 +225,81 @@
           >
             <Trash2 size={14} />
           </button>
-        </div>
-        {@const span = tileSpan(tile.size)}
-        {@const custom = customId === tile.id || !isPresetTileSize(tile.size)}
-        <label class="size">
-          <span>Taille</span>
-          <select
-            aria-label="Taille de {tile.title}"
-            value={custom ? "custom" : tileLook(tile.size)}
-            onchange={(event) => chooseSize(tile, event.currentTarget.value)}
+          <button
+            type="button"
+            class="key small icon"
+            aria-label="Réglages de {tile.title}"
+            title="Réglages"
+            onclick={() => (settingsId = tile.id)}
           >
-            {#each PRESET_TILE_SIZES as size (size)}
-              <option value={size} disabled={!sizeFits(index, presetTileSize(size))}>
-                {SIZE_LABELS[size]}
-              </option>
-            {/each}
-            <option value="custom">
-              Personnalisée{custom ? ` (${span.columns}×${span.rows})` : "…"}
-            </option>
-          </select>
-        </label>
-        {#if custom}
-          <div class="custom-size">
-            <input
-              type="number"
-              aria-label="Largeur de {tile.title} en cases"
-              title="Largeur en cases"
-              min={TILE_SPAN_MIN.columns}
-              max={maxSpan.columns}
-              step="1"
-              value={span.columns}
-              onchange={(event) => spanInput(index, tile, "columns", event.currentTarget)}
-            />
-            <span aria-hidden="true">×</span>
-            <input
-              type="number"
-              aria-label="Hauteur de {tile.title} en cases"
-              title="Hauteur en cases"
-              min={TILE_SPAN_MIN.rows}
-              max={maxSpan.rows}
-              step="1"
-              value={span.rows}
-              onchange={(event) => spanInput(index, tile, "rows", event.currentTarget)}
-            />
-            <span>cases</span>
-          </div>
-          {#if refusedId === tile.id}
-            <p class="refused" role="status">Trop grande : elle ne tient pas dans la page.</p>
-          {/if}
+            <Settings size={14} />
+          </button>
+        </div>
+        {#if settingsId === tile.id}
+          {@const span = tileSpan(tile.size)}
+          {@const custom = customId === tile.id || !isPresetTileSize(tile.size)}
+          {@const EditOptions = TILES[tile.kind].EditOptions}
+          <Dialog
+            title="Réglages de {tile.title}"
+            width="24rem"
+            onclose={() => (settingsId = null)}
+          >
+            <div class="settings">
+              <label class="size">
+                <span>Taille</span>
+                <select
+                  aria-label="Taille de {tile.title}"
+                  value={custom ? "custom" : tileLook(tile.size)}
+                  onchange={(event) => chooseSize(tile, event.currentTarget.value)}
+                >
+                  {#each PRESET_TILE_SIZES as size (size)}
+                    <option value={size} disabled={!sizeFits(index, presetTileSize(size))}>
+                      {SIZE_LABELS[size]}
+                    </option>
+                  {/each}
+                  <option value="custom">
+                    Personnalisée{custom ? ` (${span.columns}×${span.rows})` : "…"}
+                  </option>
+                </select>
+              </label>
+              {#if custom}
+                <div class="custom-size">
+                  <input
+                    type="number"
+                    aria-label="Largeur de {tile.title} en cases"
+                    title="Largeur en cases"
+                    min={TILE_SPAN_MIN.columns}
+                    max={maxSpan.columns}
+                    step="1"
+                    value={span.columns}
+                    onchange={(event) => spanInput(index, tile, "columns", event.currentTarget)}
+                  />
+                  <span aria-hidden="true">×</span>
+                  <input
+                    type="number"
+                    aria-label="Hauteur de {tile.title} en cases"
+                    title="Hauteur en cases"
+                    min={TILE_SPAN_MIN.rows}
+                    max={maxSpan.rows}
+                    step="1"
+                    value={span.rows}
+                    onchange={(event) => spanInput(index, tile, "rows", event.currentTarget)}
+                  />
+                  <span>cases</span>
+                </div>
+                {#if refusedId === tile.id}
+                  <p class="refused" role="status">Trop grande : elle ne tient pas dans la page.</p>
+                {/if}
+              {/if}
+              {#if EditOptions}
+                <div class="edit-options">
+                  <EditOptions {tile} />
+                </div>
+              {/if}
+              <p class="hint">Glisser la tuile pour la déplacer.</p>
+            </div>
+          </Dialog>
         {/if}
-        {@const EditOptions = TILES[tile.kind].EditOptions}
-        {#if EditOptions}
-          <div class="edit-options">
-            <EditOptions {tile} />
-          </div>
-        {/if}
-        <p class="hint">Glisser pour déplacer.</p>
       {:else}
         <TileContent {tile} />
       {/if}
@@ -333,10 +356,17 @@
     margin: 0;
   }
 
+  /* Dans une petite tuile, les boutons passent sur une seconde ligne plutôt que d'être coupés. */
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
     margin-bottom: 0.5rem;
+  }
+
+  .settings {
+    display: flex;
+    flex-direction: column;
   }
 
   .size {

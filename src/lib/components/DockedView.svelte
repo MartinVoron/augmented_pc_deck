@@ -42,6 +42,7 @@
     setDockPointer,
   } from "../dock";
   import { dragToEdge } from "../dock/dragToEdge";
+  import { runningStopwatchTile } from "../modules/timers/stopwatch.svelte";
   import {
     live,
     pickActivity,
@@ -60,12 +61,13 @@
   } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
   import { dock } from "../dock/state.svelte";
-  import { buttonStyle, sanitizeAppearance } from "../appearance";
+  import { buttonStyle, inkVars, sanitizeAppearance } from "../appearance";
   import { notchPage, sanitizePages } from "../grid/layout";
   import { notchBand, notchShape } from "../grid/sizes";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
+  import MediaLayer from "./MediaLayer.svelte";
   import NotchActivity from "./NotchActivity.svelte";
   import NotchProgress from "./NotchProgress.svelte";
 
@@ -78,7 +80,11 @@
   let page = $derived(notchPage(sanitizePages(settings.config?.layout.pages)));
   let logo = $derived((settings.config?.window.notchStyle ?? "logo") === "logo");
   /** Boutons personnalisés : ceux de la page de l'encoche et de l'encoche (lecture). */
-  let buttons = $derived(sanitizeAppearance(settings.config?.appearance).custom?.buttons);
+  let custom = $derived(sanitizeAppearance(settings.config?.appearance).custom);
+  let buttons = $derived(custom?.buttons);
+  /** Écriture de l'encoche et de sa page, quand elles sont personnalisées. */
+  let notchInk = $derived(inkVars(custom?.notch.text));
+  let pageInk = $derived(inkVars(custom?.notchPage.text));
   // Place fixe, d'après le format choisi dans les paramètres (voir grid/sizes.ts).
   let band = $derived(
     notchBand(settings.config?.window.notchSize ?? "small", settings.config?.window.notchGrid),
@@ -104,7 +110,9 @@
   $effect(() => watchActivity());
   // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
   // trop longtemps quitte alors l'encoche.
-  let activity = $derived(pickActivity(live.track, live.runs, playedRecently(Date.now())));
+  let activity = $derived(
+    pickActivity(live.track, live.runs, playedRecently(Date.now()), runningStopwatchTile()),
+  );
   let vertical = $derived(edge === "left" || edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit
@@ -225,6 +233,10 @@
     </span>
   {:else if activity}
     <NotchActivity {activity} {vertical} />
+  {:else if logo && custom?.notchMedia}
+    <span class="notch-media">
+      <MediaLayer name={custom.notchMedia} opacity={custom.notchMediaOpacity} />
+    </span>
   {:else if logo}
     <img src="/favicon.png" alt="" width="16" height="16" />
   {/if}
@@ -246,6 +258,8 @@
     class="island"
     style:width="{size.current.width}px"
     style:height="{size.current.height}px"
+    style:--color-text={notchInk?.text}
+    style:--color-text-muted={notchInk?.muted}
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
@@ -254,8 +268,19 @@
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
+        {#if custom?.notchPageBackground}
+          <MediaLayer
+            name={custom.notchPageBackground}
+            opacity={custom.notchPageBackgroundOpacity}
+          />
+        {/if}
         <div class="band" aria-hidden="true"></div>
-        <div class="tiles" style={buttonStyle(buttons?.notchPage)}>
+        <div
+          class="tiles"
+          style={buttonStyle(buttons?.notchPage)}
+          style:--color-text={pageInk?.text}
+          style:--color-text-muted={pageInk?.muted}
+        >
           <Dashboard
             docked
             pageId={page.id}
@@ -544,8 +569,21 @@
     width: min(var(--panel-width), calc(100vw - 2 * var(--ear) - 16px));
     height: min(var(--panel-height), calc(100vh - 16px));
     background: var(--notch-page-fill, transparent);
+    /* Le média de fond (MediaLayer) passe derrière les tuiles, au-dessus de la couleur. */
+    isolation: isolate;
     opacity: 0;
     transition: opacity 100ms ease;
+  }
+
+  /* Média de l'encoche repliée : un carré à la hauteur de l'encoche, aux coins adoucis. */
+  .notch-media {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    width: calc(var(--notch-height) - 10px);
+    height: calc(var(--notch-height) - 10px);
+    border-radius: 6px;
   }
 
   [data-expanded] .panel {

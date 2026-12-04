@@ -71,14 +71,17 @@
 </div>
 
 <style>
+  /* Hauteur de la zone visible : seule la section défile, le menu et le titre restent fixes. */
   .screen {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
+    height: 100%;
+    min-height: 0;
   }
 
   header {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem var(--tile-gap);
@@ -107,6 +110,7 @@
     gap: 0.125rem;
     width: 12rem;
     flex-shrink: 0;
+    overflow-y: auto;
     padding: 0.75rem;
     border-right: 1px solid var(--color-border);
   }
@@ -139,8 +143,10 @@
   section {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     max-width: 40rem;
     padding: 1rem 1.5rem;
+    overflow-y: auto;
   }
 
   .close {
@@ -175,6 +181,7 @@
       flex-direction: row;
       flex-wrap: wrap;
       width: auto;
+      flex-shrink: 0;
       border-right: none;
       border-bottom: 1px solid var(--color-border);
     }

@@ -35,7 +35,7 @@
   });
 </script>
 
-<div class="clock" data-size={look}>
+<div class="clock" class:seconds data-size={look}>
   <time datetime={now.toISOString()} class="time digits">{formatTime(now, seconds)}</time>
   <span class="date">{compact ? formatShortDate(now) : formatDate(now)}</span>
 </div>
@@ -63,6 +63,15 @@
 
   [data-size="2x2"] .time {
     font-size: 6rem;
+  }
+
+  /* Avec les secondes, l'heure est plus large : elle se réduit pour rester dans la tuile. */
+  .clock.seconds[data-size="2x1"] .time {
+    font-size: min(4rem, 13cqi);
+  }
+
+  .clock.seconds[data-size="2x2"] .time {
+    font-size: min(6rem, 13cqi);
   }
 
   .date {

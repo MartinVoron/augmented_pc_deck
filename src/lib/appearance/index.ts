@@ -14,6 +14,8 @@ export type ColorScheme = "dark" | "light";
 export interface Surface {
   /** Couleur `#rrggbb` ; absente : celle du thème (ou du noir pour l'encoche). */
   color?: string;
+  /** Couleur d'écriture `#rrggbb` de la zone ; absente : celle qui se lit sur le fond. */
+  text?: string;
   /** Opacité de la couleur, de 0 (transparente) à 100 (opaque). */
   opacity: number;
 }
@@ -40,6 +42,8 @@ export interface ButtonLook {
   style: TileStyle;
   /** Couleur `#rrggbb` du fond ; absente : celle du thème. */
   color?: string;
+  /** Couleur `#rrggbb` de l'écriture ; absente : celle qui se lit sur le fond. */
+  text?: string;
 }
 
 /** Boutons de chaque zone : l'application, l'encoche (lecture) et la page de l'encoche. */
@@ -50,8 +54,18 @@ export interface Customization {
   app: Surface;
   notch: Surface;
   notchPage: Surface;
-  /** Nom du fichier de l'image de fond, dans le dossier `fonds` de la configuration. */
+  /** Nom du fichier de l'image ou de la vidéo de fond, dans le dossier `fonds` de la configuration. */
   background?: string;
+  /** Opacité du fond (image ou vidéo), de 0 (invisible) à 100 ; absente : 100. */
+  backgroundOpacity?: number;
+  /** Image ou vidéo du fond de la page de l'encoche (remplace sa couleur) ; même dossier. */
+  notchPageBackground?: string;
+  /** Image ou vidéo affichée dans l'encoche repliée à la place du logo ; même dossier. */
+  notchMedia?: string;
+  /** Opacité du fond de la page de l'encoche, de 0 à 100 ; absente : 100. */
+  notchPageBackgroundOpacity?: number;
+  /** Opacité du média de l'encoche repliée, de 0 à 100 ; absente : 100. */
+  notchMediaOpacity?: number;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
   /** Boutons ; absents tant que tout est à sa valeur par défaut. */
@@ -102,6 +116,38 @@ const TILE_BASE: Record<AppliedTheme, string> = {
   light: "#ffffff",
 };
 
+/** Couleurs du texte posé sur un fond : principale et atténuée. */
+export interface TextColors {
+  text: string;
+  muted: string;
+}
+
+const LIGHT_INK: TextColors = { text: "#f5f5f7", muted: "rgb(245 245 247 / 70%)" };
+const DARK_INK: TextColors = { text: "#101218", muted: "rgb(16 18 24 / 70%)" };
+
+function channels(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
+/** Luminance relative (WCAG) d'une couleur à trois composantes de 0 à 255. */
+function luminance([r, g, b]: number[]): number {
+  const [lr, lg, lb] = [r, g, b].map((value) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+/**
+ * Texte lisible sur une couleur `#rrggbb` affichée à `opacity` % au-dessus de `backdrop` :
+ * clair sur fond sombre, foncé sur fond clair.
+ */
+export function readableText(color: string, opacity = 100, backdrop = "#000000"): TextColors {
+  const alpha = Math.min(100, Math.max(0, opacity)) / 100;
+  const shown = channels(color).map((c, i) => c * alpha + channels(backdrop)[i] * (1 - alpha));
+  return luminance(shown) > 0.18 ? DARK_INK : LIGHT_INK;
+}
+
 /** Couleur de base d'une tuile, pour le sélecteur de couleur. */
 export function tileBaseColor(theme: AppliedTheme): string {
   return TILE_BASE[theme];
@@ -125,8 +171,14 @@ export function sanitizeSurface(value: unknown): Surface {
     typeof raw.opacity === "number" && Number.isFinite(raw.opacity)
       ? Math.round(Math.min(100, Math.max(0, raw.opacity)))
       : 100;
-  const color = typeof raw.color === "string" && HEX_COLOR.test(raw.color) ? raw.color : undefined;
-  return color ? { color: color.toLowerCase(), opacity } : { opacity };
+  const color = hexOrUndefined(raw.color);
+  const text = hexOrUndefined(raw.text);
+  return { ...(color ? { color } : {}), ...(text ? { text } : {}), opacity };
+}
+
+/** Une couleur `#rrggbb` en minuscules, ou `undefined` si ce n'en est pas une. */
+function hexOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" && HEX_COLOR.test(value) ? value.toLowerCase() : undefined;
 }
 
 /** Réglages des tuiles tels qu'enregistrés ; `undefined` s'ils sont tous par défaut. */
@@ -145,8 +197,9 @@ export function sanitizeTilesLook(value: unknown): TilesLook | undefined {
 export function sanitizeButtonLook(value: unknown): ButtonLook {
   const raw = isRecord(value) ? value : {};
   const style: TileStyle = raw.style === "flat" || raw.style === "relief" ? raw.style : "theme";
-  const color = typeof raw.color === "string" && HEX_COLOR.test(raw.color) ? raw.color : undefined;
-  return color ? { style, color: color.toLowerCase() } : { style };
+  const color = hexOrUndefined(raw.color);
+  const text = hexOrUndefined(raw.text);
+  return { style, ...(color ? { color } : {}), ...(text ? { text } : {}) };
 }
 
 const BUTTON_ZONES: Zone[] = ["app", "notch", "notchPage"];
@@ -162,13 +215,15 @@ export function sanitizeButtons(value: unknown): ButtonsLook | undefined {
 }
 
 function isButtonDefault(look: ButtonLook): boolean {
-  return look.style === "theme" && look.color === undefined;
+  return look.style === "theme" && look.color === undefined && look.text === undefined;
 }
 
 /** Variables de keys.css posées pour un bouton personnalisé. */
 const KEY_VARS = [
   "--key-bg",
   "--key-bg-hover",
+  "--key-fg",
+  "--key-selected-fg",
   "--key-border",
   "--key-shadow",
   "--key-shadow-pressed",
@@ -186,7 +241,12 @@ export function buttonVars(look: ButtonLook | undefined): Record<string, string>
   if (look.color) {
     vars["--key-bg"] = look.color;
     vars["--key-bg-hover"] = `color-mix(in srgb, ${look.color} 85%, white)`;
+    const ink = readableText(look.color);
+    vars["--key-fg"] = ink.text;
+    // Sur un fond clair, le bouton sélectionné passe en foncé (l'accent y serait illisible).
+    if (ink.text === DARK_INK.text) vars["--key-selected-fg"] = ink.text;
   }
+  if (look.text) vars["--key-fg"] = look.text;
   if (look.style === "flat") {
     vars["--key-border"] = "transparent";
     vars["--key-shadow"] = "none";
@@ -219,9 +279,41 @@ export function tileFill(
   return surfaceFill({ color: tile.color, opacity }, TILE_BASE[theme]);
 }
 
-/** Une zone est personnalisée si elle a une couleur ou n'est pas tout à fait opaque. */
+/**
+ * Couleurs du texte d'une tuile au fond personnalisé (couleur propre ou transparence) ;
+ * `undefined` laisse le texte du thème.
+ */
+export function tileText(
+  tile: { color?: string },
+  look: TilesLook | undefined,
+  theme: AppliedTheme,
+): TextColors | undefined {
+  const opacity = look?.opacity ?? 100;
+  if (tile.color === undefined && opacity >= 100) return undefined;
+  return readableText(tile.color ?? TILE_BASE[theme], opacity, THEME_BASE[theme]);
+}
+
+/** Une zone est personnalisée si elle a une couleur, une écriture ou n'est pas tout à fait opaque. */
 function isSurfaceCustomized(surface: Surface): boolean {
-  return surface.color !== undefined || surface.opacity !== 100;
+  return surface.color !== undefined || surface.text !== undefined || surface.opacity !== 100;
+}
+
+/** Couleur d'écriture d'une zone : la sienne, sinon celle qui se lit sur son fond. */
+export function zoneInk(surface: Surface, zone: Zone, theme: AppliedTheme): string {
+  return (
+    surface.text ??
+    readableText(surface.color ?? zoneBase(zone, theme), surface.opacity, THEME_BASE[theme]).text
+  );
+}
+
+/**
+ * Variables de texte (`--color-text` et sa version atténuée) d'une zone qui a sa propre
+ * écriture ; `undefined` laisse le texte du thème. Posées sur l'élément qui contient la zone.
+ */
+export function inkVars(text: string | undefined): { text: string; muted: string } | undefined {
+  if (!text) return undefined;
+  const [r, g, b] = channels(text);
+  return { text, muted: `rgb(${r} ${g} ${b} / 0.7)` };
 }
 
 /** Personnalisations sans valeur par défaut, ou `undefined` si tout est par défaut. */
@@ -232,8 +324,22 @@ function sanitizeCustom(value: unknown): Customization | undefined {
     notch: sanitizeSurface(value.notch),
     notchPage: sanitizeSurface(value.notchPage),
   };
+  if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
+    custom.notchPageBackground = value.notchPageBackground;
+  }
+  if (typeof value.notchMedia === "string" && value.notchMedia) {
+    custom.notchMedia = value.notchMedia;
+    const opacity = clampPercent(value.notchMediaOpacity);
+    if (opacity !== 100) custom.notchMediaOpacity = opacity;
+  }
+  if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
+    const opacity = clampPercent(value.notchPageBackgroundOpacity);
+    if (opacity !== 100) custom.notchPageBackgroundOpacity = opacity;
+  }
   if (typeof value.background === "string" && value.background) {
     custom.background = value.background;
+    const opacity = clampPercent(value.backgroundOpacity);
+    if (opacity !== 100) custom.backgroundOpacity = opacity;
   }
   const tiles = sanitizeTilesLook(value.tiles);
   if (tiles) custom.tiles = tiles;
@@ -241,10 +347,24 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   if (buttons) custom.buttons = buttons;
   const customized =
     custom.background !== undefined ||
+    custom.notchPageBackground !== undefined ||
+    custom.notchMedia !== undefined ||
     custom.tiles !== undefined ||
     custom.buttons !== undefined ||
     (["app", "notch", "notchPage"] as const).some((zone) => isSurfaceCustomized(custom[zone]));
   return customized ? custom : undefined;
+}
+
+/** Pourcentage entre 0 et 100, arrondi ; 100 s'il est absent ou invalide. */
+function clampPercent(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.round(Math.min(100, Math.max(0, value)))
+    : 100;
+}
+
+/** Vrai pour une vidéo de fond (MP4 ou WebM), faux pour une image. */
+export function isVideoName(name: string): boolean {
+  return /\.(mp4|webm)$/i.test(name);
 }
 
 /**
@@ -369,9 +489,17 @@ function applyLook(root: HTMLElement, theme: AppliedTheme, look: Look): void {
   if (look.app !== false && appCustomized) {
     const fill = surfaceFill(app, zoneBase("app", theme));
     const image = backdrop ? `url("${backdrop}") center / cover no-repeat, ` : "";
-    root.style.setProperty("--app-bg", `${image}${fill}`);
+    const veil = imageVeil(custom, theme, backdrop !== undefined);
+    root.style.setProperty("--app-bg", `${veil}${image}${fill}`);
+    const ink =
+      inkVars(app.text) ??
+      readableText(app.color ?? zoneBase("app", theme), app.opacity, THEME_BASE[theme]);
+    root.style.setProperty("--color-text", ink.text);
+    root.style.setProperty("--color-text-muted", ink.muted);
   } else {
     root.style.removeProperty("--app-bg");
+    root.style.removeProperty("--color-text");
+    root.style.removeProperty("--color-text-muted");
   }
   setZoneFill(root, "--notch-fill", custom?.notch ?? DEFAULT_CUSTOMIZATION.notch, "notch", theme);
   setZoneFill(
@@ -387,6 +515,18 @@ function applyLook(root: HTMLElement, theme: AppliedTheme, look: Look): void {
     if (vars?.[name]) root.style.setProperty(name, vars[name]);
     else root.style.removeProperty(name);
   }
+}
+
+/**
+ * Voile posé sur l'image de fond quand elle est transparente : la couleur de la zone, à
+ * l'opacité inverse de celle de l'image. Vide quand l'image est opaque ou absente.
+ */
+function imageVeil(custom: Customization | undefined, theme: AppliedTheme, image: boolean): string {
+  const alpha = custom?.backgroundOpacity ?? 100;
+  if (!image || alpha >= 100) return "";
+  const [r, g, b] = channels(custom?.app.color ?? zoneBase("app", theme));
+  const veil = `rgb(${r} ${g} ${b} / ${(100 - alpha) / 100})`;
+  return `linear-gradient(${veil}, ${veil}), `;
 }
 
 function setZoneFill(

@@ -11,6 +11,10 @@ test.describe("Ville de la météo", () => {
     await page.getByRole("button", { name: "Modifier la disposition" }).click();
     await page
       .getByRole("region", { name: "Météo" })
+      .getByRole("button", { name: "Réglages de Météo" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Réglages de Météo" })
       .getByRole("button", { name: "Ville…" })
       .click();
   });

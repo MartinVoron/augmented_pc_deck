@@ -1,27 +1,39 @@
 // Applique l'apparence choisie dans les paramètres à la page.
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { SvelteSet } from "svelte/reactivity";
 import { call } from "../tauri";
 import { logError } from "../logging";
 import { settings } from "../modules/settings/state.svelte";
-import { appliedAppearance, applyToDocument } from ".";
+import { appliedAppearance, applyToDocument, isVideoName } from ".";
 
 /** Réglage clair ou sombre de Windows, suivi en direct. */
 export const system = $state({ dark: true });
 
-/** Image de fond affichée : nom du fichier copié et son contenu en `data:` URL. */
-export const backdrop = $state<{ url?: string }>({});
+/**
+ * Fond affiché : une image en `data:` URL (`url`), ou une vidéo désignée par son adresse
+ * `asset:` (`video`), lue directement depuis le fichier copié.
+ */
+export const backdrop = $state<{ url?: string; video?: string }>({});
 
 /** Nom de l'image dont la lecture a été demandée (variable simple, hors réactivité). */
 let requested: string | undefined;
 
-/** Lit l'image de fond enregistrée, une seule fois par nom de fichier. */
+/** Lit le fond enregistré, une seule fois par nom de fichier. */
 export async function loadBackdrop(name: string | undefined): Promise<void> {
   if (name === requested) return;
   requested = name;
   backdrop.url = undefined;
+  backdrop.video = undefined;
   if (!name) return;
   try {
-    const url = await call("appearance_background_read", { name });
-    if (requested === name) backdrop.url = url;
+    if (isVideoName(name)) {
+      // Une vidéo n'est pas copiée en mémoire : elle est lue depuis le fichier (protocole asset).
+      const path = await call("appearance_background_path", { name });
+      if (requested === name) backdrop.video = convertFileSrc(path);
+    } else {
+      const url = await call("appearance_background_read", { name });
+      if (requested === name) backdrop.url = url;
+    }
   } catch (e) {
     void logError("apparence", e);
   }
@@ -57,4 +69,34 @@ export function syncAppearance(docked: boolean): void {
     backdrop: backdrop.url,
     app: !docked,
   });
+}
+
+/** Un média chargé : image en `data:` URL, ou vidéo désignée par son adresse `asset:`. */
+export interface MediaSource {
+  url?: string;
+  video?: string;
+}
+
+/** Médias déjà lus, par nom de fichier (les noms sont uniques : pas besoin de les relire). */
+export const media = $state<Record<string, MediaSource>>({});
+
+/** Noms en cours de lecture, pour ne pas les demander deux fois. */
+const reading = new SvelteSet<string>();
+
+/** Lit un média du dossier des fonds, une seule fois. Une erreur est journalisée, sans effet. */
+export async function loadMedia(name: string): Promise<void> {
+  if (!name || media[name] || reading.has(name)) return;
+  reading.add(name);
+  try {
+    if (isVideoName(name)) {
+      const path = await call("appearance_background_path", { name });
+      media[name] = { video: convertFileSrc(path) };
+    } else {
+      media[name] = { url: await call("appearance_background_read", { name }) };
+    }
+  } catch (e) {
+    void logError("apparence", e);
+  } finally {
+    reading.delete(name);
+  }
 }

@@ -18,6 +18,7 @@ describe("registre des tuiles", () => {
     expect(TILE_KINDS).toEqual([
       "launcher",
       "processes",
+      "graphs",
       "timers",
       "todos",
       "music",

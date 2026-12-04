@@ -34,11 +34,10 @@ describe("TitleBar", () => {
     await loadSettings();
   }
 
-  it("affiche le titre dans une zone qui permet de déplacer la fenêtre", () => {
+  it("n'affiche pas le nom de l'application, la barre reste une zone pour déplacer la fenêtre", () => {
     render(TitleBar);
 
-    const title = screen.getByText("Augmented PC Deck");
-    expect(title.hasAttribute("data-tauri-drag-region")).toBe(true);
+    expect(screen.queryByText("Augmented PC Deck")).toBeNull();
     expect(screen.getByRole("banner").hasAttribute("data-tauri-drag-region")).toBe(true);
   });
 

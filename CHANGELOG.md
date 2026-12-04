@@ -4,6 +4,55 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.26.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.25.0...v0.26.0) - 2026-12-04
+
+### Nouveautés
+
+- **interface :** remplacer l'icône de l'accueil par le logo 08 ([7682b91](https://github.com/MartinVoron/augmented_pc_deck/commit/7682b91ff5e3f6f29d8ac4c4d8f36eeaa2febb0f))
+
+## [0.25.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.24.0...v0.25.0) - 2026-12-03
+
+### Nouveautés
+
+- **tauri :** lire les vidéos de fond par le protocole asset ([9d9f16c](https://github.com/MartinVoron/augmented_pc_deck/commit/9d9f16c4b53a0c7d125c92c83423c37bde7cdfae))
+- **reglages :** fond vidéo, transparence et couleur d'écriture ([2bbd37e](https://github.com/MartinVoron/augmented_pc_deck/commit/2bbd37e05d9f7b4089fa7e7cab03539e89ce4fc5))
+- **reglages :** média de l'encoche et fond de sa page ([e0ab573](https://github.com/MartinVoron/augmented_pc_deck/commit/e0ab57357502cb198704f6b0cbe85f59935740ad))
+- **reglages :** garder les médias dans les préréglages ([479f84a](https://github.com/MartinVoron/augmented_pc_deck/commit/479f84a88b24b2d97fc4838da79e9967c2f5c21a))
+- **reglages :** transparence du fond de la page et de l'encoche ([ffc1cdd](https://github.com/MartinVoron/augmented_pc_deck/commit/ffc1cdd57b0d9bef2574ae144a6f7762e2b947c4))
+
+## [0.24.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.23.1...v0.24.0) - 2026-12-03
+
+### Nouveautés
+
+- **interface :** ajouter les logos 08 sombre et clair en SVG ([e9f2429](https://github.com/MartinVoron/augmented_pc_deck/commit/e9f2429b69e03b658e9ebfbb920631c26104b7ad))
+
+## [0.23.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.23.0...v0.23.1) - 2026-12-03
+
+### Corrections
+
+- **github :** éviter le plantage des notifications en double ([04ee1eb](https://github.com/MartinVoron/augmented_pc_deck/commit/04ee1eb215b8f9c311ae6dcd04591a674d52f8be))
+
+## [0.23.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.2...v0.23.0) - 2026-12-03
+
+### Nouveautés
+
+- **processus :** mesurer le GPU avec nvidia-smi ([6c7acbd](https://github.com/MartinVoron/augmented_pc_deck/commit/6c7acbd0ef3c7dbd93d268c94435d7a139f2e256))
+- **interface :** tuile Graphiques système en temps réel ([9264707](https://github.com/MartinVoron/augmented_pc_deck/commit/92647071ec308b26ab74778e12af2a105b3e5f4f))
+- **interface :** choisir les mesures d'une tuile Graphiques ([fe0bc6b](https://github.com/MartinVoron/augmented_pc_deck/commit/fe0bc6bc9967cf17f6f17faeec0f3480feb1bfc7))
+
+## [0.22.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.1...v0.22.2) - 2026-12-03
+
+### Corrections
+
+- **interface :** réduire l'heure avec secondes dans la tuile ([de605d4](https://github.com/MartinVoron/augmented_pc_deck/commit/de605d43647768ea73bd0532a5cf589a32a68266))
+- **musique :** agrandir la pochette dans la tuile 2x2 ([966bd56](https://github.com/MartinVoron/augmented_pc_deck/commit/966bd568316fffae3a01ba7667009db948b06516))
+
+## [0.22.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.22.0...v0.22.1) - 2026-12-03
+
+### Corrections
+
+- **interface :** garder le texte lisible sur toute couleur ([cbfb973](https://github.com/MartinVoron/augmented_pc_deck/commit/cbfb97371d12f06885b095f95daffa652a123633))
+
 ## [0.22.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.21.0...v0.22.0) - 2026-12-03
 
 ### Nouveautés

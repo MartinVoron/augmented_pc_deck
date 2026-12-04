@@ -1,3 +1,4 @@
+import type { GraphMetric } from "../modules/graphs";
 import type { Shortcut } from "../modules/launcher";
 import type { TimerSettings } from "../modules/timers";
 import type { PomodoroSettings } from "../modules/timers/pomodoro";
@@ -28,6 +29,8 @@ export interface TileConfig {
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
+  /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
+  metrics?: GraphMetric[];
   /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
   color?: string;
 }
@@ -43,6 +46,8 @@ export interface PageConfig {
    * Elle se garnit depuis la fenêtre normale et ne peut pas être supprimée.
    */
   notch?: boolean;
+  /** Couleur de l'icône de la page dans le rail (une couleur CSS) ; sans elle, celle du thème. */
+  color?: string;
   tiles: TileConfig[];
 }
 

@@ -121,6 +121,37 @@ export function movePage(pages: PageConfig[], id: string, offset: -1 | 1): PageC
 }
 
 /**
+ * Couleurs du thème proposées aux pages, dans l'ordre : la variable CSS (elle suit le thème)
+ * et sa valeur en Sombre, affichée dans le sélecteur de couleur.
+ */
+const PAGE_COLORS = [
+  { variable: "--color-accent", hex: "#7ce0ff" },
+  { variable: "--color-success", hex: "#3ddc84" },
+  { variable: "--color-warning", hex: "#ffb340" },
+  { variable: "--color-danger", hex: "#ff6961" },
+  { variable: "--color-purple", hex: "#c084fc" },
+];
+
+/** Rang de la couleur par défaut d'une page, tiré de son identifiant (stable). */
+function defaultColorOf(page: { id: string }) {
+  const hash = [...page.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return PAGE_COLORS[hash % PAGE_COLORS.length];
+}
+
+/**
+ * Couleur de l'icône d'une page dans le rail : celle choisie, sinon une couleur du thème
+ * tirée du nom de la page (stable, sans être la même pour toutes les pages).
+ */
+export function pageColor(page: { id: string; color?: string }): string {
+  return page.color ?? `var(${defaultColorOf(page).variable})`;
+}
+
+/** Valeur hexadécimale affichée dans le sélecteur de couleur d'une page. */
+export function pageColorHex(page: { id: string; color?: string }): string {
+  return page.color?.startsWith("#") ? page.color : defaultColorOf(page).hex;
+}
+
+/**
  * Lettres qui représentent une page dans le rail : l'initiale d'un nom d'un mot,
  * les initiales des deux premiers mots sinon (« Mes jeux » → « MJ »).
  */

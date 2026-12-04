@@ -1,26 +1,33 @@
 <!--
   Contenu de l'encoche repliée, comme boring.notch : la pochette et le titre du morceau
-  en cours, ou l'icône et le temps restant du minuteur qui tourne. Au bout, la place
-  du bouton lecture/pause, posé par DockedView (un bouton ne peut pas être dans un autre).
-  Sur les bords gauche et droit (encoche debout), seuls les symboles s'affichent.
+  en cours, ou le nom et le temps restant du minuteur (ou du chronomètre) qui tourne.
+  Au bout, la place du bouton lecture/pause, posé par DockedView (un bouton ne peut pas être
+  dans un autre). Sur les bords gauche et droit (encoche debout), seuls les symboles s'affichent.
 -->
 <script lang="ts">
-  import { Music, Timer } from "@lucide/svelte";
+  import { Music } from "@lucide/svelte";
   import type { Activity } from "../dock/activity.svelte";
   import { formatDuration, remainingMs } from "../modules/timers";
+  import { formatStopwatch, stopwatchFor } from "../modules/timers/stopwatch.svelte";
 
   let { activity, vertical = false }: { activity: NonNullable<Activity>; vertical?: boolean } =
     $props();
 
+  let stopwatch = $derived(activity.kind === "stopwatch" ? stopwatchFor(activity.tileId) : null);
   let now = $state(Date.now());
   $effect(() => {
-    if (activity.kind !== "timer") return;
-    const id = setInterval(() => (now = Date.now()), 500);
+    if (activity.kind === "music" || stopwatch?.running === false) return;
+    const id = setInterval(() => (now = Date.now()), 100);
     return () => clearInterval(id);
   });
 </script>
 
-<div class="activity" class:vertical data-kind={activity.kind}>
+<div
+  class="activity"
+  class:vertical
+  class:countdown={activity.kind !== "music"}
+  data-kind={activity.kind}
+>
   {#if activity.kind === "music"}
     {#if activity.track.thumbnail}
       <img class="art" src={activity.track.thumbnail} alt="" width="20" height="20" />
@@ -33,13 +40,19 @@
       </span>
     {/if}
     <span class="control-slot" aria-hidden="true"></span>
-  {:else}
-    <span class="timer-icon"><Timer size={15} /></span>
+  {:else if activity.kind === "timer"}
     {#if !vertical}
       <span class="label">{activity.run.name}</span>
     {/if}
     <span class="time" role="timer" aria-label="{activity.run.name} : temps restant">
       {formatDuration(remainingMs(activity.run, activity.run.durationMs, now))}
+    </span>
+  {:else}
+    {#if !vertical}
+      <span class="label">Chrono</span>
+    {/if}
+    <span class="time" role="timer" aria-label="Temps du chronomètre">
+      {formatStopwatch(stopwatch?.elapsed(now) ?? 0)}
     </span>
   {/if}
 </div>
@@ -54,6 +67,15 @@
     padding: 0 var(--notch-inset, 12px);
     color: #f5f5f7;
     font-size: 0.75rem;
+  }
+
+  /* Minuteur et chronomètre : le nom et le décompte, centrés ensemble dans l'encoche. */
+  .activity.countdown {
+    justify-content: center;
+  }
+
+  .activity.countdown .label {
+    flex: 0 1 auto;
   }
 
   .activity.vertical {
@@ -92,11 +114,6 @@
     flex-shrink: 0;
     width: 22px;
     height: 22px;
-  }
-
-  .timer-icon {
-    display: inline-flex;
-    color: #ff9f0a;
   }
 
   .time {

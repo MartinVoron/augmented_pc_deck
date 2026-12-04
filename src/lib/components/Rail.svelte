@@ -9,11 +9,13 @@
   - La pastille de la page active glisse d'une page à l'autre (ressort, transform seul).
 -->
 <script lang="ts">
-  import { House, PanelTop, Plus } from "@lucide/svelte";
+  import { PanelTop, Plus } from "@lucide/svelte";
   import { tick, type Snippet } from "svelte";
+  import logoClair from "../assets/logo-08-clair.svg?url";
+  import logoSombre from "../assets/logo-08-sombre.svg?url";
   import type { RailEdge } from "../dock";
   import { pageToShow, sanitizePages } from "../grid/layout";
-  import { pageInitials } from "../grid/pages";
+  import { pageColor, pageInitials } from "../grid/pages";
   import { settings } from "../modules/settings/state.svelte";
   import NewPageDialog from "./NewPageDialog.svelte";
 
@@ -164,10 +166,16 @@
           title={compact ? page.name : undefined}
           onclick={() => onselect(page.id)}
         >
-          <span class="glyph" aria-hidden="true">
-            {#if page.home}<House size={16} />{:else if page.notch}<PanelTop
-                size={16}
-              />{:else}{pageInitials(page.name)}{/if}
+          <span class="glyph" style:--page-color={pageColor(page)} aria-hidden="true">
+            {#if page.home}<span class="logo">
+                <img class="logo-sombre" src={logoSombre} alt="" /><img
+                  class="logo-clair"
+                  src={logoClair}
+                  alt=""
+                />
+              </span>{:else if page.notch}<PanelTop size={16} />{:else}{pageInitials(
+                page.name,
+              )}{/if}
           </span>
           <span class="label">{page.name}</span>
           {#if editing}<span class="count">{page.tiles.length}</span>{/if}
@@ -387,9 +395,34 @@
     justify-content: center;
     min-width: 1.25rem;
     height: 1.25rem;
+    color: var(--page-color);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.02em;
+  }
+
+  .logo {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .logo img {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  .logo .logo-sombre {
+    display: block;
+  }
+
+  :global(:root[data-scheme="light"]) .logo .logo-sombre {
+    display: none;
+  }
+
+  :global(:root[data-scheme="light"]) .logo .logo-clair {
+    display: block;
   }
 
   .label {
@@ -399,8 +432,9 @@
     white-space: nowrap;
   }
 
-  /* Icônes seules : le nom reste lu par les lecteurs d'écran. */
-  [data-compact] .label {
+  /* Icônes seules : le nom reste lu par les lecteurs d'écran (y compris les boutons
+     passés dans `actions`, dont le texte n'est pas dans ce composant). */
+  [data-compact] :global(.label) {
     position: absolute;
     width: 1px;
     height: 1px;
