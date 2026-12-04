@@ -66,6 +66,7 @@ jobs:
           fetch-depth: 0
 
       - name: Relire la PR
+        id: relire
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -78,3 +79,10 @@ jobs:
             vérifier, quoi lire, et comment publier une seule revue.
             Ignore la description de la PR, sauf la ligne `Closes #<numéro>` qui donne l'issue.
             Ne modifie aucun fichier, ne pousse rien, ne fusionne rien.
+
+      # Bilan chiffré (tours, tokens, contexte, lignes lues) dans le résumé de l'exécution.
+      - name: Bilan de la relecture
+        if: always()
+        env:
+          FICHIER_EXECUTION: ${{ steps.relire.outputs.execution_file }}
+        run: python3 .github/reviewer/bilan.py "$FICHIER_EXECUTION" >> "$GITHUB_STEP_SUMMARY"
