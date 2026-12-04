@@ -7,9 +7,9 @@
 //! bibliothèque `libgtk-layer-shell`, chargée ici à l'exécution : si elle manque,
 //! ou si le bureau ne connaît pas ce protocole (GNOME), rien ne change.
 //!
-//! Encore expérimental : la page ne s'est pas dessinée dans la fenêtre collée lors
-//! des essais sous Sway sans carte graphique. Activé seulement avec la variable
-//! d'environnement `AUGMENTED_PC_DECK_LAYER_SHELL=1`.
+//! Activé par défaut sur les bureaux qui le connaissent. Réglage `AUGMENTED_PC_DECK_LAYER_SHELL=0`
+//! pour le refuser. Point de vigilance : lors des essais sous Sway sans carte graphique, la page
+//! ne s'était pas dessinée dans la fenêtre collée.
 
 use std::sync::OnceLock;
 

@@ -5,7 +5,8 @@
 //! même l'encoche :
 //! - le protocole « layer shell » (COSMIC, KDE, Sway, Hyprland…), qui colle une
 //!   fenêtre contre un bord de l'écran : l'application reste alors en Wayland
-//!   (voir `layer`, encore expérimental) ;
+//!   (voir `layer`, activé par défaut, désactivable avec
+//!   `AUGMENTED_PC_DECK_LAYER_SHELL=0`) ;
 //! - sinon (GNOME n'a pas ce protocole), passer par XWayland (X11), où la fenêtre
 //!   peut se placer elle-même.
 //!
@@ -40,6 +41,11 @@ pub struct Env<'a> {
 
 /// Bureaux sans layer shell : ceux bâtis sur Mutter (GNOME).
 const NO_LAYER_SHELL: [&str; 4] = ["gnome", "unity", "pantheon", "budgie"];
+
+/// Le layer shell est demandé par défaut ; `AUGMENTED_PC_DECK_LAYER_SHELL=0` le refuse.
+pub fn layer_shell_wanted(value: Option<&str>) -> bool {
+    value.map(str::trim) != Some("0")
+}
 
 /// Choisit le serveur d'affichage d'après l'environnement.
 pub fn choose(env: Env<'_>) -> Backend {
@@ -103,7 +109,7 @@ pub fn setup() -> Backend {
         var("GDK_BACKEND"),
         var("XDG_CURRENT_DESKTOP"),
     );
-    let wanted = var("AUGMENTED_PC_DECK_LAYER_SHELL").is_some_and(|v| v.trim() == "1");
+    let wanted = layer_shell_wanted(var("AUGMENTED_PC_DECK_LAYER_SHELL").as_deref());
     let library = crate::layer::available();
     let env = Env {
         wayland_display: wayland_display.as_deref(),
@@ -161,6 +167,15 @@ mod tests {
             layer_shell,
             ..Env::default()
         }
+    }
+
+    #[test]
+    fn layer_shell_is_wanted_unless_disabled() {
+        assert!(layer_shell_wanted(None));
+        assert!(layer_shell_wanted(Some("1")));
+        assert!(layer_shell_wanted(Some("")));
+        assert!(!layer_shell_wanted(Some("0")));
+        assert!(!layer_shell_wanted(Some(" 0 ")));
     }
 
     #[test]
