@@ -24,6 +24,19 @@ La ligne `Closes #<numéro>` sert uniquement à trouver l'issue.
 **Diff trop grand** : si le diff dépasse 1 500 lignes modifiées, ne le relis pas. Publie une revue
 `COMMENT` d'une phrase qui demande de découper la PR, et arrête-toi là.
 
+**Relecture précédente** : avant tout, cherche la dernière revue de `claude[bot]` qui contient la
+balise `relecture-etat` :
+
+```sh
+gh api --paginate repos/$GITHUB_REPOSITORY/pulls/<numéro>/reviews > "$RUNNER_TEMP/revues.json"
+jq -r '[.[] | select(.user.login == "claude[bot]" and (.body | contains("relecture-etat")))] | last | .body // ""' "$RUNNER_TEMP/revues.json"
+```
+
+- Si une balise existe : elle donne le commit `sha` relu et la liste `constats`. Ne relis que ces
+  constats (vérifie s'ils sont corrigés au commit actuel) et le diff depuis ce commit :
+  `git diff <sha> HEAD`. Si ce commit n'existe plus (PR réécrite), fais une relecture complète.
+- Sinon, fais une relecture complète.
+
 ## 2. Ce que tu dois vérifier
 
 | Contrôle | Ce que tu cherches |
@@ -110,6 +123,11 @@ Forme du JSON :
 
 - `event` : `REQUEST_CHANGES` si au moins un `CRITICAL` ou `MAJOR` ; sinon `COMMENT`.
   Ne mets **jamais** `APPROVE`.
+- **Balise de suite** : si la revue contient au moins un constat hors `SUGGESTION` (`WARNING`, `MINOR`,
+  `MAJOR`, `CRITICAL`), termine le `body` par une ligne cachée, sur une seule ligne, avec le commit relu
+  (`git rev-parse HEAD`) et la liste de ces constats :
+  `<!-- relecture-etat: {"sha":"<commit>","constats":[{"fichier":"src/x.ts","niveau":"MAJOR","titre":"…"}]} -->`
+  Sans constat hors `SUGGESTION`, n'écris pas de balise : la prochaine relecture repartira de zéro.
 - `line` doit être une ligne **ajoutée ou modifiée** dans le diff (côté `RIGHT`). Une ligne hors du
   diff fait échouer la revue : mets alors le constat dans `body`.
 - Aucun constat ? Publie une revue `COMMENT` d'une phrase : « Aucun problème relevé sur l'issue #<n>. »
