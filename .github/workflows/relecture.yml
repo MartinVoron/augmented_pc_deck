@@ -72,6 +72,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Diagnostic : affiche le détail de l'erreur dans le journal (à retirer après correction).
+          show_full_output: true
           # Sonnet 5.5 relit seul (Haiku avec conseiller Sonnet refusé à cette connexion).
           # Le plafond de tours limite la consommation (à ajuster après les premiers essais).
           claude_args: "--model claude-sonnet-5-5 --max-turns 40"
