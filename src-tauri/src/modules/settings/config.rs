@@ -7,7 +7,7 @@ use crate::error::{AppError, AppResult};
 
 /// Version actuelle du format du fichier de configuration.
 /// À augmenter à chaque changement de format, en ajoutant une étape dans [`migrate`].
-pub const CURRENT_VERSION: u32 = 3;
+pub const CURRENT_VERSION: u32 = 4;
 
 /// Configuration complète de l'application, enregistrée dans `config.json`.
 ///
@@ -182,8 +182,8 @@ pub struct GridShape {
 impl Default for GridShape {
     fn default() -> Self {
         Self {
-            columns: 4,
-            rows: 2,
+            columns: 16,
+            rows: 8,
         }
     }
 }
@@ -245,6 +245,7 @@ fn migrate(value: &mut Value) -> Result<(), ParseError> {
         match version {
             1 => tiles_into_pages(value),
             2 => add_home_page(value),
+            3 => grid_into_cells(value),
             _ => {}
         }
         version += 1;
@@ -263,6 +264,44 @@ fn tiles_into_pages(value: &mut Value) {
             "pages".into(),
             serde_json::json!([{ "id": "page-1", "name": "Principal", "tiles": tiles }]),
         );
+    }
+}
+
+/// Version 3 → 4 : chaque case de la grille est divisée par 4 de côté. Une tuile
+/// et le format personnalisé de l'encoche gardent ainsi leur taille à l'écran.
+fn grid_into_cells(value: &mut Value) {
+    const FACTOR: u64 = 4;
+    let pages = value
+        .get_mut("layout")
+        .and_then(|l| l.get_mut("pages"))
+        .and_then(Value::as_array_mut);
+    for page in pages.into_iter().flatten() {
+        let Some(tiles) = page.get_mut("tiles").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for tile in tiles.iter_mut() {
+            let Some((columns, rows)) = tile
+                .get("size")
+                .and_then(Value::as_str)
+                .and_then(|size| size.split_once('x'))
+                .and_then(|(c, r)| Some((c.parse::<u64>().ok()?, r.parse::<u64>().ok()?)))
+            else {
+                continue;
+            };
+            tile["size"] = Value::from(format!("{}x{}", columns * FACTOR, rows * FACTOR));
+        }
+    }
+    let Some(grid) = value
+        .get_mut("window")
+        .and_then(|w| w.get_mut("notchGrid"))
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    for key in ["columns", "rows"] {
+        if let Some(n) = grid.get(key).and_then(Value::as_u64) {
+            grid.insert(key.into(), Value::from(n * FACTOR));
+        }
     }
 }
 
@@ -393,16 +432,17 @@ mod tests {
         .unwrap();
         assert_eq!(config.window.window_size, SizePreset::Large);
         assert_eq!(config.window.notch_size, SizePreset::Custom);
+        // Version 3 : la grille d'avant (6 × 1) devient 24 × 4 cases.
         assert_eq!(
             config.window.notch_grid,
             GridShape {
-                columns: 6,
-                rows: 1
+                columns: 24,
+                rows: 4
             }
         );
         let written = serde_json::to_string(&config).unwrap();
         assert!(written.contains(r#""windowSize":"large""#));
-        assert!(written.contains(r#""notchGrid":{"columns":6,"rows":1}"#));
+        assert!(written.contains(r#""notchGrid":{"columns":24,"rows":4}"#));
 
         // Ancienne configuration : fenêtre moyenne, petite encoche ; valeur inconnue : libre.
         let old = parse(r#"{ "version": 3, "window": {} }"#).unwrap();
@@ -411,6 +451,25 @@ mod tests {
         assert_eq!(old.window.notch_grid, GridShape::default());
         let odd = parse(r#"{ "version": 3, "window": { "windowSize": "geant" } }"#).unwrap();
         assert_eq!(odd.window.window_size, SizePreset::Custom);
+    }
+
+    #[test]
+    fn version_3_tiles_and_pages_move_to_the_finer_grid() {
+        let config = parse(
+            r#"{ "version": 3, "layout": { "pages": [{ "id": "p", "name": "P", "tiles": [
+                { "id": "clock-1", "kind": "clock", "title": "Horloge", "size": "2x1" },
+                { "id": "gmail-1", "kind": "gmail", "title": "Gmail", "size": "1x1" },
+                { "id": "odd-1", "kind": "odd", "title": "Bizarre", "size": "geant" }] }] } }"#,
+        )
+        .unwrap();
+        assert_eq!(config.version, CURRENT_VERSION);
+        let sizes: Vec<&str> = pages(&config)[0]["tiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|tile| tile["size"].as_str().unwrap())
+            .collect();
+        assert_eq!(sizes, ["8x4", "4x4", "geant"]);
     }
 
     #[test]
@@ -505,7 +564,7 @@ mod tests {
             .collect();
         assert_eq!(ids, ["clock-2", "weather-1", "todos-1"]);
         assert_eq!(home["tiles"][2]["title"], "Courses");
-        assert_eq!(home["tiles"][2]["size"], "2x2");
+        assert_eq!(home["tiles"][2]["size"], "8x8");
         assert_eq!(pages(&config)[1]["tiles"].as_array().unwrap().len(), 1);
     }
 
