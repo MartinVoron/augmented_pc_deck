@@ -34,7 +34,7 @@ Pensé d'abord pour Windows 10 et 11, il marche aussi sous Linux. Construit avec
 ### Les tuiles
 
 Chaque page est une grille de tuiles, en trois tailles (1×1, 2×1, 2×2) ou en taille
-personnalisée (largeur × hauteur en cases, par exemple 3×2). Les tuiles disponibles :
+personnalisée (largeur × hauteur, par exemple 3×2). Les tuiles disponibles :
 
 | Tuile                    | Ce qu'elle montre ou permet                                                       |
 |--------------------------|------------------------------------------------------------------------------------|
@@ -43,6 +43,7 @@ personnalisée (largeur × hauteur en cases, par exemple 3×2). Les tuiles dispo
 | **Minuteurs**            | Comptes à rebours, chronomètre et mode Pomodoro, avec une notification à la fin     |
 | **Tâches**               | Liste de choses à faire, avec ou sans les tâches terminées                          |
 | **Musique**              | Morceau en cours (Spotify, navigateur, VLC…), pochette, lecture et pause, morceau suivant ou précédent |
+| **Graphiques système**   | Courbes de la mémoire, du processeur, du GPU et du disque le plus chargé, sur le dernier historique |
 | **Horloge**              | Heure et date, secondes en option                                                   |
 | **Météo**                | Temps actuel et prévisions de la ville choisie (Open-Meteo, sans compte)            |
 | **GitHub**               | PR à relire, mes PR, issues assignées et notifications non lues                     |
@@ -54,8 +55,9 @@ bouton « Réessayer ».
 
 ### Pages et rail
 
-- Les tuiles se rangent dans plusieurs **pages**. Le **rail**, sur le bord gauche de la
-  fenêtre, permet de passer de l'une à l'autre (clic ou flèches du clavier).
+- Les tuiles se rangent dans plusieurs **pages**. Le **rail**, fin et sur le bord gauche de la
+  fenêtre, montre une icône colorée par page ; un clic (ou les flèches du clavier) passe de
+  l'une à l'autre.
 - Le bouton **Disposition** du rail passe en mode édition : ajouter, déplacer,
   redimensionner ou supprimer une tuile ; créer, renommer, déplacer ou supprimer une page.
   La page d'accueil, elle, ne se supprime pas.
@@ -77,6 +79,11 @@ Paramètres > Apparence a trois sous-pages :
   revient au thème d'origine.
 - **Préréglages**, sous les sous-pages : enregistrer les réglages actuels sous un nom,
   les appliquer, les renommer, les supprimer, ou les exporter et importer en fichier.
+- **Image ou vidéo de fond** (MP4 ou WebM, 200 Mo au plus) : elle remplace le dégradé du
+  thème, avec une transparence réglable. Le même choix existe pour la page de l'encoche et
+  pour l'image ou la vidéo de l'encoche.
+- **Couleurs de texte** : le texte se règle seul pour rester lisible sur la couleur ou le
+  média choisi (contraste automatique), sauf si l'on fixe une couleur à la main.
 
 ### Formats de taille
 
@@ -85,10 +92,12 @@ nombre de cases de la grille :
 
 | Format           | Fenêtre normale        | Panneau de l'encoche (en haut ou en bas) |
 |------------------|------------------------|-------------------------------------------|
-| **Petit**        | 4 × 3 cases            | 4 × 1 cases (format par défaut)           |
-| **Moyen**        | 6 × 4 cases (par défaut) | 4 × 2 cases                             |
-| **Grand**        | 8 × 5 cases            | 6 × 2 cases                               |
+| **Petit**        | 16 × 12 cases          | 16 × 4 cases (format par défaut)          |
+| **Moyen**        | 24 × 16 cases (par défaut) | 16 × 8 cases                          |
+| **Grand**        | 32 × 20 cases          | 24 × 8 cases                              |
 | **Personnalisé** | taille libre, à la souris | colonnes et lignes au choix            |
+
+Une tuile 1×1 occupe 4 × 4 cases, la plus petite taille possible.
 
 Contre un bord gauche ou droit, le panneau de l'encoche tient sur deux colonnes. Un aperçu
 de la grille s'affiche dans les paramètres.
@@ -117,7 +126,8 @@ l'encoche d'un MacBook ou la Dynamic Island d'un iPhone.
   la souris collée à un bord, ou choisir le bord dans Paramètres > Général > Encoche.
 - **Repliée**, c'est une petite encoche noire, avec le logo ou entièrement noire (réglage
   « Encoche repliée »), toujours au premier plan. Elle montre ce qui se passe : la
-  pochette du morceau en cours ou le temps restant d'un minuteur. Un trait fait le tour
+  pochette du morceau en cours, ou le temps restant d'un minuteur, d'un chronomètre ou
+  d'un Pomodoro. Un trait fait le tour
   de l'encoche et suit la progression du morceau, dans une couleur propre à la source
   (vert par défaut).
 - **Au survol** de la souris, elle s'ouvre avec un ressort et montre seulement la
@@ -354,6 +364,15 @@ dans le journal et la tuile affiche un message clair avec un bouton « Réessaye
   - Limite : la fenêtre native de Tauri (placement de l'encoche au bord de l'écran,
     réduction, plein écran) n'existe pas dans le navigateur. Elle se vérifie dans
     l'application.
+
+## Relecture automatique des PR
+
+Une fois la PR prête, on lui ajoute l'étiquette `ready-for-review` : le workflow
+[Relecture](.github/workflows/relecture.yml) lance une relecture par Claude, selon les
+consignes de [.github/reviewer/review.md](.github/reviewer/review.md) (niveaux CRITICAL et
+MAJOR bloquants, puis MINOR, WARNING et SUGGESTION). Un nouveau commit retire l'étiquette :
+il faut la remettre pour une nouvelle relecture. Le lancement se fait aussi à la main, depuis
+Actions > Relecture > Run workflow, en donnant le numéro de la PR.
 
 ## Intégration continue
 
