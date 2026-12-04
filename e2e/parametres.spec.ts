@@ -93,6 +93,7 @@ test.describe("Paramètres : barre de défilement à droite", () => {
     await page.getByRole("button", { name: "Apparence" }).click();
 
     const pane = await page.getByRole("region", { name: "Apparence" }).boundingBox();
-    expect(pane?.x! + pane?.width!).toBeCloseTo(900, 0);
+    expect(pane).not.toBeNull();
+    expect(pane!.x + pane!.width).toBeCloseTo(900, 0);
   });
 });
