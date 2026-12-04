@@ -113,9 +113,18 @@ test("mode édition et nouvelle page", async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/raccourcis-modifier.png` });
   await dialog.getByRole("button", { name: "Fermer" }).click();
-  await page.getByRole("dialog", { name: "Réglages de Raccourcis" }).getByRole("button", { name: "Fermer" }).click();
-  await page.getByRole("region", { name: "Météo" }).getByRole("button", { name: "Réglages de Météo" }).click();
-  await page.getByRole("dialog", { name: "Réglages de Météo" }).getByRole("button", { name: "Ville…" }).click();
+  await page
+    .getByRole("dialog", { name: "Réglages de Raccourcis" })
+    .getByRole("button", { name: "Fermer" })
+    .click();
+  await page
+    .getByRole("region", { name: "Météo" })
+    .getByRole("button", { name: "Réglages de Météo" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Réglages de Météo" })
+    .getByRole("button", { name: "Ville…" })
+    .click();
   const city = page.getByRole("dialog", { name: "Ville de la météo" });
   await city.getByRole("textbox", { name: "Nom de la ville" }).fill("Bay");
   await city.getByRole("button", { name: "Rechercher" }).click();
