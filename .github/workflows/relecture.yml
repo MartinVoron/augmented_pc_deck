@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  issues: write
+  issues: read
 
 concurrency:
   group: relecture-${{ github.event.pull_request.number }}
@@ -37,19 +37,8 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
-            Relis la Pull Request n° ${{ github.event.pull_request.number }} de ce dépôt.
-            Réponds entièrement en français, en phrases simples.
-
-            Règles à vérifier (lire CONTRIBUTING.md et CLAUDE.md) :
-            - le titre et chaque message de commit suivent la convention `<type>(<zone>): <description>`,
-              en français, 72 caractères au maximum ;
-            - la description contient une ligne `Closes #<numéro>` vers une issue ouverte ;
-            - le code est correct, lisible, et ne contient aucun secret ;
-            - les changements restent simples et ciblés.
-
-            Utilise `gh pr diff ${{ github.event.pull_request.number }}` et `gh pr view` pour lire la PR.
-            Publie UNE seule revue avec `gh pr review ${{ github.event.pull_request.number }} --comment --body "…"`.
-            Structure : un verdict court, puis une liste de remarques (fichier:ligne, problème, correction proposée).
-            Si tout est bon, dis-le en une phrase. Ne modifie aucun fichier et ne fusionne rien.
-            Termine le texte par cette ligne :
-            _Généré par [Claude Code](https://claude.ai/code)_
+            Tu es le reviewer de la Pull Request n° ${{ github.event.pull_request.number }} de ce dépôt.
+            Suis à la lettre les consignes de `.github/reviewer/review.md` : elles disent quoi
+            vérifier, quoi lire, et comment publier une seule revue.
+            Ignore la description de la PR, sauf la ligne `Closes #<numéro>` qui donne l'issue.
+            Ne modifie aucun fichier, ne pousse rien, ne fusionne rien.
