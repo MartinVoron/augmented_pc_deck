@@ -167,15 +167,15 @@
           onclick={() => onselect(page.id)}
         >
           <span class="glyph" style:--page-color={pageColor(page)} aria-hidden="true">
-            {#if page.home}<span class="logo"
-                ><img class="logo-sombre" src={logoSombre} alt="" /><img
+            {#if page.home}<span class="logo">
+                <img class="logo-sombre" src={logoSombre} alt="" /><img
                   class="logo-clair"
                   src={logoClair}
                   alt=""
-                /></span
-              >{:else if page.notch}<PanelTop
-                size={16}
-              />{:else}{pageInitials(page.name)}{/if}
+                />
+              </span>{:else if page.notch}<PanelTop size={16} />{:else}{pageInitials(
+                page.name,
+              )}{/if}
           </span>
           <span class="label">{page.name}</span>
           {#if editing}<span class="count">{page.tiles.length}</span>{/if}
