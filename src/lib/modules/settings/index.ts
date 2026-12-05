@@ -11,6 +11,7 @@ import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
 import type { Todo } from "../todos";
+import type { Script } from "../scripts";
 import type { Place } from "../weather";
 
 /** Une tuile de la grille, telle qu'enregistrée dans la configuration. */
@@ -24,6 +25,8 @@ export interface TileSettings {
   size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */
   shortcuts?: Shortcut[];
+  /** Scripts d'une tuile des scripts. */
+  scripts?: Script[];
   /** Comptes à rebours d'une tuile des minuteurs. */
   timers?: TimerSettings[];
   /** Durées du mode Pomodoro d'une tuile des minuteurs. */
