@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { poll } from "../../polling";
+  import type { TileConfig } from "../../grid/defaultLayout";
   import GraphMetric from "../graphs/GraphMetric.svelte";
   import {
     formatLatency,
@@ -17,6 +18,10 @@
     scaleToPeak,
     type NetworkTotals,
   } from ".";
+
+  // Comme toutes les tuiles, elle reçoit sa configuration, mais n'en a pas besoin.
+  // eslint-disable-next-line no-empty-pattern
+  let {}: { tile?: TileConfig } = $props();
 
   const RATE_REFRESH_MS = 1000;
   const LATENCY_REFRESH_MS = 5000;
