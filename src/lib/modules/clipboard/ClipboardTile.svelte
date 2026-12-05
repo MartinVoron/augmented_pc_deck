@@ -9,7 +9,12 @@
   import { timeAgo } from "../../timeAgo";
   import { fitItems } from "../../actions/fitItems";
   import HiddenCount from "../../components/HiddenCount.svelte";
+  import type { TileConfig } from "../../grid/defaultLayout";
   import { previewOf, type ClipEntry } from ".";
+
+  // Comme toutes les tuiles, elle reçoit sa configuration, mais n'en a pas besoin.
+  // eslint-disable-next-line no-empty-pattern
+  let {}: { tile?: TileConfig } = $props();
 
   const REFRESH_MS = 2000;
 
