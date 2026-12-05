@@ -525,7 +525,15 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         // Au démarrage, la fenêtre peut déjà avoir la taille de l'encoche (ou une
         // taille par défaut) : la taille retenue sur disque prime, et rien n'est écrit.
         inner.restore = if fresh {
-            load_normal(app).or(captured)
+            match load_normal(app) {
+                Some(saved) => Some(saved),
+                None => {
+                    if let Some(restore) = captured {
+                        save_normal(app, restore);
+                    }
+                    captured
+                }
+            }
         } else {
             let restore = inner.drag_restore.take().or(captured);
             if let Some(restore) = restore {
