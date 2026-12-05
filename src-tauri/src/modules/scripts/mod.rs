@@ -36,4 +36,10 @@ mod tests {
         let err = scripts_run("  ".into(), None, None).unwrap_err();
         assert!(matches!(err, AppError::InvalidInput(_)));
     }
+
+    #[test]
+    fn signale_un_programme_introuvable() {
+        let err = scripts_run("programme-qui-n-existe-pas-xyz".into(), None, None).unwrap_err();
+        assert!(matches!(err, AppError::NotFound(_)));
+    }
 }

@@ -17,16 +17,13 @@
 
   /** Script en cours de modification (nouveau ou existant). */
   let draft = $state<Script | null>(null);
-  let error = $state("");
   let canSave = $derived(draft !== null && draft.name.trim() !== "" && draft.command.trim() !== "");
 
   function startNew() {
-    error = "";
     draft = { id: newScriptId(scripts), name: "", command: "", args: "" };
   }
 
   function edit(script: Script) {
-    error = "";
     draft = { ...script, args: script.args ?? "" };
   }
 
@@ -72,7 +69,6 @@
       </div>
     </form>
   {:else}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
     <ul>
       {#each scripts as script (script.id)}
         <li>
@@ -159,12 +155,6 @@
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
-  }
-
-  .error {
-    margin: 0;
-    color: var(--danger, #ff453a);
-    font-size: 0.8rem;
   }
 
   .empty {
