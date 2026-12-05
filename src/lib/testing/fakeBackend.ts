@@ -240,6 +240,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     timers_reset: undefined,
     music_control: undefined,
     weather_search: [],
+    rss_fetch: [],
     github_connect: () => responses.github_account as never,
     github_disconnect: undefined,
     gmail_connect: () => responses.gmail_account as never,

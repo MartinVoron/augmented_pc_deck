@@ -14,6 +14,7 @@ pub mod graphs;
 pub mod launcher;
 pub mod music;
 pub mod processes;
+pub mod rss;
 pub mod settings;
 pub mod timers;
 pub mod todos;
