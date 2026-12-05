@@ -7,6 +7,7 @@
 //! - elle est déclarée dans `lib.rs`, dans `tauri::generate_handler!`.
 
 pub mod app;
+pub mod calendar;
 pub mod claude;
 pub mod github;
 pub mod gmail;

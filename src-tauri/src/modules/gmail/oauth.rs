@@ -68,14 +68,20 @@ fn pkce_challenge(verifier: &str) -> String {
 }
 
 /// Adresse de la page de connexion de Google.
-fn authorization_url(client_id: &str, redirect_uri: &str, challenge: &str, state: &str) -> Url {
+fn authorization_url(
+    client_id: &str,
+    redirect_uri: &str,
+    challenge: &str,
+    state: &str,
+    scope: &str,
+) -> Url {
     Url::parse_with_params(
         AUTH_URL,
         &[
             ("client_id", client_id),
             ("redirect_uri", redirect_uri),
             ("response_type", "code"),
-            ("scope", SCOPE),
+            ("scope", scope),
             ("code_challenge", challenge),
             ("code_challenge_method", "S256"),
             ("state", state),
@@ -204,8 +210,13 @@ fn token_error(error: TokenError) -> AppError {
 }
 
 /// Connexion complète : ouvre le navigateur et attend l'accord de l'utilisateur.
-/// `open` reçoit l'adresse de la page de connexion à ouvrir.
-pub async fn login(client: &Client, open: impl FnOnce(&str) -> AppResult<()>) -> AppResult<Tokens> {
+/// `scope` est le droit demandé (voir `SCOPE`). `open` reçoit l'adresse de la page
+/// de connexion à ouvrir.
+pub async fn login(
+    client: &Client,
+    scope: &str,
+    open: impl FnOnce(&str) -> AppResult<()>,
+) -> AppResult<Tokens> {
     let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
     let redirect_uri = format!("http://127.0.0.1:{}", listener.local_addr()?.port());
     let verifier = random_string(48)?;
@@ -215,6 +226,7 @@ pub async fn login(client: &Client, open: impl FnOnce(&str) -> AppResult<()>) ->
         &redirect_uri,
         &pkce_challenge(&verifier),
         &state,
+        scope,
     );
 
     open(url.as_str())?;
@@ -289,7 +301,13 @@ mod tests {
 
     #[test]
     fn authorization_url_asks_for_read_only_offline_access() {
-        let url = authorization_url("id-client", "http://127.0.0.1:5000", "empreinte", "etat");
+        let url = authorization_url(
+            "id-client",
+            "http://127.0.0.1:5000",
+            "empreinte",
+            "etat",
+            SCOPE,
+        );
         let params: std::collections::HashMap<_, _> = url.query_pairs().into_owned().collect();
         assert_eq!(params["scope"], SCOPE);
         assert_eq!(params["access_type"], "offline");

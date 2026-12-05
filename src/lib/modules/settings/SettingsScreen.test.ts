@@ -33,7 +33,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("heading", { name: "Général" })).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Sections des paramètres" });
     const labels = Array.from(nav.querySelectorAll("button"), (b) => b.textContent?.trim());
-    expect(labels).toEqual(["Général", "Apparence", "GitHub", "Gmail", "Claude"]);
+    expect(labels).toEqual(["Général", "Apparence", "GitHub", "Gmail", "Agenda", "Claude"]);
   });
 
   it("enregistre tout de suite un changement des notifications", async () => {
