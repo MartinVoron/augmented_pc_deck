@@ -38,6 +38,8 @@ png = "0.18"
 base64 = "0.22"
 # Lanceur : sélecteur de fichier pour choisir la cible d'un raccourci.
 tauri-plugin-dialog = "2"
+# Presse-papiers : lecture et écriture du texte copié (Windows, Linux).
+arboard = "3"
 # Processus : usage du processeur, de la mémoire et des disques.
 sysinfo = { version = "0.36.1", default-features = false, features = ["system", "disk"] }
 # Minuteurs : attente de la fin d'un compte à rebours, sans bloquer.
