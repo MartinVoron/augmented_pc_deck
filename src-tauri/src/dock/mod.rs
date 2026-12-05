@@ -24,7 +24,9 @@ use std::sync::{Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
 use tauri::{
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, Runtime, Size, State,
     WebviewWindow,
@@ -298,6 +300,59 @@ struct Restore {
     maximized: bool,
 }
 
+/// Fichier où garder la fenêtre normale tant qu'elle est ancrée. La mémoire de
+/// taille du plugin `window-state` suit la fenêtre : elle ne retient que l'encoche
+/// quand l'application se ferme ou se relance encore ancrée.
+const NORMAL_FILE: &str = "fenetre-normale.json";
+
+#[derive(Serialize, Deserialize)]
+struct SavedRestore {
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+    #[serde(default)]
+    maximized: bool,
+}
+
+fn normal_path<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|dir| dir.join(NORMAL_FILE))
+}
+
+/// Retient la fenêtre normale sur disque (échec : signalé, sans conséquence).
+fn save_normal<R: Runtime>(app: &AppHandle<R>, restore: Restore) {
+    let Some(path) = normal_path(app) else {
+        return;
+    };
+    let saved = SavedRestore {
+        x: restore.position.x,
+        y: restore.position.y,
+        width: restore.size.width,
+        height: restore.size.height,
+        maximized: restore.maximized,
+    };
+    let written = serde_json::to_vec(&saved)
+        .map_err(|e| e.to_string())
+        .and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()));
+    if let Err(e) = written {
+        log::warn!("impossible de retenir la taille de la fenêtre normale : {e}");
+    }
+}
+
+/// Reprend la fenêtre normale retenue par [`save_normal`], si elle existe.
+fn load_normal<R: Runtime>(app: &AppHandle<R>) -> Option<Restore> {
+    let bytes = std::fs::read(normal_path(app)?).ok()?;
+    let saved: SavedRestore = serde_json::from_slice(&bytes).ok()?;
+    Some(Restore {
+        position: PhysicalPosition::new(saved.x, saved.y),
+        size: PhysicalSize::new(saved.width, saved.height),
+        maximized: saved.maximized,
+    })
+}
+
 #[derive(Debug, Default)]
 struct Inner {
     edge: DockEdge,
@@ -467,7 +522,11 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let screen = screen_of(&window);
         enter_dock(&window);
         let mut inner = state.lock();
-        inner.restore = inner.drag_restore.take().or(captured);
+        let restore = inner.drag_restore.take().or(captured);
+        if let Some(restore) = restore {
+            save_normal(app, restore);
+        }
+        inner.restore = restore.or_else(|| load_normal(app));
         inner.screen = screen;
         inner.pointer_inside = false;
         inner.generation += 1;
