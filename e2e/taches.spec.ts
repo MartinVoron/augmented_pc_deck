@@ -43,7 +43,7 @@ test.describe("Tuile des tâches", () => {
     );
   });
 
-  test("le mode focus masque les tâches terminées et coupe les notifications", async ({ page }) => {
+  test("le mode focus masque les tâches terminées", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
     await page.getByRole("switch", { name: "Mode focus" }).click();
