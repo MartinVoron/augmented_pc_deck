@@ -38,6 +38,8 @@ export interface TileSettings {
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
+  /** Adresses des flux d'une tuile Flux RSS. */
+  feeds?: string[];
 }
 
 /** Une page de tuiles (un onglet). */

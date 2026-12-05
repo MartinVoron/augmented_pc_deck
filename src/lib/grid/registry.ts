@@ -9,6 +9,7 @@ import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
 import { processesTile } from "../modules/processes/tile";
+import { rssTile } from "../modules/rss/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
 import { weatherTile } from "../modules/weather/tile";
@@ -26,6 +27,7 @@ export const TILES = {
   claude: claudeTile,
   clock: clockTile,
   weather: weatherTile,
+  rss: rssTile,
 } satisfies Record<string, TileDefinition>;
 
 /** Type de tuile : la clé d'une entrée du registre. */

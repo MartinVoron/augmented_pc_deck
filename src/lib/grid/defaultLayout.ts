@@ -31,6 +31,8 @@ export interface TileConfig {
   location?: Place;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
   metrics?: GraphMetric[];
+  /** Adresses des flux d'une tuile Flux RSS. */
+  feeds?: string[];
   /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
   color?: string;
 }
