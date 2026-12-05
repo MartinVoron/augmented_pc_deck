@@ -522,11 +522,17 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let screen = screen_of(&window);
         enter_dock(&window);
         let mut inner = state.lock();
-        let restore = inner.drag_restore.take().or(captured);
-        if let Some(restore) = restore {
-            save_normal(app, restore);
-        }
-        inner.restore = restore.or_else(|| load_normal(app));
+        // Au démarrage, la fenêtre peut déjà avoir la taille de l'encoche (ou une
+        // taille par défaut) : la taille retenue sur disque prime, et rien n'est écrit.
+        inner.restore = if fresh {
+            load_normal(app).or(captured)
+        } else {
+            let restore = inner.drag_restore.take().or(captured);
+            if let Some(restore) = restore {
+                save_normal(app, restore);
+            }
+            restore
+        };
         inner.screen = screen;
         inner.pointer_inside = false;
         inner.generation += 1;
