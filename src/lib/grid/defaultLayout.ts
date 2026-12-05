@@ -1,6 +1,7 @@
 import type { GraphMetric } from "../modules/graphs";
 import type { Shortcut } from "../modules/launcher";
 import type { TimerSettings } from "../modules/timers";
+import type { TrackedProject, Tracking } from "../modules/suivi";
 import type { PomodoroSettings } from "../modules/timers/pomodoro";
 import type { Todo } from "../modules/todos";
 import type { Place } from "../modules/weather";
@@ -25,6 +26,10 @@ export interface TileConfig {
   todos?: Todo[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Projets d'une tuile Temps par projet. */
+  projects?: TrackedProject[];
+  /** Projet suivi en ce moment, d'une tuile Temps par projet. */
+  tracking?: Tracking | null;
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
