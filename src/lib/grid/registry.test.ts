@@ -19,6 +19,7 @@ describe("registre des tuiles", () => {
       "launcher",
       "processes",
       "graphs",
+      "network",
       "timers",
       "todos",
       "music",
