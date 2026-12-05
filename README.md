@@ -44,6 +44,7 @@ personnalisée (largeur × hauteur, par exemple 3×2). Les tuiles disponibles :
 | **Tâches**               | Liste de choses à faire, avec ou sans les tâches terminées                          |
 | **Musique**              | Morceau en cours (Spotify, navigateur, VLC…), pochette, lecture et pause, morceau suivant ou précédent |
 | **Graphiques système**   | Courbes de la mémoire, du processeur, du GPU et du disque le plus chargé, sur le dernier historique |
+| **Réseau**   | Latence vers une adresse fixe, débits de réception et d'émission, sur la dernière minute |
 | **Horloge**              | Heure et date, secondes en option                                                   |
 | **Météo**                | Temps actuel et prévisions de la ville choisie (Open-Meteo, sans compte)            |
 | **GitHub**               | PR à relire, mes PR, issues assignées et notifications non lues                     |

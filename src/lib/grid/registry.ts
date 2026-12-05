@@ -8,6 +8,7 @@ import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
+import { networkTile } from "../modules/network/tile";
 import { processesTile } from "../modules/processes/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
@@ -18,6 +19,7 @@ export const TILES = {
   launcher: launcherTile,
   processes: processesTile,
   graphs: graphsTile,
+  network: networkTile,
   timers: timersTile,
   todos: todosTile,
   music: musicTile,
