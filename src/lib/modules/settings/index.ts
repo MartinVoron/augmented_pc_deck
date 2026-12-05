@@ -30,6 +30,8 @@ export interface TileSettings {
   pomodoro?: PomodoroSettings;
   /** Tâches d'une tuile de la liste de tâches. */
   todos?: Todo[];
+  /** Texte d'une tuile Bloc-notes. */
+  note?: string;
   /** Masque les tâches terminées. */
   hideDone?: boolean;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
