@@ -165,3 +165,23 @@ describe("dragToEdge", () => {
     expect(clicks).toBe(1);
   });
 });
+
+describe("coins", () => {
+  it("un point près de deux bords adjacents désigne le coin", () => {
+    expect(nearestEdge({ x: 5, y: 5 }, SCREEN, "left")).toBe("top-left");
+    expect(nearestEdge({ x: 1910, y: 1030 }, SCREEN, "top")).toBe("bottom-right");
+  });
+
+  it("un point près d'un seul bord désigne ce bord", () => {
+    expect(nearestEdge({ x: 960, y: 5 }, SCREEN, "left")).toBe("top");
+  });
+
+  it("un coin se place dans le coin de l'écran", () => {
+    const viewport = { width: 180, height: 32 };
+    expect(toScreen("bottom-right", { x: 0, y: 0 }, viewport, SCREEN)).toEqual({
+      x: 1740,
+      y: 1008,
+    });
+    expect(toScreen("top-left", { x: 0, y: 0 }, viewport, SCREEN)).toEqual({ x: 0, y: 0 });
+  });
+});

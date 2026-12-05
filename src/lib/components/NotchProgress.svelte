@@ -66,8 +66,8 @@
     pointer-events: none;
   }
 
-  .progress[data-edge="top"],
-  .progress[data-edge="bottom"] {
+  .progress:is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]),
+  .progress:is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) {
     inset: 0 calc(-1 * var(--ear));
     width: calc(100% + 2 * var(--ear));
     height: 100%;
