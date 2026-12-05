@@ -4,6 +4,7 @@
 import { claudeTile } from "../modules/claude/tile";
 import { clockTile } from "../modules/clock/tile";
 import { githubTile } from "../modules/github/tile";
+import { habitsTile } from "../modules/habits/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
@@ -20,6 +21,7 @@ export const TILES = {
   graphs: graphsTile,
   timers: timersTile,
   todos: todosTile,
+  habits: habitsTile,
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,

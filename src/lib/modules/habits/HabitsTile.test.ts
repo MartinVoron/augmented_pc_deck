@@ -1,0 +1,61 @@
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dayKey } from ".";
+import type { TileConfig } from "../../grid/defaultLayout";
+import type { FakeBackend } from "../../testing/fakeBackend";
+import { onePage, useFakeBackend } from "../../testing/vitest";
+import { loadSettings } from "../settings/state.svelte";
+import HabitsTile from "./HabitsTile.svelte";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+
+const today = dayKey();
+const tile: TileConfig = {
+  id: "habits-1",
+  kind: "habits",
+  title: "Habitudes",
+  size: "4x4",
+  habits: [
+    { id: "habitude-1", name: "Méditer", days: [] },
+    { id: "habitude-2", name: "Marcher", days: [today] },
+  ],
+};
+
+let backend: FakeBackend;
+
+function savedTile() {
+  return backend.config.layout.pages[0].tiles[0];
+}
+
+describe("HabitsTile", () => {
+  beforeEach(async () => {
+    backend = useFakeBackend({}, onePage([tile]));
+    await loadSettings();
+  });
+
+  it("affiche le compte du jour et la série", () => {
+    render(HabitsTile, { tile });
+    expect(screen.getByText("Aujourd'hui : 1 sur 2")).toBeTruthy();
+    expect(screen.getByTitle("Série en cours : 1 jour")).toBeTruthy();
+  });
+
+  it("coche une habitude pour aujourd'hui", async () => {
+    render(HabitsTile, { tile });
+    await fireEvent.click(screen.getByRole("checkbox", { name: "Faite aujourd'hui : Méditer" }));
+    expect(savedTile()?.habits?.[0].days).toEqual([today]);
+  });
+
+  it("ajoute une habitude", async () => {
+    render(HabitsTile, { tile });
+    const field = screen.getByRole("textbox", { name: "Nouvelle habitude" });
+    await fireEvent.input(field, { target: { value: "Lire" } });
+    await fireEvent.submit(field);
+    expect(savedTile()?.habits?.at(-1)).toEqual({ id: "habitude-3", name: "Lire", days: [] });
+  });
+
+  it("supprime une habitude", async () => {
+    render(HabitsTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Supprimer Méditer" }));
+    expect(savedTile()?.habits?.map((h) => h.id)).toEqual(["habitude-2"]);
+  });
+});
