@@ -809,6 +809,17 @@ fn leave_dock<R: Runtime>(
     match (restore, screen) {
         (Some(restore), _) => {
             let _ = window.set_size(restore.size);
+            // Sous Wayland, la fenêtre reste une encoche (layer shell) : sa taille
+            // demandée au bureau est celle de l'encoche, qu'il faut remplacer.
+            resize_layer(
+                window,
+                Rect {
+                    x: restore.position.x,
+                    y: restore.position.y,
+                    width: restore.size.width,
+                    height: restore.size.height,
+                },
+            );
             let _ = window.set_position(restore.position);
             if restore.maximized {
                 let _ = window.maximize();
