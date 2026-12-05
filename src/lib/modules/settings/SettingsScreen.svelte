@@ -59,13 +59,15 @@
       {/each}
     </nav>
 
-    <section aria-labelledby="section-title">
-      <h2 id="section-title">{section.label}</h2>
-      {#if settings.error}
-        <p class="error" role="alert">{settings.error}</p>
-      {/if}
+    <section aria-labelledby="section-title" class="pane">
+      <div class="page">
+        <h2 id="section-title">{section.label}</h2>
+        {#if settings.error}
+          <p class="error" role="alert">{settings.error}</p>
+        {/if}
 
-      <section.content />
+        <section.content />
+      </div>
     </section>
   </div>
 </div>
@@ -140,13 +142,17 @@
     color: var(--color-text);
   }
 
-  section {
+  /* Le défilement part du bord droit de la fenêtre ; le contenu reste limité en largeur. */
+  .pane {
     flex: 1;
     min-width: 0;
     min-height: 0;
+    overflow-y: auto;
+  }
+
+  .page {
     max-width: 40rem;
     padding: 1rem 1.5rem;
-    overflow-y: auto;
   }
 
   .close {
