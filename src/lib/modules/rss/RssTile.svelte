@@ -68,6 +68,12 @@
       <p class="hint">Aucun article pour le moment.</p>
     {:else}
       <ul use:fitItems={(n) => (hidden = n)}>
+        {#each failed as broken (broken.url)}
+          <li class="failed">
+            <span class="site">{broken.title}</span>
+            <span class="error">{broken.error}</span>
+          </li>
+        {/each}
         {#each rows as item (item.key)}
           <li>
             {#if isWebAddress(item.link)}
@@ -77,12 +83,6 @@
             {:else}
               <span class="headline">{@render line(item)}</span>
             {/if}
-          </li>
-        {/each}
-        {#each failed as broken (broken.url)}
-          <li class="failed">
-            <span class="site">{broken.title}</span>
-            <span class="error">{broken.error}</span>
           </li>
         {/each}
       </ul>
