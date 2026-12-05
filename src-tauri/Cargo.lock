@@ -248,6 +248,7 @@ dependencies = [
  "mpris",
  "open",
  "png",
+ "quick-xml",
  "reqwest",
  "serde",
  "serde_json",
