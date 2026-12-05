@@ -11,6 +11,11 @@
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
   import { pageToShow, sanitizePages } from "./lib/grid/layout";
+  import {
+    appliquerPresentation,
+    estRaccourciPresentation,
+    togglePresentation,
+  } from "./lib/presentation.svelte";
   import { applyWindowPreset, measureGrid } from "./lib/grid/windowGrid.svelte";
   import TitleBar from "./lib/components/TitleBar.svelte";
   import { getAppVersion } from "./lib/modules/app";
@@ -51,6 +56,13 @@
   $effect(() => watchDock());
   // Thème choisi dans les paramètres, clair ou sombre selon Windows si demandé.
   $effect(() => watchSystemScheme());
+  // Mode présentation : Ctrl+Maj+P floute les textes personnels (voir presentation.svelte.ts).
+  $effect(() => appliquerPresentation());
+  function onkeydown(event: KeyboardEvent) {
+    if (!estRaccourciPresentation(event)) return;
+    event.preventDefault();
+    togglePresentation();
+  }
 
   // Grille de la fenêtre normale : mesurée à chaque changement de taille, et
   // format choisi (Petit, Moyen, Grand) appliqué à la fenêtre.
@@ -89,6 +101,8 @@
     document.documentElement.toggleAttribute("data-docked", docked);
   });
 </script>
+
+<svelte:window {onkeydown} />
 
 {#if docked}
   <DockedView />

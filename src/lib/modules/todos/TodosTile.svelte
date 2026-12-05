@@ -95,6 +95,7 @@
           <input
             id="{tile.id}-edit"
             class="edit"
+            data-sensible
             aria-label="Texte de la tâche"
             bind:value={editText}
             onblur={finishEdit}
@@ -104,7 +105,7 @@
             }}
           />
         {:else}
-          <span class="text" role="presentation" ondblclick={() => startEdit(todo)}>
+          <span class="text" data-sensible role="presentation" ondblclick={() => startEdit(todo)}>
             {todo.text}
           </span>
           <span class="actions">
@@ -156,7 +157,12 @@
   {/if}
 
   <form onsubmit={add}>
-    <input bind:value={newText} placeholder="Nouvelle tâche…" aria-label="Nouvelle tâche" />
+    <input
+      bind:value={newText}
+      data-sensible
+      placeholder="Nouvelle tâche…"
+      aria-label="Nouvelle tâche"
+    />
     <button type="submit" class="icon" aria-label="Ajouter la tâche" disabled={!newText.trim()}>
       <Plus size={14} />
     </button>
