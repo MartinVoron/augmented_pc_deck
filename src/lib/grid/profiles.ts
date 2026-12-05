@@ -27,6 +27,14 @@ function otherProfiles(layout: LayoutSettings): ProfileSettings[] {
   );
 }
 
+/**
+ * Tuiles des autres profils : leurs identifiants sont réservés, pour qu'une tuile ajoutée
+ * au profil actif ne reprenne pas l'identifiant d'une tuile rangée (minuteurs…).
+ */
+export function otherProfileTiles(layout: LayoutSettings): { id: string }[] {
+  return otherProfiles(layout).flatMap((profile) => profile.pages.flatMap((page) => page.tiles));
+}
+
 /** Tous les profils, le profil actif en premier. */
 export function listProfiles(
   layout: LayoutSettings,

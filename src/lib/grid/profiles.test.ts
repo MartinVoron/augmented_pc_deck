@@ -5,6 +5,7 @@ import {
   cleanProfileName,
   createProfile,
   listProfiles,
+  otherProfileTiles,
   removeProfile,
   renameProfile,
   switchProfile,
@@ -85,6 +86,22 @@ describe("profils de disposition", () => {
 
     expect(listProfiles(next)).toEqual([{ id: "principal", name: "Principal", active: true }]);
     expect(next.pages.map((p) => p.id)).toEqual(["accueil"]);
+  });
+
+  it("supprime le profil actif parmi trois : le premier autre devient actif", () => {
+    const two = createProfile(single(), "Jeu");
+    const three = createProfile(two, "Travail");
+    const next = removeProfile(three, "profil-3");
+
+    expect(listProfiles(next).map((p) => p.name)).toEqual(["Principal", "Jeu"]);
+  });
+
+  it("réserve les identifiants de tuiles des autres profils", () => {
+    const layout = createProfile(single(), "Jeu");
+    const reserved = otherProfileTiles(layout).map((t) => t.id);
+
+    expect(reserved).toEqual(["clock-1"]);
+    expect(layout.pages[0].tiles[0].id).toBe("clock-2");
   });
 
   it("garde toujours au moins un profil", () => {
