@@ -1,0 +1,11 @@
+name: Tester la branche
+
+# Lance à la demande la CI Windows et Linux (ci.yml) sur la branche choisie, sans PR.
+on:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.sha }}
