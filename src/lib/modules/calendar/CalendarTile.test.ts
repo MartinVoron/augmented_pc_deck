@@ -102,6 +102,27 @@ describe("CalendarTile", () => {
     expect(screen.queryByText("Revue de la PR")).toBeNull();
   });
 
+  it("met en avant le prochain rendez-vous horaire, même après une journée entière", async () => {
+    backend.set("calendar_agenda", {
+      email: "moi@gmail.com",
+      events: [
+        {
+          id: "journee",
+          title: "Congés",
+          start: "2099-01-01",
+          end: "2099-01-02",
+          allDay: true,
+          url: "#",
+        },
+        ...agenda.events.slice(1),
+      ],
+    });
+    render(CalendarTile, { tile: tile("4x4") });
+
+    expect(await screen.findByText("Point d'équipe")).toBeTruthy();
+    expect(screen.queryByText("Congés")).toBeNull();
+  });
+
   it("indique qu'il n'y a plus rien à venir", async () => {
     backend.set("calendar_agenda", { email: "moi@gmail.com", events: [] });
     render(CalendarTile, { tile: tile("8x8") });

@@ -36,6 +36,8 @@
   let upcoming = $derived(
     agenda ? agenda.events.filter((event) => isUpcoming(event, feed.now)) : [],
   );
+  /** Le prochain rendez-vous horaire est mis en avant ; une journée entière seulement à défaut. */
+  let next = $derived(upcoming.find((event) => !event.allDay) ?? upcoming[0]);
 
   $effect(() => {
     void feed.updatedAt;
@@ -85,10 +87,10 @@
     {/if}
 
     {#if compact}
-      {#if upcoming[0]}
-        <button type="button" class="next" onclick={() => open(upcoming[0].url)}>
-          <span class="clock digits">{clock(upcoming[0])}</span>
-          <span class="title">{upcoming[0].title}</span>
+      {#if next}
+        <button type="button" class="next" onclick={() => open(next.url)}>
+          <span class="clock digits">{clock(next)}</span>
+          <span class="title">{next.title}</span>
         </button>
       {:else}
         <p class="hint">Plus de rendez-vous aujourd'hui.</p>

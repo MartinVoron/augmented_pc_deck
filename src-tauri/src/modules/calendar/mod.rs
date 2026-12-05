@@ -298,7 +298,7 @@ pub async fn calendar_disconnect(
     store.delete(TokenKind::Calendar)
 }
 
-/// Rendez-vous commençant entre `from` et `to` (dates RFC 3339, fournies par l'interface
+/// Rendez-vous qui chevauchent la période `from`–`to` (dates RFC 3339, fournies par l'interface
 /// qui connaît le fuseau horaire de l'utilisateur).
 #[tauri::command]
 pub async fn calendar_agenda(
