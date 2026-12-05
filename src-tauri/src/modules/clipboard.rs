@@ -16,6 +16,8 @@ use crate::error::{AppError, AppResult};
 
 /// Nombre maximal d'entrées gardées ; la plus ancienne part en premier.
 const MAX_ENTRIES: usize = 50;
+/// Taille maximale d'une entrée, en caractères : au-delà, le texte est tronqué.
+const MAX_ENTRY_CHARS: usize = 10_000;
 /// Intervalle de lecture du presse-papiers.
 const WATCH_INTERVAL: Duration = Duration::from_millis(800);
 
@@ -35,19 +37,14 @@ pub struct ClipboardState {
 }
 
 /// Ajoute `text` en tête de l'historique. Un texte vide ou identique à l'entrée la plus
-/// récente est ignoré ; l'historique ne dépasse jamais `MAX_ENTRIES`.
-/// Renvoie `true` si l'historique a changé.
+/// récente est ignoré ; un texte trop long est tronqué à `MAX_ENTRY_CHARS` caractères.
+/// L'historique ne dépasse jamais `MAX_ENTRIES`. Renvoie `true` si l'historique a changé.
 pub fn push(entries: &mut Vec<ClipEntry>, text: &str, copied_at: u64) -> bool {
+    let text: String = text.chars().take(MAX_ENTRY_CHARS).collect();
     if text.trim().is_empty() || entries.first().is_some_and(|e| e.text == text) {
         return false;
     }
-    entries.insert(
-        0,
-        ClipEntry {
-            text: text.to_string(),
-            copied_at,
-        },
-    );
+    entries.insert(0, ClipEntry { text, copied_at });
     entries.truncate(MAX_ENTRIES);
     true
 }
@@ -136,6 +133,14 @@ mod tests {
         push(&mut h, "b", 2);
         assert!(push(&mut h, "a", 3));
         assert_eq!(h.len(), 3);
+    }
+
+    #[test]
+    fn push_tronque_un_texte_trop_long() {
+        let mut h = Vec::new();
+        let long = "a".repeat(MAX_ENTRY_CHARS + 500);
+        push(&mut h, &long, 1);
+        assert_eq!(h[0].text.chars().count(), MAX_ENTRY_CHARS);
     }
 
     #[test]
