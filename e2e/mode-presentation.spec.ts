@@ -16,6 +16,12 @@ for (const theme of ["glass", "dark", "light"]) {
       await expect
         .poll(() => sensible.evaluate((el) => getComputedStyle(el).filter))
         .toContain("blur");
+      // Tous les éléments marqués sont floutés, pas seulement le premier.
+      const filtres = await page
+        .locator("[data-sensible]")
+        .evaluateAll((els) => els.map((el) => getComputedStyle(el).filter));
+      expect(filtres.length).toBeGreaterThan(0);
+      for (const filtre of filtres) expect(filtre).toContain("blur");
 
       await page.keyboard.press("Control+Shift+P");
       await expect(page.locator("html")).not.toHaveAttribute("data-presentation", /.*/);
