@@ -5,6 +5,7 @@
 import type { Config } from "../src/lib/modules/settings";
 import { defaultConfig } from "../src/lib/testing/fakeBackend";
 import { expect, test } from "./fixtures";
+import { emitTauriEvent, tauriCalls } from "./tauri-mock";
 
 const DESKTOP = { light: "#e9e9ee", dark: "#1c1c22" } as const;
 
@@ -40,3 +41,36 @@ for (const theme of ["light", "dark"] as const) {
     });
   });
 }
+
+test.describe("Encoche en coin : survol", () => {
+  const docked: Config = defaultConfig();
+  docked.window.dock = "bottom-left";
+
+  test.use({
+    tauri: {
+      settings_get: docked,
+      dock_status: { edge: "bottom-left", expanded: false, refused: false },
+    },
+  });
+
+  test("s'ouvre au survol, dans le coin", async ({ page }) => {
+    await page.goto("/");
+    const dock = page.locator(".dock");
+    await expect(dock).toHaveAttribute("data-edge", "bottom-left");
+    await expect(dock).not.toHaveAttribute("data-expanded");
+
+    await dock.hover();
+    await expect
+      .poll(async () => (await tauriCalls(page, "dock_pointer")).at(-1)?.args)
+      .toMatchObject({ inside: true });
+
+    // Le Rust ouvre le panneau et prévient l'interface.
+    await emitTauriEvent(page, "dock-state", {
+      edge: "bottom-left",
+      expanded: true,
+      refused: false,
+    });
+    await expect(dock).toHaveAttribute("data-expanded", "true");
+    await expect(page.locator(".panel")).toHaveAttribute("aria-hidden", "false");
+  });
+});
