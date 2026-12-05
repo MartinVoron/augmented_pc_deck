@@ -16,7 +16,7 @@ use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, github, graphs, launcher, settings, weather};
+use modules::{app, github, graphs, launcher, scripts, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -75,6 +75,7 @@ pub fn run() {
             launcher::launcher_launch,
             launcher::launcher_icon,
             launcher::launcher_read_image,
+            scripts::scripts_run,
             processes::processes_usage,
             processes::processes_list,
             processes::processes_kill,
