@@ -3,6 +3,7 @@
 // L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
 import { claudeTile } from "../modules/claude/tile";
 import { clockTile } from "../modules/clock/tile";
+import { fenetresTile } from "../modules/fenetres/tile";
 import { githubTile } from "../modules/github/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
@@ -17,6 +18,7 @@ import type { TileDefinition } from "./tileDefinition";
 export const TILES = {
   launcher: launcherTile,
   processes: processesTile,
+  fenetres: fenetresTile,
   graphs: graphsTile,
   timers: timersTile,
   todos: todosTile,

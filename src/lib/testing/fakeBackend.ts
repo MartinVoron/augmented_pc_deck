@@ -229,6 +229,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     appearance_preset_read: "{}",
     appearance_preset_write: undefined,
     processes_kill: undefined,
+    fenetres_snap: undefined,
     timers_start: ({ name, durationMs }) => ({
       name,
       status: "running",
