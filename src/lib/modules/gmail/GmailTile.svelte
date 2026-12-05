@@ -95,12 +95,12 @@
             <li>
               <button type="button" class="message" onclick={() => open(message.url)}>
                 <span class="line">
-                  <span class="from">{message.from}</span>
+                  <span class="from" data-sensible>{message.from}</span>
                   <span class="time">{timeAgo(message.receivedAt, feed.now)}</span>
                 </span>
-                <span class="subject">{message.subject}</span>
+                <span class="subject" data-sensible>{message.subject}</span>
                 {#if look === "2x2" && message.snippet}
-                  <span class="snippet">{message.snippet}</span>
+                  <span class="snippet" data-sensible>{message.snippet}</span>
                 {/if}
               </button>
             </li>

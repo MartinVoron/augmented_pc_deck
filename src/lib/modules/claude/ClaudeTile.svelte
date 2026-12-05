@@ -131,10 +131,10 @@
             </span>
             <span class="text">
               <span class="line">
-                <span class="project">{event.project}</span>
+                <span class="project" data-sensible>{event.project}</span>
                 <span class="time">{received(event.receivedAt)}</span>
               </span>
-              <span class="message">{event.message}</span>
+              <span class="message" data-sensible>{event.message}</span>
             </span>
           </li>
         {/each}

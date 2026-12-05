@@ -104,7 +104,7 @@
             }}
           />
         {:else}
-          <span class="text" role="presentation" ondblclick={() => startEdit(todo)}>
+          <span class="text" data-sensible role="presentation" ondblclick={() => startEdit(todo)}>
             {todo.text}
           </span>
           <span class="actions">
