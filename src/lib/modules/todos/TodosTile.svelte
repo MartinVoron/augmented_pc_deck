@@ -10,6 +10,7 @@
   import { fitItems } from "../../actions/fitItems";
   import HiddenCount from "../../components/HiddenCount.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { settings } from "../settings/state.svelte";
   import { updateTodos, updateTodosTile } from "./state";
 
   let { tile }: { tile: TileConfig } = $props();
@@ -17,8 +18,10 @@
   let hidden = $state(0);
 
   let todos = $derived(tile.todos ?? []);
+  /** En mode focus, seules les tâches à faire restent visibles. */
   let hideDone = $derived(tile.hideDone ?? false);
-  let visible = $derived(hideDone ? todos.filter((t) => !t.done) : todos);
+  let focus = $derived(settings.config?.general?.focusMode ?? false);
+  let visible = $derived(hideDone || focus ? todos.filter((t) => !t.done) : todos);
   let doneCount = $derived(todos.filter((t) => t.done).length);
 
   let newText = $state("");

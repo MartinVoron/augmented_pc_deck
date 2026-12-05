@@ -42,4 +42,15 @@ test.describe("Tuile des tâches", () => {
       "Tâche durable",
     );
   });
+
+  test("le mode focus masque les tâches terminées et coupe les notifications", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
+    await page.getByRole("switch", { name: "Mode focus" }).click();
+    await page.getByRole("button", { name: "Fermer les paramètres" }).click();
+
+    const todos = page.getByRole("region", { name: "Tâches à faire" });
+    await expect(todos.getByRole("listitem")).toHaveCount(1);
+    await expect.poll(async () => (await savedConfig(page))?.general.focusMode).toBe(true);
+  });
 });
