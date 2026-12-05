@@ -27,6 +27,8 @@
   const LATENCY_REFRESH_MS = 5000;
   /** Nombre de mesures gardées pour chaque courbe (une par seconde). */
   const CAPACITY = 60;
+  /** La latence n'est mesurée que toutes les 5 secondes : 12 points couvrent une minute. */
+  const LATENCY_CAPACITY = 12;
   /** Adresse mesurée, affichée dans l'infobulle. */
   const TARGET = "1.1.1.1 (port 443)";
 
@@ -70,7 +72,8 @@
       try {
         latency = await getLatency();
         latencyKnown = true;
-        if (latency !== null) latencyHistory = [...latencyHistory, latency].slice(-CAPACITY);
+        if (latency !== null)
+          latencyHistory = [...latencyHistory, latency].slice(-LATENCY_CAPACITY);
       } catch (e) {
         error = (e as Error).message;
       }
