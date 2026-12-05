@@ -3,6 +3,7 @@
 // (un test le vérifie). `call` n'accepte que ces noms, avec ces arguments.
 import type { DockStatus } from "./dock";
 import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
+import type { ClipEntry } from "./modules/clipboard";
 import type { GithubAccount, GithubActivity } from "./modules/github";
 import type { GmailAccount, Inbox } from "./modules/gmail";
 import type { MusicAction, NowPlaying } from "./modules/music";
@@ -65,6 +66,9 @@ export const COMMANDS = {
 
   music_now_playing: command<None, NowPlaying | null>(),
   music_control: command<{ action: MusicAction }, void>(),
+
+  clipboard_history: command<None, ClipEntry[]>(),
+  clipboard_copy: command<{ text: string }, void>(),
 
   weather_forecast: command<{ latitude: number; longitude: number }, Forecast>(),
   weather_search: command<{ name: string }, Place[]>(),
