@@ -60,6 +60,8 @@ export interface Config {
     /** Langue de l'interface (`fr` uniquement pour l'instant). */
     language: string;
     notificationsEnabled: boolean;
+    /** Mode focus : aucune notification, et seules les tâches à faire restent visibles. */
+    focusMode?: boolean;
   };
   window: {
     /** Fenêtre toujours au-dessus des autres. */
