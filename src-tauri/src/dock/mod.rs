@@ -311,6 +311,8 @@ struct SavedRestore {
     y: i32,
     width: u32,
     height: u32,
+    #[serde(default)]
+    maximized: bool,
 }
 
 fn normal_path<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
@@ -330,6 +332,7 @@ fn save_normal<R: Runtime>(app: &AppHandle<R>, restore: Restore) {
         y: restore.position.y,
         width: restore.size.width,
         height: restore.size.height,
+        maximized: restore.maximized,
     };
     let written = serde_json::to_vec(&saved)
         .map_err(|e| e.to_string())
@@ -346,7 +349,7 @@ fn load_normal<R: Runtime>(app: &AppHandle<R>) -> Option<Restore> {
     Some(Restore {
         position: PhysicalPosition::new(saved.x, saved.y),
         size: PhysicalSize::new(saved.width, saved.height),
-        maximized: false,
+        maximized: saved.maximized,
     })
 }
 
