@@ -88,16 +88,6 @@ export function earFor(edge: DockEdge, size: Size): number {
 type Point = [number, number];
 
 /**
- * Contour de l'encoche, oreilles comprises, en un seul tracé SVG fermé.
- *
- * `size` est la taille de l'encoche sans ses oreilles (celle de `.island`) ; le
- * tracé occupe une boîte allongée de `earFor(edge, size)` de chaque côté le long
- * du bord, avec l'origine en haut à gauche de cette boîte. Il part du bord de
- * l'écran, descend par une épaule évasée, longe le fond entre deux coins arrondis
- * et remonte par l'autre épaule : un contour continu, sans cassure, que l'on peut
- * aussi suivre d'un trait.
- */
-/**
  * Contour de l'encoche dans un coin : deux côtés droits suivent les bords de l'écran,
  * l'angle extérieur (dans le coin) est arrondi, et les deux angles intérieurs sont
  * adoucis. Tracé dans le repère du coin haut-gauche, puis mis en miroir.
@@ -126,6 +116,16 @@ function cornerPath(edge: DockEdge, size: Size): string {
   ].join(" ");
 }
 
+/**
+ * Contour de l'encoche, oreilles comprises, en un seul tracé SVG fermé.
+ *
+ * `size` est la taille de l'encoche sans ses oreilles (celle de `.island`) ; le
+ * tracé occupe une boîte allongée de `earFor(edge, size)` de chaque côté le long
+ * du bord, avec l'origine en haut à gauche de cette boîte. Il part du bord de
+ * l'écran, descend par une épaule évasée, longe le fond entre deux coins arrondis
+ * et remonte par l'autre épaule : un contour continu, sans cassure, que l'on peut
+ * aussi suivre d'un trait.
+ */
 export function notchPath(edge: DockEdge, size: Size): string {
   if (edge.includes("-")) return cornerPath(edge, size);
   const vertical = isVertical(edge);
