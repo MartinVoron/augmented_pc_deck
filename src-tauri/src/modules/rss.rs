@@ -6,11 +6,15 @@
 use quick_xml::escape::unescape;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::{Reader, XmlVersion};
+use std::sync::OnceLock;
+use std::time::Duration;
+
+use reqwest::redirect::Policy;
 use serde::Serialize;
 use tokio::task::JoinSet;
 
 use crate::error::{AppError, AppResult};
-use crate::http::{client, network_error};
+use crate::http::network_error;
 
 /// Nombre de flux lus à la fois pour une tuile.
 const MAX_FEEDS: usize = 10;
@@ -20,6 +24,34 @@ const MAX_ITEMS: usize = 10;
 
 /// Taille maximale d'un flux, en octets : au-delà, on renonce.
 const MAX_BYTES: usize = 2 * 1024 * 1024;
+
+/// Redirections suivies au plus pour un flux.
+const MAX_REDIRECTS: usize = 5;
+
+/// Délai maximal d'un flux : la tuile affiche une erreur plutôt que d'attendre.
+const TIMEOUT: Duration = Duration::from_secs(15);
+
+/// Client dédié aux flux : il ne suit que des redirections vers https, sinon la règle
+/// « https seulement » serait contournée. Le client partagé de `http.rs` n'a pas cette limite.
+fn feed_client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .user_agent(concat!("augmented-pc-deck/", env!("CARGO_PKG_VERSION")))
+            .timeout(TIMEOUT)
+            .redirect(Policy::custom(|attempt| {
+                if attempt.previous().len() >= MAX_REDIRECTS {
+                    attempt.error("trop de redirections")
+                } else if attempt.url().scheme() != "https" {
+                    attempt.error("redirection vers une adresse non https")
+                } else {
+                    attempt.follow()
+                }
+            }))
+            .build()
+            .expect("impossible de préparer le client des flux")
+    })
+}
 
 /// Un article d'un flux.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -81,7 +113,7 @@ async fn fetch(url: &str) -> AppResult<Feed> {
         .ok()
         .filter(|u| u.scheme() == "https")
         .ok_or_else(|| AppError::InvalidInput(format!("adresse refusée : {url}")))?;
-    let response = client()
+    let response = feed_client()
         .get(parsed)
         .send()
         .await
@@ -92,6 +124,12 @@ async fn fetch(url: &str) -> AppResult<Feed> {
             "le site répond {}",
             status.as_u16()
         )));
+    }
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_BYTES as u64)
+    {
+        return Err(AppError::Other("le flux est trop volumineux".into()));
     }
     let body = response
         .bytes()
