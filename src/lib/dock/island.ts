@@ -97,7 +97,37 @@ type Point = [number, number];
  * et remonte par l'autre épaule : un contour continu, sans cassure, que l'on peut
  * aussi suivre d'un trait.
  */
+/**
+ * Contour de l'encoche dans un coin : deux côtés droits suivent les bords de l'écran,
+ * l'angle extérieur (dans le coin) est arrondi, et les deux angles intérieurs sont
+ * adoucis. Tracé dans le repère du coin haut-gauche, puis mis en miroir.
+ */
+function cornerPath(edge: DockEdge, size: Size): string {
+  const W = size.width;
+  const H = size.height;
+  const R = Math.min(H * 0.6, 24);
+  const r = Math.min(H * 0.4, 12);
+  const top = edge === "top-left" || edge === "top-right";
+  const left = edge === "top-left" || edge === "bottom-left";
+  const fx = (x: number): number => (left ? x : W - x);
+  const fy = (y: number): number => (top ? y : H - y);
+  const p = (x: number, y: number): string => `${round(fx(x))} ${round(fy(y))}`;
+  return [
+    `M ${p(0, H - r)}`,
+    `L ${p(0, R)}`,
+    `Q ${p(0, 0)} ${p(R, 0)}`,
+    `L ${p(W - r, 0)}`,
+    `Q ${p(W, 0)} ${p(W, r)}`,
+    `L ${p(W, H - r)}`,
+    `Q ${p(W, H)} ${p(W - r, H)}`,
+    `L ${p(r, H)}`,
+    `Q ${p(0, H)} ${p(0, H - r)}`,
+    "Z",
+  ].join(" ");
+}
+
 export function notchPath(edge: DockEdge, size: Size): string {
+  if (edge.includes("-")) return cornerPath(edge, size);
   const vertical = isVertical(edge);
   const depth = vertical ? size.width : size.height;
   const inner = vertical ? size.height : size.width;
