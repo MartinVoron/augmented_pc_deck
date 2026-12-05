@@ -34,8 +34,8 @@ pub struct Env<'a> {
     pub gdk_backend: Option<&'a str>,
     /// `XDG_CURRENT_DESKTOP`, par exemple `COSMIC` ou `ubuntu:GNOME`.
     pub desktop: Option<&'a str>,
-    /// `libgtk-layer-shell` est installée et le layer shell demandé
-    /// (`AUGMENTED_PC_DECK_LAYER_SHELL=1`, encore expérimental).
+    /// `libgtk-layer-shell` est installée et le layer shell demandé (par défaut,
+    /// sauf `AUGMENTED_PC_DECK_LAYER_SHELL=0`).
     pub layer_shell: bool,
 }
 
