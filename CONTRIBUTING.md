@@ -115,10 +115,10 @@ Conseils :
    La CI « CI » compile et teste l'application sous Windows et sous Linux. Si la PR ne
    touche que la documentation (fichiers `.md`, images de `docs/`, `.claude/`, `.githooks/`),
    les vérifications « Windows » et « Linux » passent au vert tout de suite, sans compiler.
-4. Relecture automatique : quand la PR est prête, lui ajouter l'étiquette `ready-for-review`.
-   Le workflow « Relecture » fait relire la PR par Claude selon
-   [.github/reviewer/review.md](.github/reviewer/review.md). Un nouveau commit retire
-   l'étiquette : la remettre pour relancer la relecture.
+4. Relecture automatique : dès que la CI d'une PR passe au vert, le workflow « Relecture »
+   fait relire la PR par Claude selon [.github/reviewer/review.md](.github/reviewer/review.md).
+   Pas de brouillon, de branche `version/…` ni de fork. L'étiquette `ready-for-review` lance
+   aussi une relecture. Un nouveau commit retire l'étiquette : la remettre pour relancer.
 5. Fusion en **Squash and merge** uniquement, puis suppression de la branche.
 
 Interdits :
