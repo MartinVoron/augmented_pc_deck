@@ -67,7 +67,7 @@
         <span>{inbox.unread > 1 ? "non lus" : "non lu"}</span>
       </button>
       {#if !compact}
-        <span class="email" title={inbox.email}>{inbox.email}</span>
+        <span class="email" data-sensible title={inbox.email}>{inbox.email}</span>
       {/if}
       <!-- Toujours là : dans une tuile étroite, il passe dans le coin. -->
       <button
