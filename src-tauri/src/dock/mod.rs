@@ -314,7 +314,10 @@ struct SavedRestore {
 }
 
 fn normal_path<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|dir| dir.join(NORMAL_FILE))
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|dir| dir.join(NORMAL_FILE))
 }
 
 /// Retient la fenêtre normale sur disque (échec : signalé, sans conséquence).
