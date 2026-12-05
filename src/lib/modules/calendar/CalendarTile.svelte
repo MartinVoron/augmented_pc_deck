@@ -99,12 +99,12 @@
       <p class="hint">Plus de rendez-vous aujourd'hui.</p>
     {:else}
       <ul use:fitItems={(n) => (hidden = n)}>
-        {#each upcoming as event, index (event.id)}
+        {#each upcoming as event (event.id)}
           <li>
             <button
               type="button"
               class="event"
-              class:next={index === 0}
+              class:next={event.id === next?.id}
               onclick={() => open(event.url)}
             >
               <span class="clock digits">{clock(event)}</span>

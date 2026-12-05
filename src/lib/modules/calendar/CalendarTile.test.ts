@@ -123,6 +123,28 @@ describe("CalendarTile", () => {
     expect(screen.queryByText("Congés")).toBeNull();
   });
 
+  it("met aussi en avant le prochain rendez-vous horaire dans la liste", async () => {
+    backend.set("calendar_agenda", {
+      email: "moi@gmail.com",
+      events: [
+        {
+          id: "journee",
+          title: "Congés",
+          start: "2099-01-01",
+          end: "2099-01-02",
+          allDay: true,
+          url: "#",
+        },
+        ...agenda.events.slice(1),
+      ],
+    });
+    render(CalendarTile, { tile: tile("8x8") });
+
+    const next = await screen.findByRole("button", { name: /Point d'équipe/ });
+    expect(next.classList.contains("next")).toBe(true);
+    expect(screen.getByRole("button", { name: /Congés/ }).classList.contains("next")).toBe(false);
+  });
+
   it("indique qu'il n'y a plus rien à venir", async () => {
     backend.set("calendar_agenda", { email: "moi@gmail.com", events: [] });
     render(CalendarTile, { tile: tile("8x8") });
