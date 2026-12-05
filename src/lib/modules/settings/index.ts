@@ -53,6 +53,23 @@ export interface PageSettings {
   tiles: TileSettings[];
 }
 
+/** Un profil de disposition enregistré : un jeu de pages, hors du profil actif. */
+export interface ProfileSettings {
+  id: string;
+  name: string;
+  pages: PageSettings[];
+}
+
+/** Disposition : les pages du profil actif, puis les autres profils (voir `src/lib/grid/profiles.ts`). */
+export interface LayoutSettings {
+  /** Pages de tuiles du profil actif, dans l'ordre des onglets. */
+  pages: PageSettings[];
+  /** Profil actif (« Principal » si absent). */
+  profile?: { id: string; name: string };
+  /** Les autres profils de disposition (aucun si absent). */
+  profiles?: ProfileSettings[];
+}
+
 /** Configuration complète de l'application (fichier `config.json`). */
 export interface Config {
   version: number;
@@ -85,10 +102,7 @@ export interface Config {
     /** Raccourci global qui ouvre ou replie l'encoche (vide : aucun ; absent : par défaut). */
     toggleShortcut?: string;
   };
-  layout: {
-    /** Pages de tuiles, dans l'ordre des onglets. */
-    pages: PageSettings[];
-  };
+  layout: LayoutSettings;
   /** Réglages du module GitHub (absents d'une ancienne configuration). */
   github?: {
     /** Intervalle de rafraîchissement de l'activité, en minutes. */
