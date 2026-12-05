@@ -21,6 +21,7 @@ describe("registre des tuiles", () => {
       "graphs",
       "timers",
       "todos",
+      "habits",
       "music",
       "github",
       "gmail",

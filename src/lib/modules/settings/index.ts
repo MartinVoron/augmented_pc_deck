@@ -7,6 +7,7 @@ import type { GridShape, SizePreset } from "../../grid/sizes";
 import type { TileSize } from "../../grid/types";
 import { call } from "../../tauri";
 import type { GraphMetric } from "../graphs";
+import type { Habit } from "../habits";
 import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
@@ -30,6 +31,8 @@ export interface TileSettings {
   pomodoro?: PomodoroSettings;
   /** Tâches d'une tuile de la liste de tâches. */
   todos?: Todo[];
+  /** Habitudes d'une tuile Habitudes. */
+  habits?: Habit[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
