@@ -53,6 +53,15 @@ describe("HabitsTile", () => {
     expect(savedTile()?.habits?.at(-1)).toEqual({ id: "habitude-3", name: "Lire", days: [] });
   });
 
+  it("renomme une habitude au crayon", async () => {
+    render(HabitsTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Méditer" }));
+    const input = screen.getByRole("textbox", { name: "Nom de l'habitude" });
+    await fireEvent.input(input, { target: { value: "Méditer 10 min" } });
+    await fireEvent.keyDown(input, { key: "Enter" });
+    expect(savedTile()?.habits?.[0].name).toBe("Méditer 10 min");
+  });
+
   it("supprime une habitude", async () => {
     render(HabitsTile, { tile });
     await fireEvent.click(screen.getByRole("button", { name: "Supprimer Méditer" }));
