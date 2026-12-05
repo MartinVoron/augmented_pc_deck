@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import { tick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dayKey } from ".";
 import type { TileConfig } from "../../grid/defaultLayout";
@@ -31,6 +32,22 @@ describe("HabitsTile", () => {
   beforeEach(async () => {
     backend = useFakeBackend({}, onePage([tile]));
     await loadSettings();
+  });
+
+  it("passe au jour suivant sans recharger la tuile", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 5, 23, 59, 30));
+    render(HabitsTile, {
+      tile: { ...tile, habits: [{ id: "h1", name: "Lire", days: ["2026-12-05"] }] },
+    });
+    expect(screen.getByText("Aujourd'hui : 1 sur 1")).toBeTruthy();
+
+    vi.setSystemTime(new Date(2026, 11, 6, 0, 0, 30));
+    vi.advanceTimersByTime(60_000);
+    await tick();
+
+    expect(screen.getByText("Aujourd'hui : 0 sur 1")).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it("affiche le compte du jour et la série", () => {

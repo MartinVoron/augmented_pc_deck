@@ -269,8 +269,8 @@ La première compilation Rust prend quelques minutes, les suivantes sont bien pl
 
 Chaque fonctionnalité a sa place, côté Rust et côté interface, avec le même nom anglais :
 `launcher` (raccourcis), `processes` (processus), `timers` (minuteurs), `todos` (tâches),
-`habits` (habitudes), `music` (musique), `clock` (horloge), `weather` (météo), `github`, `gmail`, `claude` et
-`settings` (paramètres).
+`habits` (habitudes), `music` (musique), `clock` (horloge), `weather` (météo), `github`,
+`gmail`, `claude` et `settings` (paramètres).
 
 ```
 src/
