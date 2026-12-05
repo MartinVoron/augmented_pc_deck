@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { Flame, Pencil, Plus, Trash2 } from "@lucide/svelte";
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { addHabit, dayKey, removeHabit, renameHabit, streak, toggleHabit } from ".";
   import { fitItems } from "../../actions/fitItems";
   import HiddenCount from "../../components/HiddenCount.svelte";
@@ -17,7 +17,13 @@
   let hidden = $state(0);
 
   let habits = $derived(tile.habits ?? []);
-  let today = dayKey();
+  /** Jour courant : il se met à jour toutes les minutes, même si le tableau de bord reste ouvert. */
+  let today = $state(dayKey());
+
+  onMount(() => {
+    const timer = setInterval(() => (today = dayKey()), 60_000);
+    return () => clearInterval(timer);
+  });
   let doneCount = $derived(habits.filter((h) => h.days.includes(today)).length);
 
   let newName = $state("");
