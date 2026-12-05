@@ -50,6 +50,8 @@ export const COMMANDS = {
   launcher_icon: command<{ target: string }, string | null>(),
   launcher_read_image: command<{ path: string }, string>(),
 
+  scripts_run: command<{ program: string; args: string }, void>(),
+
   processes_usage: command<None, Usage>(),
   processes_list: command<None, ProcessInfo[]>(),
   processes_kill: command<{ pid: number; name: string }, void>(),

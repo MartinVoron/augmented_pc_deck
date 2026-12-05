@@ -125,7 +125,12 @@ fn is_executable_file(path: &Path) -> bool {
 }
 
 /// Lance un programme avec ses arguments, depuis `dir` s'il est donné.
-fn spawn(target: &str, program: &Path, args: Vec<String>, dir: Option<&Path>) -> AppResult<()> {
+pub(crate) fn spawn(
+    target: &str,
+    program: &Path,
+    args: Vec<String>,
+    dir: Option<&Path>,
+) -> AppResult<()> {
     let mut command = Command::new(program);
     command.args(args);
     if let Some(dir) = dir.filter(|d| !d.as_os_str().is_empty()) {
@@ -146,7 +151,7 @@ fn spawn(target: &str, program: &Path, args: Vec<String>, dir: Option<&Path>) ->
 }
 
 /// Traduit une erreur de lancement en message clair.
-fn launch_error(target: &str, error: std::io::Error) -> AppError {
+pub(crate) fn launch_error(target: &str, error: std::io::Error) -> AppError {
     match error.kind() {
         std::io::ErrorKind::NotFound => AppError::NotFound(format!("« {target} »")),
         std::io::ErrorKind::PermissionDenied => {
