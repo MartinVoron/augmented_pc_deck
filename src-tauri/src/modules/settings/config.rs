@@ -499,6 +499,22 @@ mod tests {
     }
 
     #[test]
+    fn a_corner_is_read_written_and_remembered_as_the_last_dock() {
+        let config = parse(r#"{ "version": 3, "window": { "dock": "top-right" } }"#).unwrap();
+        assert_eq!(config.window.dock, DockEdge::TopRight);
+        assert!(serde_json::to_string(&config)
+            .unwrap()
+            .contains(r#""dock":"top-right""#));
+
+        let mut config = config;
+        config.window.dock = DockEdge::None;
+        config.window.last_dock = DockEdge::Left;
+        config.window.dock = DockEdge::BottomLeft;
+        config.window.remember_dock();
+        assert_eq!(config.window.last_dock, DockEdge::BottomLeft);
+    }
+
+    #[test]
     fn window_dock_reads_and_falls_back_to_a_normal_window() {
         let config =
             parse(r#"{ "version": 3, "window": { "dock": "left", "notchStyle": "black" } }"#)
