@@ -36,7 +36,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.setContent(
         `<!doctype html><html><body style="margin:0;width:1280px;height:720px;position:relative;overflow:hidden;background:${DESKTOP[theme]}"><img src="${src}" style="position:absolute;top:0;right:0;width:${box?.width ?? 0}px;height:${box?.height ?? 0}px"></body></html>`,
       );
-      await page.screenshot({ path: `/mnt/project-files/encoche-coin/encoche-coin-${theme}.png` });
+      await page.screenshot({ path: `test-results/encoche-coin-${theme}.png` });
     });
   });
 }
