@@ -522,11 +522,25 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let screen = screen_of(&window);
         enter_dock(&window);
         let mut inner = state.lock();
-        let restore = inner.drag_restore.take().or(captured);
-        if let Some(restore) = restore {
-            save_normal(app, restore);
-        }
-        inner.restore = restore.or_else(|| load_normal(app));
+        // Au démarrage, la fenêtre peut déjà avoir la taille de l'encoche (ou une
+        // taille par défaut) : la taille retenue sur disque prime, et rien n'est écrit.
+        inner.restore = if fresh {
+            match load_normal(app) {
+                Some(saved) => Some(saved),
+                None => {
+                    if let Some(restore) = captured {
+                        save_normal(app, restore);
+                    }
+                    captured
+                }
+            }
+        } else {
+            let restore = inner.drag_restore.take().or(captured);
+            if let Some(restore) = restore {
+                save_normal(app, restore);
+            }
+            restore
+        };
         inner.screen = screen;
         inner.pointer_inside = false;
         inner.generation += 1;
@@ -803,6 +817,17 @@ fn leave_dock<R: Runtime>(
     match (restore, screen) {
         (Some(restore), _) => {
             let _ = window.set_size(restore.size);
+            // Sous Wayland, la fenêtre reste une encoche (layer shell) : sa taille
+            // demandée au bureau est celle de l'encoche, qu'il faut remplacer.
+            resize_layer(
+                window,
+                Rect {
+                    x: restore.position.x,
+                    y: restore.position.y,
+                    width: restore.size.width,
+                    height: restore.size.height,
+                },
+            );
             let _ = window.set_position(restore.position);
             if restore.maximized {
                 let _ = window.maximize();
