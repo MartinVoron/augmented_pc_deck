@@ -28,9 +28,30 @@ test.use({
     calendar_agenda: {
       email: "moi@example.com",
       events: [
-        { id: "passe", title: "Réunion finie", start: at(-120), end: at(-60), allDay: false, url: "#" },
-        { id: "suivant", title: "Point d'équipe", start: at(30), end: at(60), allDay: false, url: "#" },
-        { id: "journee", title: "Congés", start: "2026-12-05", end: "2026-12-06", allDay: true, url: "#" },
+        {
+          id: "passe",
+          title: "Réunion finie",
+          start: at(-120),
+          end: at(-60),
+          allDay: false,
+          url: "#",
+        },
+        {
+          id: "suivant",
+          title: "Point d'équipe",
+          start: at(30),
+          end: at(60),
+          allDay: false,
+          url: "#",
+        },
+        {
+          id: "journee",
+          title: "Congés",
+          start: "2026-12-05",
+          end: "2026-12-06",
+          allDay: true,
+          url: "#",
+        },
       ],
     },
   },
