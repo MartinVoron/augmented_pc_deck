@@ -190,10 +190,10 @@ par le trousseau du bureau. Pour l'encoche :
   `augmented-pc-deck --toggle-notch` ; la commande exacte est affichée dans les paramètres.
 - **Si le bureau refuse de placer l'encoche** contre le bord (COSMIC, Weston…), la fenêtre
   revient d'elle-même en mode normal, avec un message.
-- **Essai expérimental** pour COSMIC, KDE, Sway ou Hyprland : avec la bibliothèque
-  `libgtk-layer-shell0` installée, lancer l'application avec
-  `AUGMENTED_PC_DECK_LAYER_SHELL=1` colle l'encoche au bord par le protocole des docks
-  (« layer shell »). Ancrer ou détacher la fenêtre redémarre alors l'application.
+- **COSMIC, KDE, Sway ou Hyprland** : avec la bibliothèque `libgtk-layer-shell0` installée,
+  l'encoche se colle au bord par le protocole des docks (« layer shell »). Pour le refuser,
+  lancer l'application avec `AUGMENTED_PC_DECK_LAYER_SHELL=0`. Ancrer ou détacher la fenêtre
+  redémarre alors l'application.
 
 ## Versions et publication
 
