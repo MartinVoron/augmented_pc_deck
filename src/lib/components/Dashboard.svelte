@@ -34,6 +34,7 @@
     type TileSpan,
   } from "../grid/types";
   import { windowGrid } from "../grid/windowGrid.svelte";
+  import { otherProfileTiles } from "../grid/profiles";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dialog from "./Dialog.svelte";
   import Tile from "./Tile.svelte";
@@ -65,6 +66,8 @@
   let tilesLook = $derived(sanitizeAppearance(appearance).custom?.tiles);
   let theme = $derived(appliedAppearance(appearance, system.dark, docked).theme);
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
+  /** Identifiants des tuiles des autres profils, réservés aux nouvelles tuiles. */
+  let reservedTiles = $derived(settings.config ? otherProfileTiles(settings.config.layout) : []);
   let page = $derived(pageToShow(pages, pageId));
   let variant = $derived(tilesLook?.[docked || page.notch ? "notchPage" : "app"] ?? "theme");
   let tiles = $derived(page.tiles);
@@ -326,7 +329,7 @@
         <button
           type="button"
           class="key small"
-          onclick={() => save(addTile(tiles, newKind, allTiles(pages)))}
+          onclick={() => save(addTile(tiles, newKind, [...allTiles(pages), ...reservedTiles]))}
         >
           <Plus size={14} /> Ajouter
         </button>
