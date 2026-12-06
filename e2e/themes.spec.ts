@@ -1,3 +1,4 @@
+import { DEFAULT_APPEARANCE } from "../src/lib/appearance";
 import { defaultConfig } from "../src/lib/testing/fakeBackend";
 import { expect, test } from "./fixtures";
 import { findOverlaps } from "./overlaps";
@@ -18,7 +19,7 @@ for (const { theme, scheme } of themes) {
       tauri: {
         settings_get: (() => {
           const config = defaultConfig();
-          config.appearance = { ...config.appearance, theme };
+          config.appearance = { ...DEFAULT_APPEARANCE, theme };
           return config;
         })(),
       },
