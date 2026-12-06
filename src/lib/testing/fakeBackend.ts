@@ -65,7 +65,7 @@ function rememberDock(config: Config, before: Config) {
 export function defaultConfig(): Config {
   return {
     version: 4,
-    general: { language: "fr", notificationsEnabled: true },
+    general: { language: "fr", notificationsEnabled: true, focusMode: false },
     window: {
       alwaysOnTop: false,
       fullscreen: false,
@@ -208,6 +208,8 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
       memoryUsed: 2 * 1024 ** 3,
       memoryTotal: 12 * 1024 ** 3,
     },
+    network_totals: { received: 0, transmitted: 0 },
+    network_latency: 23,
     timers_list: {},
     launcher_icon: null,
     window_autostart_get: false,
@@ -230,6 +232,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     appearance_preset_read: "{}",
     appearance_preset_write: undefined,
     processes_kill: undefined,
+    fenetres_snap: undefined,
     timers_start: ({ name, durationMs }) => ({
       name,
       status: "running",
@@ -241,6 +244,8 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     timers_reset: undefined,
     music_control: undefined,
     weather_search: [],
+    clipboard_history: [],
+    clipboard_copy: undefined,
     github_connect: () => responses.github_account as never,
     github_disconnect: undefined,
     gmail_connect: () => responses.gmail_account as never,

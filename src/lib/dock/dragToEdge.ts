@@ -33,33 +33,54 @@ export const DIRECTION_LENGTH = 120;
  * (comme le place le Rust) dans l'écran `screen`.
  */
 export function toScreen(edge: RailEdge, point: Point, viewport: Size, screen: Size): Point {
+  const { top, bottom, left, right } = sidesOf(edge);
   const centerX = (screen.width - viewport.width) / 2;
   const centerY = (screen.height - viewport.height) / 2;
-  switch (edge) {
-    case "top":
-      return { x: centerX + point.x, y: point.y };
-    case "bottom":
-      return { x: centerX + point.x, y: screen.height - viewport.height + point.y };
-    case "left":
-      return { x: point.x, y: centerY + point.y };
-    case "right":
-      return { x: screen.width - viewport.width + point.x, y: centerY + point.y };
-  }
+  const x = left ? point.x : right ? screen.width - viewport.width + point.x : centerX + point.x;
+  const y = top ? point.y : bottom ? screen.height - viewport.height + point.y : centerY + point.y;
+  return { x, y };
 }
 
-/** Bord de l'écran `screen` le plus proche du point `at`. À égalité, `current` gagne. */
+/** Bords de l'écran touchés par `edge` : un bord, ou deux pour un coin. */
+export function sidesOf(edge: RailEdge): {
+  top: boolean;
+  bottom: boolean;
+  left: boolean;
+  right: boolean;
+} {
+  return {
+    top: edge === "top" || edge === "top-left" || edge === "top-right",
+    bottom: edge === "bottom" || edge === "bottom-left" || edge === "bottom-right",
+    left: edge === "left" || edge === "top-left" || edge === "bottom-left",
+    right: edge === "right" || edge === "top-right" || edge === "bottom-right",
+  };
+}
+
+/** Distance (px) sous laquelle le point compte comme près d'un bord pour désigner un coin. */
+export const CORNER_MARGIN = 80;
+
+/** Bord ou coin de l'écran `screen` le plus proche du point `at`. Près de deux bords adjacents, c'est le coin. À égalité sur un axe, le bord actuel gagne. */
 export function nearestEdge(at: Point, screen: Size, current: RailEdge): RailEdge {
-  const distances: Record<RailEdge, number> = {
+  const distances = {
     top: Math.max(0, at.y),
     bottom: Math.max(0, screen.height - at.y),
     left: Math.max(0, at.x),
     right: Math.max(0, screen.width - at.x),
   };
-  let best = current;
-  for (const edge of ["top", "bottom", "left", "right"] as const) {
-    if (distances[edge] < distances[best]) best = edge;
+  const currentSides = sidesOf(current);
+  const closer = (
+    a: "top" | "bottom" | "left" | "right",
+    b: "top" | "bottom" | "left" | "right",
+  ) => {
+    if (distances[a] !== distances[b]) return distances[a] < distances[b] ? a : b;
+    return currentSides[a] ? a : b;
+  };
+  const vertical = closer("top", "bottom");
+  const horizontal = closer("left", "right");
+  if (distances[vertical] <= CORNER_MARGIN && distances[horizontal] <= CORNER_MARGIN) {
+    return `${vertical}-${horizontal}` as RailEdge;
   }
-  return best;
+  return distances[vertical] <= distances[horizontal] ? vertical : horizontal;
 }
 
 /** Bord désigné par la seule direction d'un geste `delta`, s'il est assez long. */

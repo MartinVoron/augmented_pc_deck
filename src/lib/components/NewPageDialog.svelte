@@ -7,6 +7,7 @@
   import { TILES } from "../grid/registry";
   import { sanitizePages } from "../grid/layout";
   import { addPage, MAX_PAGE_NAME, PAGE_TEMPLATES, type PageTemplate } from "../grid/pages";
+  import { otherProfileTiles } from "../grid/profiles";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
 
   let { onclose, oncreate }: { onclose: () => void; oncreate: (pageId: string) => void } = $props();
@@ -23,7 +24,13 @@
 
   async function create(event: SubmitEvent) {
     event.preventDefault();
-    const { pages, page } = addPage(sanitizePages(settings.config?.layout.pages), template, name);
+    const reserved = settings.config ? otherProfileTiles(settings.config.layout) : [];
+    const { pages, page } = addPage(
+      sanitizePages(settings.config?.layout.pages),
+      template,
+      name,
+      reserved,
+    );
     await updateSettings((config) => (config.layout.pages = pages));
     oncreate(page.id);
   }

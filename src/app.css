@@ -57,3 +57,10 @@ body {
 :root[data-docked] {
   background: transparent;
 }
+
+/* Mode présentation (Ctrl+Maj+P) : les textes personnels sont floutés pendant un partage d'écran. */
+:root[data-presentation="masque"] [data-sensible] {
+  filter: blur(0.4rem);
+  user-select: none;
+  transition: filter 150ms ease;
+}
