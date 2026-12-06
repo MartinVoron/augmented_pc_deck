@@ -156,7 +156,8 @@ test("Musique : touches basses en rectangle arrondi", async ({ page }) => {
       const { width, height } = b.getBoundingClientRect();
       return { width, height, radius: parseFloat(getComputedStyle(b).borderTopLeftRadius) };
     });
-    expect(shape.height).toBeLessThanOrEqual(28);
+    // Tolérance d'un demi-pixel : la hauteur mesurée peut dépasser 28 de quelques millièmes selon le rendu.
+    expect(shape.height).toBeLessThanOrEqual(28.5);
     expect(shape.width).toBeGreaterThan(shape.height);
     expect(shape.radius).toBeLessThan(shape.height / 2);
   }
