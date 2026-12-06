@@ -69,6 +69,7 @@ struct Meta {
 fn check_symbol(symbol: &str) -> AppResult<()> {
     let valid = !symbol.is_empty()
         && symbol.len() <= MAX_SYMBOL_LENGTH
+        && symbol.chars().any(|c| c.is_ascii_alphanumeric())
         && symbol
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '=' | '^'));
@@ -216,5 +217,7 @@ mod tests {
         assert!(check_symbol("").is_err());
         assert!(check_symbol("A B").is_err());
         assert!(check_symbol("../etc").is_err());
+        assert!(check_symbol(".").is_err());
+        assert!(check_symbol("..").is_err());
     }
 }
