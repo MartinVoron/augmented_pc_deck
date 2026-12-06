@@ -12,6 +12,7 @@
     "test:front": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:e2e": "playwright test",
+    "test:tout": "npm run test && npm run test:e2e",
     "visuels": "playwright test -c scripts/visuels/playwright.config.ts && sh scripts/visuels/video.sh",
     "tauri": "tauri",
     "lint": "npm run lint:front && npm run lint:rust",
