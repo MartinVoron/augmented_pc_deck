@@ -1,8 +1,9 @@
 name: Tester la branche
 
-# Lance à la demande la CI Windows et Linux (ci.yml) sur la branche choisie, sans PR.
+# Lance la CI Windows et Linux (ci.yml) à chaque envoi sur une branche test/, sans PR.
 on:
-  workflow_dispatch:
+  push:
+    branches: ['test/**']
 
 jobs:
   ci:
