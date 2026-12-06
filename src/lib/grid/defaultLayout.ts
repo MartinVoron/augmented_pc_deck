@@ -1,4 +1,5 @@
 import type { GraphMetric } from "../modules/graphs";
+import type { Habit } from "../modules/habits";
 import type { Script } from "../modules/scripts";
 import type { Shortcut } from "../modules/launcher";
 import type { TimerSettings } from "../modules/timers";
@@ -27,6 +28,8 @@ export interface TileConfig {
   pomodoro?: PomodoroSettings;
   /** Tâches d'une tuile de la liste de tâches. */
   todos?: Todo[];
+  /** Habitudes d'une tuile Habitudes. */
+  habits?: Habit[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
   /** Projets d'une tuile Temps par projet. */

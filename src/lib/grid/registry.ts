@@ -9,6 +9,7 @@ import { fenetresTile } from "../modules/fenetres/tile";
 import { githubTile } from "../modules/github/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
+import { habitsTile } from "../modules/habits/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
 import { networkTile } from "../modules/network/tile";
@@ -30,6 +31,7 @@ export const TILES = {
   network: networkTile,
   timers: timersTile,
   todos: todosTile,
+  habits: habitsTile,
   suivi: suiviTile,
   notes: notesTile,
   music: musicTile,
