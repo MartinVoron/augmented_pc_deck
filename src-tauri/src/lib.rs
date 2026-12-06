@@ -12,6 +12,7 @@ pub mod tokens;
 pub mod window;
 
 use modules::claude::{self, ClaudeState};
+use modules::clipboard::{self, ClipboardState};
 use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
@@ -50,6 +51,7 @@ pub fn run() {
         .manage(MusicState::default())
         .manage(GmailState::default())
         .manage(ClaudeState::default())
+        .manage(ClipboardState::default())
         .on_window_event(window::on_window_event)
         .invoke_handler(tauri::generate_handler![
             app::app_version,
@@ -101,6 +103,8 @@ pub fn run() {
             claude::claude_clear,
             weather::weather_forecast,
             weather::weather_search,
+            clipboard::clipboard_history,
+            clipboard::clipboard_copy,
         ])
         .setup(move |app| {
             log::info!("démarrage de la version {}", env!("CARGO_PKG_VERSION"));
@@ -130,6 +134,7 @@ pub fn run() {
             window::refresh_autostart(app.handle());
             window::create_tray(app.handle())?;
             claude::start(app.handle());
+            clipboard::start(app.handle());
             fenetres::start();
             Ok(())
         })

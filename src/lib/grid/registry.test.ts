@@ -27,6 +27,7 @@ describe("registre des tuiles", () => {
       "github",
       "gmail",
       "claude",
+      "clipboard",
       "clock",
       "weather",
     ]);
