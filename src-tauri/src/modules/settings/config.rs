@@ -151,10 +151,36 @@ pub enum DockEdge {
     Bottom,
     Left,
     Right,
+    #[serde(rename = "top-left")]
+    TopLeft,
+    #[serde(rename = "top-right")]
+    TopRight,
+    #[serde(rename = "bottom-left")]
+    BottomLeft,
+    #[serde(rename = "bottom-right")]
+    BottomRight,
     /// Fenêtre normale, non ancrée.
     #[default]
     #[serde(other)]
     None,
+}
+
+impl DockEdge {
+    /// Bords de l'écran auxquels la fenêtre est ancrée : haut, bas, gauche, droite.
+    /// Un coin ancre deux bords adjacents.
+    pub fn anchors(self) -> [bool; 4] {
+        match self {
+            DockEdge::Top => [true, false, false, false],
+            DockEdge::Bottom => [false, true, false, false],
+            DockEdge::Left => [false, false, true, false],
+            DockEdge::Right => [false, false, false, true],
+            DockEdge::TopLeft => [true, false, true, false],
+            DockEdge::TopRight => [true, false, false, true],
+            DockEdge::BottomLeft => [false, true, true, false],
+            DockEdge::BottomRight => [false, true, false, true],
+            DockEdge::None => [false; 4],
+        }
+    }
 }
 
 /// Format de taille prédéfini (voir `src/lib/grid/sizes.ts`). Une valeur inconnue
@@ -470,6 +496,22 @@ mod tests {
             .map(|tile| tile["size"].as_str().unwrap())
             .collect();
         assert_eq!(sizes, ["8x4", "4x4", "geant"]);
+    }
+
+    #[test]
+    fn a_corner_is_read_written_and_remembered_as_the_last_dock() {
+        let config = parse(r#"{ "version": 3, "window": { "dock": "top-right" } }"#).unwrap();
+        assert_eq!(config.window.dock, DockEdge::TopRight);
+        assert!(serde_json::to_string(&config)
+            .unwrap()
+            .contains(r#""dock":"top-right""#));
+
+        let mut config = config;
+        config.window.dock = DockEdge::None;
+        config.window.last_dock = DockEdge::Left;
+        config.window.dock = DockEdge::BottomLeft;
+        config.window.remember_dock();
+        assert_eq!(config.window.last_dock, DockEdge::BottomLeft);
     }
 
     #[test]

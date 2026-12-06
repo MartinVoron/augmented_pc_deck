@@ -174,15 +174,17 @@ pub fn is_attached(window: &gtk::ApplicationWindow) -> bool {
     unsafe { (api.is_layer_window)(raw) != 0 }
 }
 
-/// Ancre la fenêtre au seul bord `edge` : le bureau la centre le long de ce bord.
+/// Ancre la fenêtre aux bords de `edge` : un bord, ou deux pour un coin. Le bureau
+/// centre la fenêtre le long du bord, ou la place dans le coin.
 ///
 /// SAFETY : `raw` doit être une fenêtre en layer shell, sur le fil principal.
 unsafe fn set_edge(api: &Api, raw: Window, edge: DockEdge) {
+    let [top, bottom, left, right] = edge.anchors();
     for (side, anchored) in [
-        (EDGE_LEFT, edge == DockEdge::Left),
-        (EDGE_RIGHT, edge == DockEdge::Right),
-        (EDGE_TOP, edge == DockEdge::Top),
-        (EDGE_BOTTOM, edge == DockEdge::Bottom),
+        (EDGE_LEFT, left),
+        (EDGE_RIGHT, right),
+        (EDGE_TOP, top),
+        (EDGE_BOTTOM, bottom),
     ] {
         (api.set_anchor)(raw, side, i32::from(anchored));
     }

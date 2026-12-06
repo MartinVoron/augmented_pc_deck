@@ -2,18 +2,31 @@
 import { call } from "../tauri";
 
 /** Bord de l'écran où la fenêtre est ancrée (`none` : fenêtre normale). */
-export type DockEdge = "none" | "top" | "bottom" | "left" | "right";
+export type DockEdge =
+  | "none"
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right";
 
-/** Bord où se place le rail des pages : celui de l'encoche, à gauche en fenêtre normale. */
+/** Bord ou coin où se place le rail des pages : celui de l'encoche, à gauche en fenêtre normale. */
 export type RailEdge = Exclude<DockEdge, "none">;
 
-/** Nom de chaque bord, pour les paramètres. */
+/** Nom de chaque bord et coin, pour les paramètres. */
 export const DOCK_EDGE_LABELS: Record<DockEdge, string> = {
   none: "Non, fenêtre normale",
   top: "En haut",
   bottom: "En bas",
   left: "À gauche",
   right: "À droite",
+  "top-left": "Coin haut-gauche",
+  "top-right": "Coin haut-droit",
+  "bottom-left": "Coin bas-gauche",
+  "bottom-right": "Coin bas-droit",
 };
 
 /** Apparence de l'encoche repliée : noire avec le logo, ou entièrement noire. */
