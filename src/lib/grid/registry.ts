@@ -10,6 +10,7 @@ import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
+import { networkTile } from "../modules/network/tile";
 import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
 import { suiviTile } from "../modules/suivi/tile";
@@ -23,6 +24,7 @@ export const TILES = {
   processes: processesTile,
   fenetres: fenetresTile,
   graphs: graphsTile,
+  network: networkTile,
   timers: timersTile,
   todos: todosTile,
   suivi: suiviTile,

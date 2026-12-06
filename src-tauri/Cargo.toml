@@ -41,7 +41,7 @@ tauri-plugin-dialog = "2"
 # Presse-papiers : lecture et écriture du texte copié (Windows, Linux).
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 # Processus : usage du processeur, de la mémoire et des disques.
-sysinfo = { version = "0.36.1", default-features = false, features = ["system", "disk"] }
+sysinfo = { version = "0.36.1", default-features = false, features = ["system", "disk", "network"] }
 # Minuteurs : attente de la fin d'un compte à rebours, sans bloquer.
 # GitHub : plusieurs requêtes en parallèle (`join!`).
 # Gmail : petit serveur local qui reçoit la réponse de Google après la connexion,

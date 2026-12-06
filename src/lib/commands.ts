@@ -8,6 +8,7 @@ import type { GithubAccount, GithubActivity } from "./modules/github";
 import type { GmailAccount, Inbox } from "./modules/gmail";
 import type { MusicAction, NowPlaying } from "./modules/music";
 import type { GpuUsage } from "./modules/graphs";
+import type { NetworkTotals } from "./modules/network";
 import type { SnapPosition } from "./modules/fenetres";
 import type { ProcessInfo, Usage } from "./modules/processes";
 import type { Config, Section } from "./modules/settings";
@@ -57,6 +58,8 @@ export const COMMANDS = {
   processes_kill: command<{ pid: number; name: string }, void>(),
   fenetres_snap: command<{ position: SnapPosition }, void>(),
   graphs_gpu: command<None, GpuUsage | null>(),
+  network_totals: command<None, NetworkTotals>(),
+  network_latency: command<None, number | null>(),
 
   timers_list: command<None, TimerRuns>(),
   timers_start: command<

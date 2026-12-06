@@ -15,6 +15,7 @@ pub mod gmail;
 pub mod graphs;
 pub mod launcher;
 pub mod music;
+pub mod network;
 pub mod processes;
 pub mod settings;
 pub mod timers;

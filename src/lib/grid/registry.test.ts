@@ -20,6 +20,7 @@ describe("registre des tuiles", () => {
       "processes",
       "fenetres",
       "graphs",
+      "network",
       "timers",
       "todos",
       "suivi",

@@ -208,6 +208,8 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
       memoryUsed: 2 * 1024 ** 3,
       memoryTotal: 12 * 1024 ** 3,
     },
+    network_totals: { received: 0, transmitted: 0 },
+    network_latency: 23,
     timers_list: {},
     launcher_icon: null,
     window_autostart_get: false,

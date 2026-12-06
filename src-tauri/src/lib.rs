@@ -17,7 +17,7 @@ use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, fenetres, github, graphs, launcher, settings, weather};
+use modules::{app, fenetres, github, graphs, launcher, network, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -82,6 +82,8 @@ pub fn run() {
             processes::processes_kill,
             fenetres::fenetres_snap,
             graphs::graphs_gpu,
+            network::network_totals,
+            network::network_latency,
             timers::timers_list,
             timers::timers_start,
             timers::timers_pause,
