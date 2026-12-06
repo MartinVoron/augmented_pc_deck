@@ -344,6 +344,7 @@ dans le journal et la tuile affiche un message clair avec un bouton « Réessaye
 
 ## Tests
 
+- Tout lancer : `npm run test:tout`. Inventaire de ce qui est couvert : [docs/TESTS.md](docs/TESTS.md).
 - **Interface** : fichiers `*.test.ts` à côté du code testé (exemples : `src/lib/tauri.test.ts`,
   `src/App.test.ts`). Ils tournent avec Vitest et Testing Library, sans Tauri.
   `npm run test:front` les lance seuls.
