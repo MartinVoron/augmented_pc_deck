@@ -6,6 +6,7 @@ describe("cours", () => {
     expect(parseSymbolList("aapl\nBTC-USD, msft ;aapl\n\n")).toEqual({
       symbols: ["AAPL", "BTC-USD", "MSFT"],
       rejected: [],
+      truncated: false,
     });
   });
 
@@ -13,12 +14,16 @@ describe("cours", () => {
     expect(parseSymbolList("AAPL\nA B\n../etc")).toEqual({
       symbols: ["AAPL"],
       rejected: ["A B", "../ETC"],
+      truncated: false,
     });
   });
 
-  it("garde au plus 10 symboles", () => {
+  it("garde au plus 10 symboles et signale la liste trop longue", () => {
     const text = Array.from({ length: 12 }, (_, i) => `S${i}`).join("\n");
-    expect(parseSymbolList(text).symbols).toHaveLength(10);
+    const parsed = parseSymbolList(text);
+    expect(parsed.symbols).toHaveLength(10);
+    expect(parsed.truncated).toBe(true);
+    expect(parseSymbolList("AAPL").truncated).toBe(false);
   });
 
   it("affiche la variation avec son signe", () => {

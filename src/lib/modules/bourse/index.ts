@@ -32,7 +32,12 @@ export function fetchQuotes(symbols: string[]): Promise<Quote[]> {
  * Lit une liste de symboles saisie : un par ligne ou séparés par des virgules.
  * Les doublons sont ignorés ; un symbole mal formé est renvoyé à part.
  */
-export function parseSymbolList(text: string): { symbols: string[]; rejected: string[] } {
+export function parseSymbolList(text: string): {
+  symbols: string[];
+  rejected: string[];
+  /** Vrai si la liste dépasse `MAX_SYMBOLS` (les symboles en trop sont ignorés). */
+  truncated: boolean;
+} {
   const symbols: string[] = [];
   const rejected: string[] = [];
   for (const raw of text.split(/[\r\n,;]+/)) {
@@ -44,7 +49,11 @@ export function parseSymbolList(text: string): { symbols: string[]; rejected: st
       symbols.push(symbol);
     }
   }
-  return { symbols: symbols.slice(0, MAX_SYMBOLS), rejected };
+  return {
+    symbols: symbols.slice(0, MAX_SYMBOLS),
+    rejected,
+    truncated: symbols.length > MAX_SYMBOLS,
+  };
 }
 
 /** Variation en pourcentage signé : « +1,25 % », « −0,40 % ». */

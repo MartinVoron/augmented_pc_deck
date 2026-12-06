@@ -18,9 +18,13 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const { symbols, rejected } = parseSymbolList(text);
+    const { symbols, rejected, truncated } = parseSymbolList(text);
     if (rejected.length > 0) {
       error = `Symboles refusés : ${rejected.join(", ")}`;
+      return;
+    }
+    if (truncated) {
+      error = `Il ne peut y avoir que ${MAX_SYMBOLS} symboles : retirez-en quelques-uns.`;
       return;
     }
     if (symbols.length === 0) {
