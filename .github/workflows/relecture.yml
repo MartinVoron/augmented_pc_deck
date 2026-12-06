@@ -1,10 +1,12 @@
 # Relecture d'une PR par Claude (consignes : .github/reviewer/review.md).
 #
 # - Lancée quand l'étiquette « ready-for-review » est ajoutée à une PR.
+# - Lancée aussi quand la CI « CI » d'une PR se termine avec succès (sans étiquette).
 # - Lancement manuel : onglet Actions → « Relecture » → Run workflow, avec le numéro de PR.
 # - Toute modification de la PR (nouveau commit) retire l'étiquette : il faut la remettre
 #   pour relancer une relecture.
 # - Les PR de version (version/…) et les brouillons ne sont pas relus.
+# - Une CI rouge ne déclenche aucune relecture.
 # - Les PR venant d'un fork ne sont pas relues : elles n'ont pas accès au secret.
 #
 # Secret requis (Settings → Secrets and variables → Actions) : CLAUDE_CODE_OAUTH_TOKEN
@@ -15,6 +17,9 @@ name: Relecture
 on:
   pull_request:
     types: [labeled, synchronize]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -30,7 +35,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: relecture-${{ github.event.pull_request.number || inputs.pr }}
+  group: relecture-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr }}
   cancel-in-progress: true
 
 jobs:
@@ -48,23 +53,60 @@ jobs:
           NUMERO: ${{ github.event.pull_request.number }}
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$NUMERO/labels/ready-for-review"
 
+  # Décide si la PR doit être relue : brouillon, branche version/ et fork sont exclus.
+  cible:
+    name: Choisir la PR à relire
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ready-for-review') ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'pull_request'
+      )
+    runs-on: ubuntu-latest
+    outputs:
+      numero: ${{ steps.choisir.outputs.numero }}
+      sha: ${{ steps.choisir.outputs.sha }}
+      eligible: ${{ steps.choisir.outputs.eligible }}
+    steps:
+      - name: Vérifier la PR
+        id: choisir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO_SAISI: ${{ inputs.pr || github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          SHA_CI: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -eu
+          echo "numero=$NUMERO_SAISI" >> "$GITHUB_OUTPUT"
+          if [ -z "$NUMERO_SAISI" ]; then
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          INFOS=$(gh api "repos/$REPO/pulls/$NUMERO_SAISI" --jq '[.draft, .head.ref, .head.repo.full_name, .head.sha] | @tsv')
+          BROUILLON=$(echo "$INFOS" | cut -f1)
+          BRANCHE=$(echo "$INFOS" | cut -f2)
+          DEPOT=$(echo "$INFOS" | cut -f3)
+          SHA=$(echo "$INFOS" | cut -f4)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          ELIGIBLE=true
+          [ "$BROUILLON" = "true" ] && ELIGIBLE=false
+          case "$BRANCHE" in version/*) ELIGIBLE=false ;; esac
+          [ "$DEPOT" = "$REPO" ] || ELIGIBLE=false
+          # Une CI ne vaut que pour le commit qu'elle a vérifié.
+          if [ -n "$SHA_CI" ] && [ "$SHA_CI" != "$SHA" ]; then ELIGIBLE=false; fi
+          echo "eligible=$ELIGIBLE" >> "$GITHUB_OUTPUT"
+
   relire:
     name: Relecture par Claude
-    if: >-
-      (
-        github.event_name == 'workflow_dispatch' ||
-        (
-          github.event.action == 'labeled' &&
-          github.event.label.name == 'ready-for-review' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        )
-      ) &&
-      github.event.pull_request.draft != true &&
-      !startsWith(github.event.pull_request.head.ref, 'version/')
+    needs: cible
+    if: needs.cible.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.cible.outputs.sha }}
           fetch-depth: 0
 
       - name: Relire la PR
@@ -76,7 +118,7 @@ jobs:
           # Le plafond de tours limite la consommation (à ajuster après les premiers essais).
           claude_args: "--model claude-sonnet-5-5 --max-turns 40 --max-budget-usd 0.50"
           prompt: |
-            Tu es le reviewer de la Pull Request n° ${{ github.event.pull_request.number || inputs.pr }} de ce dépôt.
+            Tu es le reviewer de la Pull Request n° ${{ needs.cible.outputs.numero }} de ce dépôt.
             Suis à la lettre les consignes de `.github/reviewer/review.md` : elles disent quoi
             vérifier, quoi lire, et comment publier une seule revue.
             Ignore la description de la PR, sauf la ligne `Closes #<numéro>` qui donne l'issue.

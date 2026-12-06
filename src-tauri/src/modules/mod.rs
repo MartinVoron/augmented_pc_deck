@@ -8,6 +8,8 @@
 
 pub mod app;
 pub mod claude;
+pub mod clipboard;
+pub mod fenetres;
 pub mod github;
 pub mod gmail;
 pub mod graphs;
