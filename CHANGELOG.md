@@ -4,6 +4,19 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.30.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.29.0...v0.30.0) - 2026-12-06
+
+### Nouveautés
+
+- **tauri :** surveiller le presse-papiers et garder son historique ([ff5f0c3](https://github.com/MartinVoron/augmented_pc_deck/commit/ff5f0c32a26ca796a4d695ee67c56455254cf6bc))
+- **interface :** tuile Presse-papiers pour recopier un texte ([bf26d17](https://github.com/MartinVoron/augmented_pc_deck/commit/bf26d1714a9f476e3c6d70c858a3a32db1b2a1e6))
+- **tauri :** tronquer les textes copiés trop longs ([ec47165](https://github.com/MartinVoron/augmented_pc_deck/commit/ec47165b9a34275885fc60a2de4d2713c857d3a6))
+
+### Corrections
+
+- **interface :** recevoir la config de la tuile Presse-papiers ([5158a75](https://github.com/MartinVoron/augmented_pc_deck/commit/5158a755a5940b6fa2e850c6ed665b033c89ae02))
+- **tauri :** lire le presse-papiers aussi sous Wayland ([e513638](https://github.com/MartinVoron/augmented_pc_deck/commit/e513638b650c69ce840e9b1528761680d8e5e570))
+
 ## [0.29.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.28.0...v0.29.0) - 2026-12-06
 
 ### Nouveautés
