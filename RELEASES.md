@@ -4,17 +4,19 @@ Toutes les versions publiées d'Augmented PC Deck, de la plus récente à la plu
 Ce fichier est écrit automatiquement à chaque version (voir `CONTRIBUTING.md`) : ne pas
 le modifier à la main. Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-## Dernière version : [0.32.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.32.0), du 6 décembre 2026
+## Dernière version : [0.33.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.33.0), du 6 décembre 2026
 
-- Mesurer le débit et la latence réseau
-- Afficher la tuile Réseau
-- Typer la tuile Réseau comme les autres
-- Limiter la latence à une minute
+- Lire les flux RSS et Atom
+- Ajouter la tuile Flux RSS
+- Afficher les erreurs de flux avant les articles
+- Limiter les redirections des flux RSS à https
+- Plafonner la taille des flux en lecture
 
 ## Toutes les versions
 
 | Version | Changements | Fichiers |
 | --- | --- | --- |
+| [0.33.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.33.0)<br>6 décembre 2026 | [2 nouveautés](CHANGELOG.md#0330---2026-12-06)<br>[3 corrections](CHANGELOG.md#0330---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.33.0/Augmented.PC.Deck_0.33.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.33.0/Augmented.PC.Deck_0.33.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.33.0/Augmented.PC.Deck_0.33.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.33.0/Augmented.PC.Deck_0.33.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.32.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.32.0)<br>6 décembre 2026 | [2 nouveautés](CHANGELOG.md#0320---2026-12-06)<br>[2 corrections](CHANGELOG.md#0320---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.32.0/Augmented.PC.Deck_0.32.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.32.0/Augmented.PC.Deck_0.32.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.32.0/Augmented.PC.Deck_0.32.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.32.0/Augmented.PC.Deck_0.32.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.31.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.31.0)<br>6 décembre 2026 | [1 nouveauté](CHANGELOG.md#0310---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.31.0/Augmented.PC.Deck_0.31.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.31.0/Augmented.PC.Deck_0.31.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.31.0/Augmented.PC.Deck_0.31.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.31.0/Augmented.PC.Deck_0.31.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.30.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.30.0)<br>6 décembre 2026 | [3 nouveautés](CHANGELOG.md#0300---2026-12-06)<br>[2 corrections](CHANGELOG.md#0300---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.30.0/Augmented.PC.Deck_0.30.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.30.0/Augmented.PC.Deck_0.30.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.30.0/Augmented.PC.Deck_0.30.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.30.0/Augmented.PC.Deck_0.30.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
