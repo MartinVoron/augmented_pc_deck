@@ -2,12 +2,15 @@
 // Ajouter un type de tuile : créer son module avec un fichier `tile.ts`, puis l'ajouter ici.
 // L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
 import { claudeTile } from "../modules/claude/tile";
+import { clipboardTile } from "../modules/clipboard/tile";
 import { clockTile } from "../modules/clock/tile";
+import { fenetresTile } from "../modules/fenetres/tile";
 import { githubTile } from "../modules/github/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
+import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
 import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
@@ -18,14 +21,17 @@ import type { TileDefinition } from "./tileDefinition";
 export const TILES = {
   launcher: launcherTile,
   processes: processesTile,
+  fenetres: fenetresTile,
   graphs: graphsTile,
   timers: timersTile,
   todos: todosTile,
   suivi: suiviTile,
+  notes: notesTile,
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,
   claude: claudeTile,
+  clipboard: clipboardTile,
   clock: clockTile,
   weather: weatherTile,
 } satisfies Record<string, TileDefinition>;

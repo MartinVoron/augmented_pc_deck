@@ -234,8 +234,8 @@
     width: var(--rail-thickness);
   }
 
-  [data-edge="top"],
-  [data-edge="bottom"] {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]),
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) {
     align-items: center;
     height: var(--rail-thickness);
   }

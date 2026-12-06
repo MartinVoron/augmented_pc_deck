@@ -138,6 +138,10 @@ pub fn fit(work: Rect, edge: DockEdge, width: u32, height: u32) -> Rect {
         DockEdge::Bottom => (center_x, work.y + free_y),
         DockEdge::Left => (work.x, center_y),
         DockEdge::Right => (work.x + free_x, center_y),
+        DockEdge::TopLeft => (work.x, work.y),
+        DockEdge::TopRight => (work.x + free_x, work.y),
+        DockEdge::BottomLeft => (work.x, work.y + free_y),
+        DockEdge::BottomRight => (work.x + free_x, work.y + free_y),
         DockEdge::None => (center_x, center_y),
     };
     Rect {
@@ -148,26 +152,39 @@ pub fn fit(work: Rect, edge: DockEdge, width: u32, height: u32) -> Rect {
     }
 }
 
-/// Bord de l'écran `monitor` contre lequel se trouve la souris (à `margin` pixels
-/// près), ou `DockEdge::None`. Dans un coin, le bord le plus proche l'emporte ; à
-/// égalité, le haut ou le bas.
+/// Bord ou coin de l'écran `monitor` contre lequel se trouve la souris (à `margin`
+/// pixels près), ou `DockEdge::None`. Près de deux bords adjacents à la fois, c'est
+/// le coin ; sinon le bord le plus proche, à égalité le haut ou la gauche.
 pub fn edge_at(monitor: Rect, x: f64, y: f64, margin: f64) -> DockEdge {
     if !monitor.contains(x, y) {
         return DockEdge::None;
     }
     let right = f64::from(monitor.x) + f64::from(monitor.width) - 1.0;
     let bottom = f64::from(monitor.y) + f64::from(monitor.height) - 1.0;
-    let distances = [
+    // Le bord le plus proche parmi deux bords opposés, s'il est à portée.
+    let nearest = |a: (DockEdge, f64), b: (DockEdge, f64)| {
+        [a, b]
+            .into_iter()
+            .filter(|(_, distance)| *distance <= margin)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(edge, _)| edge)
+    };
+    let vertical = nearest(
         (DockEdge::Top, y - f64::from(monitor.y)),
         (DockEdge::Bottom, bottom - y),
+    );
+    let horizontal = nearest(
         (DockEdge::Left, x - f64::from(monitor.x)),
         (DockEdge::Right, right - x),
-    ];
-    distances
-        .into_iter()
-        .filter(|(_, distance)| *distance <= margin)
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map_or(DockEdge::None, |(edge, _)| edge)
+    );
+    match (vertical, horizontal) {
+        (Some(DockEdge::Top), Some(DockEdge::Left)) => DockEdge::TopLeft,
+        (Some(DockEdge::Top), Some(DockEdge::Right)) => DockEdge::TopRight,
+        (Some(DockEdge::Bottom), Some(DockEdge::Left)) => DockEdge::BottomLeft,
+        (Some(DockEdge::Bottom), Some(DockEdge::Right)) => DockEdge::BottomRight,
+        (Some(edge), None) | (None, Some(edge)) => edge,
+        _ => DockEdge::None,
+    }
 }
 
 /// Taille de l'encoche en pixels physiques, pour une longueur `length` en pixels
@@ -522,11 +539,25 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let screen = screen_of(&window);
         enter_dock(&window);
         let mut inner = state.lock();
-        let restore = inner.drag_restore.take().or(captured);
-        if let Some(restore) = restore {
-            save_normal(app, restore);
-        }
-        inner.restore = restore.or_else(|| load_normal(app));
+        // Au démarrage, la fenêtre peut déjà avoir la taille de l'encoche (ou une
+        // taille par défaut) : la taille retenue sur disque prime, et rien n'est écrit.
+        inner.restore = if fresh {
+            match load_normal(app) {
+                Some(saved) => Some(saved),
+                None => {
+                    if let Some(restore) = captured {
+                        save_normal(app, restore);
+                    }
+                    captured
+                }
+            }
+        } else {
+            let restore = inner.drag_restore.take().or(captured);
+            if let Some(restore) = restore {
+                save_normal(app, restore);
+            }
+            restore
+        };
         inner.screen = screen;
         inner.pointer_inside = false;
         inner.generation += 1;
@@ -803,6 +834,17 @@ fn leave_dock<R: Runtime>(
     match (restore, screen) {
         (Some(restore), _) => {
             let _ = window.set_size(restore.size);
+            // Sous Wayland, la fenêtre reste une encoche (layer shell) : sa taille
+            // demandée au bureau est celle de l'encoche, qu'il faut remplacer.
+            resize_layer(
+                window,
+                Rect {
+                    x: restore.position.x,
+                    y: restore.position.y,
+                    width: restore.size.width,
+                    height: restore.size.height,
+                },
+            );
             let _ = window.set_position(restore.position);
             if restore.maximized {
                 let _ = window.maximize();
@@ -1432,11 +1474,36 @@ mod tests {
     }
 
     #[test]
-    fn corners_go_to_the_nearest_edge() {
+    fn near_two_edges_finds_the_corner() {
         let m = DRAG_EDGE_MARGIN;
-        assert_eq!(edge_at(SCREEN, 0.0, 0.0, m), DockEdge::Top);
-        assert_eq!(edge_at(SCREEN, 0.0, 2.0, m), DockEdge::Left);
-        assert_eq!(edge_at(SCREEN, 1918.0, 1039.0, m), DockEdge::Bottom);
+        assert_eq!(edge_at(SCREEN, 0.0, 0.0, m), DockEdge::TopLeft);
+        assert_eq!(edge_at(SCREEN, 1919.0, 0.0, m), DockEdge::TopRight);
+        assert_eq!(edge_at(SCREEN, 0.0, 1039.0, m), DockEdge::BottomLeft);
+        assert_eq!(edge_at(SCREEN, 1918.0, 1039.0, m), DockEdge::BottomRight);
+        // Un seul bord à portée : le bord, pas le coin.
+        assert_eq!(edge_at(SCREEN, 960.0, 0.0, m), DockEdge::Top);
+    }
+
+    #[test]
+    fn corner_fits_in_the_corner_of_the_work_area() {
+        assert_eq!(
+            fit(SCREEN, DockEdge::TopLeft, 180, 32),
+            Rect {
+                x: 0,
+                y: 0,
+                width: 180,
+                height: 32
+            }
+        );
+        assert_eq!(fit(SCREEN, DockEdge::BottomRight, 180, 32).x, 1740);
+        assert_eq!(fit(SCREEN, DockEdge::BottomRight, 180, 32).y, 1008);
+    }
+
+    #[test]
+    fn corner_anchors_two_adjacent_sides() {
+        assert_eq!(DockEdge::TopLeft.anchors(), [true, false, true, false]);
+        assert_eq!(DockEdge::BottomRight.anchors(), [false, true, false, true]);
+        assert_eq!(DockEdge::None.anchors(), [false; 4]);
     }
 
     #[test]

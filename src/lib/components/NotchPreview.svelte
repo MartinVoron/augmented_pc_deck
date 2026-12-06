@@ -173,12 +173,12 @@
     box-shadow: var(--groove-shadow);
   }
 
-  .screen[data-edge="top"] {
+  .screen:is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
 
-  .screen[data-edge="bottom"] {
+  .screen:is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }

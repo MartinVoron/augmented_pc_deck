@@ -36,6 +36,8 @@ export interface TileConfig {
   location?: Place;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
   metrics?: GraphMetric[];
+  /** Texte d'une tuile Bloc-notes. */
+  note?: string;
   /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
   color?: string;
 }

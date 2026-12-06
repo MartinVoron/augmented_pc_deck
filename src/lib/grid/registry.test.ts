@@ -18,14 +18,17 @@ describe("registre des tuiles", () => {
     expect(TILE_KINDS).toEqual([
       "launcher",
       "processes",
+      "fenetres",
       "graphs",
       "timers",
       "todos",
       "suivi",
+      "notes",
       "music",
       "github",
       "gmail",
       "claude",
+      "clipboard",
       "clock",
       "weather",
     ]);
