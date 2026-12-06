@@ -1,4 +1,5 @@
 import type { GraphMetric } from "../modules/graphs";
+import type { Script } from "../modules/scripts";
 import type { Shortcut } from "../modules/launcher";
 import type { TimerSettings } from "../modules/timers";
 import type { TrackedProject, Tracking } from "../modules/suivi";
@@ -18,6 +19,8 @@ export interface TileConfig {
   size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */
   shortcuts?: Shortcut[];
+  /** Scripts d'une tuile des scripts. */
+  scripts?: Script[];
   /** Comptes à rebours d'une tuile des minuteurs. */
   timers?: TimerSettings[];
   /** Durées du mode Pomodoro d'une tuile des minuteurs. */

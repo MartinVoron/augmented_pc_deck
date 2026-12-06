@@ -13,6 +13,7 @@ import { musicTile } from "../modules/music/tile";
 import { networkTile } from "../modules/network/tile";
 import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
+import { scriptsTile } from "../modules/scripts/tile";
 import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
@@ -36,6 +37,7 @@ export const TILES = {
   clipboard: clipboardTile,
   clock: clockTile,
   weather: weatherTile,
+  scripts: scriptsTile,
 } satisfies Record<string, TileDefinition>;
 
 /** Type de tuile : la clé d'une entrée du registre. */

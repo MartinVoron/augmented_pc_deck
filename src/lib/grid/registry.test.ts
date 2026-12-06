@@ -32,6 +32,7 @@ describe("registre des tuiles", () => {
       "clipboard",
       "clock",
       "weather",
+      "scripts",
     ]);
   });
 
