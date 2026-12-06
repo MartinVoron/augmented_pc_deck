@@ -4,6 +4,19 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.33.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.32.0...v0.33.0) - 2026-12-06
+
+### Nouveautés
+
+- **tauri :** lire les flux RSS et Atom ([d6bf542](https://github.com/MartinVoron/augmented_pc_deck/commit/d6bf5427cab8affc9ac02b16b458da60b9ee9d03))
+- **interface :** ajouter la tuile Flux RSS ([828e875](https://github.com/MartinVoron/augmented_pc_deck/commit/828e8752c27590ee327d575b856332684140ef3f))
+
+### Corrections
+
+- **interface :** afficher les erreurs de flux avant les articles ([1446198](https://github.com/MartinVoron/augmented_pc_deck/commit/1446198e27559770cf6356d4567452262368a040))
+- **tauri :** limiter les redirections des flux RSS à https ([efb68ab](https://github.com/MartinVoron/augmented_pc_deck/commit/efb68ab3fef3816486d896875f0c09b279191558))
+- **tauri :** plafonner la taille des flux en lecture ([08028b8](https://github.com/MartinVoron/augmented_pc_deck/commit/08028b8e9d96f1eb0306c482d9a9ee8b5424e975))
+
 ## [0.32.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.31.0...v0.32.0) - 2026-12-06
 
 ### Nouveautés
