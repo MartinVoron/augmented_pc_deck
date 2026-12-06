@@ -4,17 +4,16 @@ Toutes les versions publiées d'Augmented PC Deck, de la plus récente à la plu
 Ce fichier est écrit automatiquement à chaque version (voir `CONTRIBUTING.md`) : ne pas
 le modifier à la main. Le détail de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-## Dernière version : [0.28.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.28.0), du 6 décembre 2026
+## Dernière version : [0.29.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.29.0), du 6 décembre 2026
 
-- Placer l'encoche dans un coin
-- Afficher l'encoche dans un coin
-- Arrondir l'angle extérieur de l'encoche dans un coin
-- Remettre le commentaire de notchPath à sa place
+- Ajouter une tuile bloc-notes
+- Ranger la fenêtre active en moitié ou en quart
 
 ## Toutes les versions
 
 | Version | Changements | Fichiers |
 | --- | --- | --- |
+| [0.29.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.29.0)<br>6 décembre 2026 | [2 nouveautés](CHANGELOG.md#0290---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.29.0/Augmented.PC.Deck_0.29.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.29.0/Augmented.PC.Deck_0.29.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.29.0/Augmented.PC.Deck_0.29.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.29.0/Augmented.PC.Deck_0.29.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.28.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.28.0)<br>6 décembre 2026 | [3 nouveautés](CHANGELOG.md#0280---2026-12-06)<br>[1 correction](CHANGELOG.md#0280---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.28.0/Augmented.PC.Deck_0.28.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.28.0/Augmented.PC.Deck_0.28.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.28.0/Augmented.PC.Deck_0.28.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.28.0/Augmented.PC.Deck_0.28.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.27.1](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.27.1)<br>6 décembre 2026 | [3 corrections](CHANGELOG.md#0271---2026-12-06) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.1/Augmented.PC.Deck_0.27.1_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.1/Augmented.PC.Deck_0.27.1_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.1/Augmented.PC.Deck_0.27.1_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.1/Augmented.PC.Deck_0.27.1_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
 | [0.27.0](https://github.com/MartinVoron/augmented_pc_deck/releases/tag/v0.27.0)<br>5 décembre 2026 | [1 nouveauté](CHANGELOG.md#0270---2026-12-05) | <details><summary>Télécharger</summary><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.0/Augmented.PC.Deck_0.27.0_x64-setup.exe">Windows, installateur (.exe)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.0/Augmented.PC.Deck_0.27.0_x64_fr-FR.msi">Windows, paquet MSI (.msi)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.0/Augmented.PC.Deck_0.27.0_amd64.deb">Linux, Debian et Ubuntu (.deb)</a><br><a href="https://github.com/MartinVoron/augmented_pc_deck/releases/download/v0.27.0/Augmented.PC.Deck_0.27.0_amd64.AppImage">Linux, toutes distributions (.AppImage)</a></details> |
