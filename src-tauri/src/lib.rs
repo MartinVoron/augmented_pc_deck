@@ -16,7 +16,7 @@ use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, github, graphs, launcher, settings, weather};
+use modules::{app, fenetres, github, graphs, launcher, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -78,6 +78,7 @@ pub fn run() {
             processes::processes_usage,
             processes::processes_list,
             processes::processes_kill,
+            fenetres::fenetres_snap,
             graphs::graphs_gpu,
             timers::timers_list,
             timers::timers_start,
@@ -129,6 +130,7 @@ pub fn run() {
             window::refresh_autostart(app.handle());
             window::create_tray(app.handle())?;
             claude::start(app.handle());
+            fenetres::start();
             Ok(())
         })
         .build(tauri::generate_context!())
