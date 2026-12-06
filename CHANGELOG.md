@@ -4,6 +4,14 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.27.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.0...v0.27.1) - 2026-12-06
+
+### Corrections
+
+- **tauri :** reprendre la taille normale au démarrage en encoche ([58a9686](https://github.com/MartinVoron/augmented_pc_deck/commit/58a96861a0067e828a4d93d44e2057d9f1ff3451))
+- **tauri :** rendre la taille d'avant l'encoche au retour ([a57649a](https://github.com/MartinVoron/augmented_pc_deck/commit/a57649af1c07ceda5dea29ab82c2cf08f1005cb5))
+- **tauri :** garder la taille au premier démarrage en encoche ([3023771](https://github.com/MartinVoron/augmented_pc_deck/commit/30237714d9f0f8dc94dd49216ec83c116219c264))
+
 ## [0.27.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.26.2...v0.27.0) - 2026-12-05
 
 ### Nouveautés
