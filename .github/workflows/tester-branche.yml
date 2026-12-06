@@ -3,7 +3,7 @@ name: Tester la branche
 # Lance la CI Windows et Linux (ci.yml) à chaque envoi sur une branche test/, sans PR.
 on:
   push:
-    branches: ['test/**']
+    branches: ["test/**"]
 
 jobs:
   ci:
