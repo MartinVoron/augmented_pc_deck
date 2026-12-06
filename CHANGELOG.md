@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.31.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.30.0...v0.31.0) - 2026-12-06
+
+### Nouveautés
+
+- **interface :** ajouter la tuile Temps par projet ([b1cbe19](https://github.com/MartinVoron/augmented_pc_deck/commit/b1cbe197c1f7f7def67da748ecb413f07bb90b1a))
+
 ## [0.30.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.29.0...v0.30.0) - 2026-12-06
 
 ### Nouveautés
