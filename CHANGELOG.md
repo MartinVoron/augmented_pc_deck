@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.29.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.28.0...v0.29.0) - 2026-12-06
+
+### Nouveautés
+
+- **interface :** ajouter une tuile bloc-notes ([0532ffa](https://github.com/MartinVoron/augmented_pc_deck/commit/0532ffaab63ee5a77a131f48f83fbf72105afd3f))
+- **interface :** ranger la fenêtre active en moitié ou en quart ([6c54774](https://github.com/MartinVoron/augmented_pc_deck/commit/6c547744cbb34f384de0e9bcdc1f64930ddbf45e))
+
 ## [0.28.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.1...v0.28.0) - 2026-12-06
 
 ### Nouveautés
