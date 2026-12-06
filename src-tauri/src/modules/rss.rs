@@ -113,7 +113,7 @@ async fn fetch(url: &str) -> AppResult<Feed> {
         .ok()
         .filter(|u| u.scheme() == "https")
         .ok_or_else(|| AppError::InvalidInput(format!("adresse refusée : {url}")))?;
-    let response = feed_client()
+    let mut response = feed_client()
         .get(parsed)
         .send()
         .await
@@ -131,12 +131,18 @@ async fn fetch(url: &str) -> AppResult<Feed> {
     {
         return Err(AppError::Other("le flux est trop volumineux".into()));
     }
-    let body = response
-        .bytes()
+    // Lecture par morceaux : la limite s'applique pendant le téléchargement, même sans
+    // `Content-Length` (transfert fragmenté).
+    let mut body: Vec<u8> = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
         .await
-        .map_err(|e| network_error("Le flux", e))?;
-    if body.len() > MAX_BYTES {
-        return Err(AppError::Other("le flux est trop volumineux".into()));
+        .map_err(|e| network_error("Le flux", e))?
+    {
+        if body.len() + chunk.len() > MAX_BYTES {
+            return Err(AppError::Other("le flux est trop volumineux".into()));
+        }
+        body.extend_from_slice(&chunk);
     }
     let text = String::from_utf8_lossy(&body);
     parse_feed(url, &text)
