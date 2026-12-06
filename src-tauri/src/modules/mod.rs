@@ -18,6 +18,7 @@ pub mod launcher;
 pub mod music;
 pub mod network;
 pub mod processes;
+pub mod rss;
 pub mod scripts;
 pub mod settings;
 pub mod timers;

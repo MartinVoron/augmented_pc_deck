@@ -4,6 +4,18 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.32.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.31.0...v0.32.0) - 2026-12-06
+
+### Nouveautés
+
+- **tauri :** mesurer le débit et la latence réseau ([937e8a2](https://github.com/MartinVoron/augmented_pc_deck/commit/937e8a2a1ef8d97f576588e3d564bf4f80fdccd1))
+- **interface :** afficher la tuile Réseau ([a12c92e](https://github.com/MartinVoron/augmented_pc_deck/commit/a12c92ea1759a97e336cfa87e77dbac1ab552ea1))
+
+### Corrections
+
+- **interface :** typer la tuile Réseau comme les autres ([1cd34c4](https://github.com/MartinVoron/augmented_pc_deck/commit/1cd34c4fee19ed13576ea8e4ef12044d9972b056))
+- **interface :** limiter la latence à une minute ([a0ba7f4](https://github.com/MartinVoron/augmented_pc_deck/commit/a0ba7f41e7e59d35d43a142cf3f648219c987872))
+
 ## [0.31.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.30.0...v0.31.0) - 2026-12-06
 
 ### Nouveautés
