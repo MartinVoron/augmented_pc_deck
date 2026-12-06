@@ -44,6 +44,10 @@ export interface TileConfig {
   metrics?: GraphMetric[];
   /** Adresses des flux d'une tuile Flux RSS. */
   feeds?: string[];
+  /** Adresse https, chemin pointé et libellé d'une tuile API personnalisée. */
+  apiUrl?: string;
+  apiPath?: string;
+  apiLabel?: string;
   /** Texte d'une tuile Bloc-notes. */
   note?: string;
   /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */

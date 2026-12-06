@@ -36,6 +36,7 @@ describe("registre des tuiles", () => {
       "weather",
       "rss",
       "scripts",
+      "api",
     ]);
   });
 

@@ -275,6 +275,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     music_control: undefined,
     weather_search: [],
     rss_fetch: [],
+    api_fetch: { valeur: 42 },
     clipboard_history: [],
     clipboard_copy: undefined,
     github_connect: () => responses.github_account as never,

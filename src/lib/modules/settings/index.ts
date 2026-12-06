@@ -53,6 +53,10 @@ export interface TileSettings {
   location?: Place;
   /** Adresses des flux d'une tuile Flux RSS. */
   feeds?: string[];
+  /** Adresse https, chemin pointé et libellé d'une tuile API personnalisée. */
+  apiUrl?: string;
+  apiPath?: string;
+  apiLabel?: string;
 }
 
 /** Une page de tuiles (un onglet). */
