@@ -4,6 +4,18 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.28.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.1...v0.28.0) - 2026-12-06
+
+### Nouveautés
+
+- **lanceur :** placer l'encoche dans un coin ([88ee30d](https://github.com/MartinVoron/augmented_pc_deck/commit/88ee30dd66303f40afd1f941efa555f6c50ca4e4))
+- **lanceur :** afficher l'encoche dans un coin ([d8da93b](https://github.com/MartinVoron/augmented_pc_deck/commit/d8da93bbff23b17786638c5503754f9dae4601ff))
+- **lanceur :** arrondir l'angle extérieur de l'encoche dans un coin ([38f907a](https://github.com/MartinVoron/augmented_pc_deck/commit/38f907a573ed5f4e0ca83a002d04e2a4de8f1adf))
+
+### Corrections
+
+- **lanceur :** remettre le commentaire de notchPath à sa place ([45a628d](https://github.com/MartinVoron/augmented_pc_deck/commit/45a628d1ae08150abc535fcbc0ff8c698a8a8bf7))
+
 ## [0.27.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.0...v0.27.1) - 2026-12-06
 
 ### Corrections
