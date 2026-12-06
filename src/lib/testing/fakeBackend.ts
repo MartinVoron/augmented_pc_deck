@@ -65,7 +65,7 @@ function rememberDock(config: Config, before: Config) {
 export function defaultConfig(): Config {
   return {
     version: 4,
-    general: { language: "fr", notificationsEnabled: true },
+    general: { language: "fr", notificationsEnabled: true, focusMode: false },
     window: {
       alwaysOnTop: false,
       fullscreen: false,
@@ -229,6 +229,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     appearance_preset_read: "{}",
     appearance_preset_write: undefined,
     processes_kill: undefined,
+    fenetres_snap: undefined,
     timers_start: ({ name, durationMs }) => ({
       name,
       status: "running",

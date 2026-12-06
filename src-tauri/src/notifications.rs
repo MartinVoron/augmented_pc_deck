@@ -69,26 +69,33 @@ pub struct Notification {
     pub sound: Option<Sound>,
 }
 
-/// État partagé : notifications activées ou coupées.
+/// État partagé : notifications activées ou coupées, mode focus actif ou non.
 pub struct NotificationSettings {
     enabled: AtomicBool,
+    focus: AtomicBool,
 }
 
 impl Default for NotificationSettings {
     fn default() -> Self {
         Self {
             enabled: AtomicBool::new(true),
+            focus: AtomicBool::new(false),
         }
     }
 }
 
 impl NotificationSettings {
+    /// Vrai si les notifications partent : activées et mode focus éteint.
     pub fn is_enabled(&self) -> bool {
-        self.enabled.load(Ordering::Relaxed)
+        self.enabled.load(Ordering::Relaxed) && !self.focus.load(Ordering::Relaxed)
     }
 
     pub fn set_enabled(&self, enabled: bool) {
         self.enabled.store(enabled, Ordering::Relaxed);
+    }
+
+    pub fn set_focus(&self, focus: bool) {
+        self.focus.store(focus, Ordering::Relaxed);
     }
 }
 
@@ -164,6 +171,15 @@ mod tests {
         assert!(settings.is_enabled());
         settings.set_enabled(false);
         assert!(!settings.is_enabled());
+    }
+
+    #[test]
+    fn focus_mode_silences_notifications() {
+        let settings = NotificationSettings::default();
+        settings.set_focus(true);
+        assert!(!settings.is_enabled());
+        settings.set_focus(false);
+        assert!(settings.is_enabled());
     }
 
     #[test]

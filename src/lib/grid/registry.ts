@@ -4,11 +4,13 @@
 import { claudeTile } from "../modules/claude/tile";
 import { clipboardTile } from "../modules/clipboard/tile";
 import { clockTile } from "../modules/clock/tile";
+import { fenetresTile } from "../modules/fenetres/tile";
 import { githubTile } from "../modules/github/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
+import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
@@ -18,9 +20,11 @@ import type { TileDefinition } from "./tileDefinition";
 export const TILES = {
   launcher: launcherTile,
   processes: processesTile,
+  fenetres: fenetresTile,
   graphs: graphsTile,
   timers: timersTile,
   todos: todosTile,
+  notes: notesTile,
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,
