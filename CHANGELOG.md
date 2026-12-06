@@ -4,6 +4,17 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.34.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.33.0...v0.34.0) - 2026-12-06
+
+### Nouveautés
+
+- **agenda :** tuile des rendez-vous du jour (Google Agenda) ([279e679](https://github.com/MartinVoron/augmented_pc_deck/commit/279e6796e093981be8a0fcd5e4cdfa5c055865fc))
+
+### Corrections
+
+- **agenda :** mettre en avant le prochain rendez-vous horaire ([5784ba1](https://github.com/MartinVoron/augmented_pc_deck/commit/5784ba1b77d9d0838d7a74a57b5052c29015163d))
+- **agenda :** mettre en avant le prochain rendez-vous en liste ([2d2163d](https://github.com/MartinVoron/augmented_pc_deck/commit/2d2163d8d8e52a7ba5c74c662c0b46d42a731ad2))
+
 ## [0.33.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.32.0...v0.33.0) - 2026-12-06
 
 ### Nouveautés
