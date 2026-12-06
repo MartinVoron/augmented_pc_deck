@@ -51,6 +51,20 @@ const TILES: { kind: string; title: string; buttons: string[]; extra?: object }[
   { kind: "claude", title: "Claude", buttons: ["Effacer les notifications"] },
   { kind: "clock", title: "Horloge", buttons: [] },
   { kind: "weather", title: "Météo", buttons: ["Actualiser la météo"] },
+  {
+    kind: "fenetres",
+    title: "Fenêtres",
+    buttons: [
+      "Quart haut gauche",
+      "Moitié haute",
+      "Quart haut droit",
+      "Moitié gauche",
+      "Moitié droite",
+      "Quart bas gauche",
+      "Moitié basse",
+      "Quart bas droit",
+    ],
+  },
 ];
 
 /** Tailles proposées et personnalisées, dont les plus basses et les plus étroites. */

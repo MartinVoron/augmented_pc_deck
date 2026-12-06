@@ -33,8 +33,9 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) -> AppResult<()> {
 
 /// Applique les réglages qui concernent d'autres parties de l'application.
 fn apply<R: Runtime>(app: &AppHandle<R>, config: &Config) {
-    app.state::<NotificationSettings>()
-        .set_enabled(config.general.notifications_enabled);
+    let notifications = app.state::<NotificationSettings>();
+    notifications.set_enabled(config.general.notifications_enabled);
+    notifications.set_focus(config.general.focus_mode);
     shortcut::apply(app, &config.window.toggle_shortcut);
     // Ancrée en encoche, la fenêtre ignore le premier plan et le plein écran.
     if !dock::apply(app, &config.window) {

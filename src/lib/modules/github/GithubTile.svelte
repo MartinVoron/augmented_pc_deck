@@ -106,7 +106,7 @@
           {#each section.items as item, i (i)}
             <li>
               <button type="button" class="item" onclick={() => open(item.url)}>
-                <span class="title">{item.title}</span>
+                <span class="title" data-sensible>{item.title}</span>
                 <span class="meta">
                   {item.repo}{item.number ? `#${item.number}` : ""}
                   {#if item.reason}· {reasonLabel(item.reason)}{/if}

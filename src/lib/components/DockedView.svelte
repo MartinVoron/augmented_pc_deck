@@ -27,7 +27,18 @@
   NotchPreview.svelte) : bord et état imposés, et rien n'est envoyé au Rust.
 -->
 <script lang="ts">
-  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play } from "@lucide/svelte";
+  import {
+    ArrowDown,
+    ArrowDownLeft,
+    ArrowDownRight,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    ArrowUpLeft,
+    ArrowUpRight,
+    Pause,
+    Play,
+  } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
@@ -206,7 +217,16 @@
 
   /** Bord visé pendant que l'encoche est glissée (`null` : elle reste où elle est). */
   let aimed = $state<RailEdge | null>(null);
-  const ARROWS = { top: ArrowUp, bottom: ArrowDown, left: ArrowLeft, right: ArrowRight };
+  const ARROWS = {
+    top: ArrowUp,
+    bottom: ArrowDown,
+    left: ArrowLeft,
+    right: ArrowRight,
+    "top-left": ArrowUpLeft,
+    "top-right": ArrowUpRight,
+    "bottom-left": ArrowDownLeft,
+    "bottom-right": ArrowDownRight,
+  };
   let Arrow = $derived(aimed ? ARROWS[aimed] : null);
 
   function hold(held: boolean) {
@@ -355,11 +375,11 @@
     position: absolute;
   }
 
-  .dock[data-edge="top"] {
+  .dock:is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) {
     align-items: flex-start;
   }
 
-  .dock[data-edge="bottom"] {
+  .dock:is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) {
     align-items: flex-end;
   }
 
@@ -390,8 +410,8 @@
     background: var(--notch-fill, #000);
   }
 
-  [data-edge="top"] .body,
-  [data-edge="bottom"] .body {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .body,
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .body {
     inset: 0 calc(-1 * var(--ear));
   }
 
@@ -425,17 +445,17 @@
     cursor: pointer;
   }
 
-  [data-edge="top"] .notch,
-  [data-edge="bottom"] .notch {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .notch,
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .notch {
     left: 50%;
     translate: -50% 0;
   }
 
-  [data-edge="top"] .notch {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .notch {
     top: 0;
   }
 
-  [data-edge="bottom"] .notch {
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .notch {
     bottom: 0;
   }
 
@@ -453,11 +473,11 @@
     right: 0;
   }
 
-  [data-edge="top"] .notch {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .notch {
     border-radius: 0 0 var(--radius-folded) var(--radius-folded);
   }
 
-  [data-edge="bottom"] .notch {
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .notch {
     border-radius: var(--radius-folded) var(--radius-folded) 0 0;
   }
 
@@ -534,16 +554,16 @@
     outline-offset: 1px;
   }
 
-  [data-edge="top"] .play,
-  [data-edge="bottom"] .play {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .play,
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .play {
     left: calc(50% + var(--notch-width) / 2 - var(--end) - var(--size));
   }
 
-  [data-edge="top"] .play {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .play {
     top: calc((var(--notch-height) - var(--size)) / 2);
   }
 
-  [data-edge="bottom"] .play {
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .play {
     bottom: calc((var(--notch-height) - var(--size)) / 2);
   }
 
@@ -591,17 +611,17 @@
     transition: opacity 180ms ease 90ms;
   }
 
-  [data-edge="top"] .panel,
-  [data-edge="bottom"] .panel {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .panel,
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .panel {
     left: 50%;
     transform: translateX(-50%);
   }
 
-  [data-edge="top"] .panel {
+  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .panel {
     top: 0;
   }
 
-  [data-edge="bottom"] .panel {
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .panel {
     bottom: 0;
   }
 
@@ -628,7 +648,7 @@
   }
 
   /* La bande est collée au bord de l'écran, les tuiles à côté. */
-  [data-edge="bottom"] .panel {
+  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .panel {
     flex-direction: column-reverse;
   }
 
