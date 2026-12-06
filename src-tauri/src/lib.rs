@@ -17,7 +17,7 @@ use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, fenetres, github, graphs, launcher, network, scripts, settings, weather};
+use modules::{app, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -106,6 +106,7 @@ pub fn run() {
             claude::claude_clear,
             weather::weather_forecast,
             weather::weather_search,
+            rss::rss_fetch,
             clipboard::clipboard_history,
             clipboard::clipboard_copy,
         ])

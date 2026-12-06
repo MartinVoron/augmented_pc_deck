@@ -13,6 +13,7 @@ import { musicTile } from "../modules/music/tile";
 import { networkTile } from "../modules/network/tile";
 import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
+import { rssTile } from "../modules/rss/tile";
 import { scriptsTile } from "../modules/scripts/tile";
 import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
@@ -37,6 +38,7 @@ export const TILES = {
   clipboard: clipboardTile,
   clock: clockTile,
   weather: weatherTile,
+  rss: rssTile,
   scripts: scriptsTile,
 } satisfies Record<string, TileDefinition>;
 
