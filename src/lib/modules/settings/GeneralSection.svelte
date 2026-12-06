@@ -96,6 +96,11 @@
     <button type="button" class="key" onclick={sendTest}>Envoyer une notification d'essai</button>
     {#if testMessage}<span class="hint" role="status">{testMessage}</span>{/if}
   </div>
+  <Toggle
+    label="Mode focus (sans notifications, tâches à faire seulement)"
+    checked={settings.config.general.focusMode ?? false}
+    onchange={(focusMode) => updateSettings((config) => (config.general.focusMode = focusMode))}
+  />
 
   <h3>Fenêtre</h3>
   <Toggle

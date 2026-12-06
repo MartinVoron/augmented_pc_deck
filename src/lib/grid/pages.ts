@@ -72,10 +72,11 @@ export function addPage(
   pages: PageConfig[],
   template: PageTemplate,
   name = template.name,
+  reserved: { id: string }[] = [],
 ): { pages: PageConfig[]; page: PageConfig } {
   let n = pages.length + 1;
   while (pages.some((p) => p.id === `page-${n}`)) n++;
-  const taken: { id: string }[] = [...allTiles(pages)];
+  const taken: { id: string }[] = [...allTiles(pages), ...reserved];
   const tiles: TileConfig[] = template.tiles.map(({ kind, size }) => {
     const tile: TileConfig = { id: newTileId(taken, kind), kind, title: TILES[kind].title, size };
     taken.push(tile);

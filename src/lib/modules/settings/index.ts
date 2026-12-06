@@ -12,6 +12,8 @@ import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
 import type { Todo } from "../todos";
+import type { Script } from "../scripts";
+import type { TrackedProject, Tracking } from "../suivi";
 import type { Place } from "../weather";
 
 /** Une tuile de la grille, telle qu'enregistrée dans la configuration. */
@@ -25,6 +27,8 @@ export interface TileSettings {
   size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */
   shortcuts?: Shortcut[];
+  /** Scripts d'une tuile des scripts. */
+  scripts?: Script[];
   /** Comptes à rebours d'une tuile des minuteurs. */
   timers?: TimerSettings[];
   /** Durées du mode Pomodoro d'une tuile des minuteurs. */
@@ -33,14 +37,22 @@ export interface TileSettings {
   todos?: Todo[];
   /** Habitudes d'une tuile Habitudes. */
   habits?: Habit[];
+  /** Texte d'une tuile Bloc-notes. */
+  note?: string;
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Projets d'une tuile Temps par projet. */
+  projects?: TrackedProject[];
+  /** Projet suivi en ce moment, d'une tuile Temps par projet. */
+  tracking?: Tracking | null;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
   metrics?: GraphMetric[];
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
+  /** Adresses des flux d'une tuile Flux RSS. */
+  feeds?: string[];
 }
 
 /** Une page de tuiles (un onglet). */
@@ -56,6 +68,23 @@ export interface PageSettings {
   tiles: TileSettings[];
 }
 
+/** Un profil de disposition enregistré : un jeu de pages, hors du profil actif. */
+export interface ProfileSettings {
+  id: string;
+  name: string;
+  pages: PageSettings[];
+}
+
+/** Disposition : les pages du profil actif, puis les autres profils (voir `src/lib/grid/profiles.ts`). */
+export interface LayoutSettings {
+  /** Pages de tuiles du profil actif, dans l'ordre des onglets. */
+  pages: PageSettings[];
+  /** Profil actif (« Principal » si absent). */
+  profile?: { id: string; name: string };
+  /** Les autres profils de disposition (aucun si absent). */
+  profiles?: ProfileSettings[];
+}
+
 /** Configuration complète de l'application (fichier `config.json`). */
 export interface Config {
   version: number;
@@ -63,6 +92,8 @@ export interface Config {
     /** Langue de l'interface (`fr` uniquement pour l'instant). */
     language: string;
     notificationsEnabled: boolean;
+    /** Mode focus : aucune notification, et seules les tâches à faire restent visibles. */
+    focusMode?: boolean;
   };
   window: {
     /** Fenêtre toujours au-dessus des autres. */
@@ -88,10 +119,7 @@ export interface Config {
     /** Raccourci global qui ouvre ou replie l'encoche (vide : aucun ; absent : par défaut). */
     toggleShortcut?: string;
   };
-  layout: {
-    /** Pages de tuiles, dans l'ordre des onglets. */
-    pages: PageSettings[];
-  };
+  layout: LayoutSettings;
   /** Réglages du module GitHub (absents d'une ancienne configuration). */
   github?: {
     /** Intervalle de rafraîchissement de l'activité, en minutes. */

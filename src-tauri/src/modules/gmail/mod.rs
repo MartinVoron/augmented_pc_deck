@@ -6,7 +6,7 @@
 //! reste seulement en mémoire et est renouvelé automatiquement.
 
 mod inbox;
-mod oauth;
+pub(crate) mod oauth;
 
 use std::time::{Duration, Instant};
 
@@ -171,7 +171,7 @@ pub async fn gmail_connect(
             "l'ID client se termine par « .apps.googleusercontent.com »".into(),
         ));
     }
-    let tokens = oauth::login(&client, |url| {
+    let tokens = oauth::login(&client, oauth::SCOPE, |url| {
         open::that_detached(url)
             .map_err(|e| AppError::Other(format!("impossible d'ouvrir le navigateur : {e}")))
     })

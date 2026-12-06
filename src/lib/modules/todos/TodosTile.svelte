@@ -10,6 +10,7 @@
   import { fitItems } from "../../actions/fitItems";
   import HiddenCount from "../../components/HiddenCount.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
+  import { settings } from "../settings/state.svelte";
   import { updateTodos, updateTodosTile } from "./state";
 
   let { tile }: { tile: TileConfig } = $props();
@@ -17,8 +18,10 @@
   let hidden = $state(0);
 
   let todos = $derived(tile.todos ?? []);
+  /** En mode focus, seules les tâches à faire restent visibles. */
   let hideDone = $derived(tile.hideDone ?? false);
-  let visible = $derived(hideDone ? todos.filter((t) => !t.done) : todos);
+  let focus = $derived(settings.config?.general?.focusMode ?? false);
+  let visible = $derived(hideDone || focus ? todos.filter((t) => !t.done) : todos);
   let doneCount = $derived(todos.filter((t) => t.done).length);
 
   let newText = $state("");
@@ -95,6 +98,7 @@
           <input
             id="{tile.id}-edit"
             class="edit"
+            data-sensible
             aria-label="Texte de la tâche"
             bind:value={editText}
             onblur={finishEdit}
@@ -104,7 +108,7 @@
             }}
           />
         {:else}
-          <span class="text" role="presentation" ondblclick={() => startEdit(todo)}>
+          <span class="text" data-sensible role="presentation" ondblclick={() => startEdit(todo)}>
             {todo.text}
           </span>
           <span class="actions">
@@ -156,7 +160,12 @@
   {/if}
 
   <form onsubmit={add}>
-    <input bind:value={newText} placeholder="Nouvelle tâche…" aria-label="Nouvelle tâche" />
+    <input
+      bind:value={newText}
+      data-sensible
+      placeholder="Nouvelle tâche…"
+      aria-label="Nouvelle tâche"
+    />
     <button type="submit" class="icon" aria-label="Ajouter la tâche" disabled={!newText.trim()}>
       <Plus size={14} />
     </button>

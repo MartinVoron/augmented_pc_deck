@@ -1,7 +1,9 @@
 import type { GraphMetric } from "../modules/graphs";
 import type { Habit } from "../modules/habits";
+import type { Script } from "../modules/scripts";
 import type { Shortcut } from "../modules/launcher";
 import type { TimerSettings } from "../modules/timers";
+import type { TrackedProject, Tracking } from "../modules/suivi";
 import type { PomodoroSettings } from "../modules/timers/pomodoro";
 import type { Todo } from "../modules/todos";
 import type { Place } from "../modules/weather";
@@ -18,6 +20,8 @@ export interface TileConfig {
   size: TileSize;
   /** Raccourcis d'une tuile du lanceur. */
   shortcuts?: Shortcut[];
+  /** Scripts d'une tuile des scripts. */
+  scripts?: Script[];
   /** Comptes à rebours d'une tuile des minuteurs. */
   timers?: TimerSettings[];
   /** Durées du mode Pomodoro d'une tuile des minuteurs. */
@@ -28,12 +32,20 @@ export interface TileConfig {
   habits?: Habit[];
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Projets d'une tuile Temps par projet. */
+  projects?: TrackedProject[];
+  /** Projet suivi en ce moment, d'une tuile Temps par projet. */
+  tracking?: Tracking | null;
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
   metrics?: GraphMetric[];
+  /** Adresses des flux d'une tuile Flux RSS. */
+  feeds?: string[];
+  /** Texte d'une tuile Bloc-notes. */
+  note?: string;
   /** Couleur de fond propre à la tuile (`#rrggbb`) ; absente : celle du thème. */
   color?: string;
 }

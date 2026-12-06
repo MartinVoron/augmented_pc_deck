@@ -3,13 +3,18 @@
 // (un test le vérifie). `call` n'accepte que ces noms, avec ces arguments.
 import type { DockStatus } from "./dock";
 import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
+import type { ClipEntry } from "./modules/clipboard";
 import type { GithubAccount, GithubActivity } from "./modules/github";
+import type { CalendarAccount, Agenda } from "./modules/calendar";
 import type { GmailAccount, Inbox } from "./modules/gmail";
 import type { MusicAction, NowPlaying } from "./modules/music";
 import type { GpuUsage } from "./modules/graphs";
+import type { NetworkTotals } from "./modules/network";
+import type { SnapPosition } from "./modules/fenetres";
 import type { ProcessInfo, Usage } from "./modules/processes";
 import type { Config, Section } from "./modules/settings";
 import type { TimerAlert, TimerRun, TimerRuns } from "./modules/timers";
+import type { Feed } from "./modules/rss";
 import type { Forecast, Place } from "./modules/weather";
 import type { AppNotification } from "./notifications";
 import type { ShortcutStatus } from "./shortcut";
@@ -50,10 +55,15 @@ export const COMMANDS = {
   launcher_icon: command<{ target: string }, string | null>(),
   launcher_read_image: command<{ path: string }, string>(),
 
+  scripts_run: command<{ program: string; args: string }, void>(),
+
   processes_usage: command<None, Usage>(),
   processes_list: command<None, ProcessInfo[]>(),
   processes_kill: command<{ pid: number; name: string }, void>(),
+  fenetres_snap: command<{ position: SnapPosition }, void>(),
   graphs_gpu: command<None, GpuUsage | null>(),
+  network_totals: command<None, NetworkTotals>(),
+  network_latency: command<None, number | null>(),
 
   timers_list: command<None, TimerRuns>(),
   timers_start: command<
@@ -66,8 +76,12 @@ export const COMMANDS = {
   music_now_playing: command<None, NowPlaying | null>(),
   music_control: command<{ action: MusicAction }, void>(),
 
+  clipboard_history: command<None, ClipEntry[]>(),
+  clipboard_copy: command<{ text: string }, void>(),
+
   weather_forecast: command<{ latitude: number; longitude: number }, Forecast>(),
   weather_search: command<{ name: string }, Place[]>(),
+  rss_fetch: command<{ urls: string[] }, Feed[]>(),
 
   github_connect: command<{ token: string }, GithubAccount>(),
   github_account: command<None, GithubAccount | null>(),
@@ -78,6 +92,10 @@ export const COMMANDS = {
   gmail_account: command<None, GmailAccount | null>(),
   gmail_disconnect: command<None, void>(),
   gmail_unread: command<{ notify: boolean }, Inbox>(),
+  calendar_connect: command<{ clientId: string; clientSecret: string }, CalendarAccount>(),
+  calendar_account: command<None, CalendarAccount | null>(),
+  calendar_disconnect: command<None, void>(),
+  calendar_agenda: command<{ from: string; to: string }, Agenda>(),
 
   claude_status: command<None, ClaudeStatus>(),
   claude_install_hook: command<None, ClaudeStatus>(),

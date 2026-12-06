@@ -20,6 +20,8 @@ une seule fois. Il faut environ 10 minutes, et c'est gratuit.
 1. Ouvrez [API Gmail](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
 2. Cliquez sur **Activer**.
 
+Pour l'agenda (Google Agenda), activez aussi l'[API Google Agenda](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) dans le même projet : le même identifiant OAuth sert aux deux.
+
 ## 3. Configurer l'écran de consentement
 
 1. Ouvrez [Plateforme Google Auth > Branding](https://console.cloud.google.com/auth/branding)
