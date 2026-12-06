@@ -4,6 +4,17 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.35.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.34.0...v0.35.0) - 2026-12-06
+
+### Nouveautés
+
+- **taches :** ajouter la logique des habitudes et la série ([eda476b](https://github.com/MartinVoron/augmented_pc_deck/commit/eda476b563a96ee6532dd1e5037650b758505452))
+- **taches :** afficher une tuile des habitudes ([cdcb0d7](https://github.com/MartinVoron/augmented_pc_deck/commit/cdcb0d76d87239f2b020cd25ea26fdd5c5e6a530))
+
+### Corrections
+
+- **taches :** mettre à jour le jour des habitudes à minuit ([1dda9f5](https://github.com/MartinVoron/augmented_pc_deck/commit/1dda9f583d44222fcb5cedb0e9b8ff05a3cfaba8))
+
 ## [0.34.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.33.0...v0.34.0) - 2026-12-06
 
 ### Nouveautés
