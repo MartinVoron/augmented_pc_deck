@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { findOverlaps } from "./overlaps";
 
 // Chaque thème (Verre macOS, Sombre, Clair) affiche l'accueil complet, sans chevauchement,
-// et l'aperçu de la page de l'encoche. Les captures sont jointes au rapport pour une relecture
+// et les réglages d'apparence. Les captures sont jointes au rapport pour une relecture
 // visuelle (clair et sombre), sans comparaison pixel à pixel (rendu différent Windows / Linux).
 
 const themes = [
@@ -43,7 +43,10 @@ for (const { theme, scheme } of themes) {
       expect(pageErrors).toEqual([]);
     });
 
-    test("affiche l'aperçu de la page de l'encoche", async ({ page, pageErrors }, testInfo) => {
+    test("affiche les réglages d'apparence avec le thème choisi", async ({
+      page,
+      pageErrors,
+    }, testInfo) => {
       await page.goto("/");
       await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
       await page.getByRole("button", { name: "Apparence" }).click();

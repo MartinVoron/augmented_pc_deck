@@ -56,7 +56,7 @@ Légende : ✅ couvert · ◐ partiel · ✗ manquant · N/A natif, hors navigat
 | Élément | Test(s) | Statut |
 |---|---|---|
 | Accueil complet dans chaque thème, sans chevauchement | `themes.spec.ts` (captures jointes au rapport) | ✅ |
-| Aperçu des réglages d'apparence dans chaque thème | `themes.spec.ts` (captures jointes) | ✅ |
+| Réglages d'apparence dans chaque thème | `themes.spec.ts` (captures jointes) | ✅ |
 | Choix du thème et « Comme Windows » | `parametres.spec.ts` | ✅ |
 | Pas de chevauchement, défilement fin, tuiles | `chevauchements.spec.ts`, `defilement.spec.ts`, `tuiles.spec.ts` | ✅ |
 | Touches en relief, mouvement, rapidité des clics | `composants.spec.ts`, `mouvement.spec.ts` | ✅ |
@@ -65,7 +65,7 @@ Légende : ✅ couvert · ◐ partiel · ✗ manquant · N/A natif, hors navigat
 
 ## Tests unitaires Rust
 
-212 tests dans 37 fichiers. Sans tests : `todos.rs`, `settings/presets.rs`, `http.rs`, `logging.rs`, `layer.rs`,
+Sans tests : `todos.rs`, `settings/presets.rs`, `http.rs`, `logging.rs`, `layer.rs`,
 `music/platform.rs` (code propre à chaque système).
 
 ## Limites
