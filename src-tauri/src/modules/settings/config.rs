@@ -75,6 +75,8 @@ pub struct GeneralSettings {
     pub language: String,
     /// Notifications Windows activées pour toute l'application.
     pub notifications_enabled: bool,
+    /// Mode focus : aucune notification, et la liste de tâches ne montre que ce qui reste à faire.
+    pub focus_mode: bool,
 }
 
 impl Default for GeneralSettings {
@@ -82,6 +84,7 @@ impl Default for GeneralSettings {
         Self {
             language: "fr".into(),
             notifications_enabled: true,
+            focus_mode: false,
         }
     }
 }

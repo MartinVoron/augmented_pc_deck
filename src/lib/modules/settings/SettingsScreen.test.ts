@@ -45,7 +45,7 @@ describe("SettingsScreen", () => {
 
     expect(backend.callsTo("settings_update")).toContainEqual({
       section: "general",
-      value: { language: "fr", notificationsEnabled: false },
+      value: { language: "fr", notificationsEnabled: false, focusMode: false },
     });
   });
 
