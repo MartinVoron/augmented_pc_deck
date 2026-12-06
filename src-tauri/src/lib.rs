@@ -11,6 +11,7 @@ pub mod shortcut;
 pub mod tokens;
 pub mod window;
 
+use modules::calendar::{self, CalendarState};
 use modules::claude::{self, ClaudeState};
 use modules::clipboard::{self, ClipboardState};
 use modules::gmail::{self, GmailState};
@@ -50,6 +51,7 @@ pub fn run() {
         .manage(Timers::default())
         .manage(MusicState::default())
         .manage(GmailState::default())
+        .manage(CalendarState::default())
         .manage(ClaudeState::default())
         .manage(ClipboardState::default())
         .on_window_event(window::on_window_event)
@@ -99,6 +101,10 @@ pub fn run() {
             gmail::gmail_account,
             gmail::gmail_disconnect,
             gmail::gmail_unread,
+            calendar::calendar_connect,
+            calendar::calendar_account,
+            calendar::calendar_disconnect,
+            calendar::calendar_agenda,
             claude::claude_status,
             claude::claude_install_hook,
             claude::claude_regenerate_token,

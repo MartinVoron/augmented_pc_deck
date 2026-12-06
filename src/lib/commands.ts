@@ -5,6 +5,7 @@ import type { DockStatus } from "./dock";
 import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
 import type { ClipEntry } from "./modules/clipboard";
 import type { GithubAccount, GithubActivity } from "./modules/github";
+import type { CalendarAccount, Agenda } from "./modules/calendar";
 import type { GmailAccount, Inbox } from "./modules/gmail";
 import type { MusicAction, NowPlaying } from "./modules/music";
 import type { GpuUsage } from "./modules/graphs";
@@ -91,6 +92,10 @@ export const COMMANDS = {
   gmail_account: command<None, GmailAccount | null>(),
   gmail_disconnect: command<None, void>(),
   gmail_unread: command<{ notify: boolean }, Inbox>(),
+  calendar_connect: command<{ clientId: string; clientSecret: string }, CalendarAccount>(),
+  calendar_account: command<None, CalendarAccount | null>(),
+  calendar_disconnect: command<None, void>(),
+  calendar_agenda: command<{ from: string; to: string }, Agenda>(),
 
   claude_status: command<None, ClaudeStatus>(),
   claude_install_hook: command<None, ClaudeStatus>(),

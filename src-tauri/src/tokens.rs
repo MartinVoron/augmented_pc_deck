@@ -1,4 +1,4 @@
-//! Jetons de connexion (GitHub, Gmail, Claude), gardés hors des fichiers de l'application.
+//! Jetons de connexion (GitHub, Gmail, Google Agenda, Claude), gardés hors des fichiers de l'application.
 //!
 //! Sous Windows, ils sont stockés dans le Gestionnaire d'identification
 //! (Panneau de configuration > Gestionnaire d'identification > Informations
@@ -28,17 +28,19 @@ pub const SERVICE: &str = "augmented-pc-deck";
 pub enum TokenKind {
     Github,
     Gmail,
+    Calendar,
     Claude,
 }
 
 impl TokenKind {
-    pub const ALL: [TokenKind; 3] = [Self::Github, Self::Gmail, Self::Claude];
+    pub const ALL: [TokenKind; 4] = [Self::Github, Self::Gmail, Self::Calendar, Self::Claude];
 
     /// Nom du compte dans le Gestionnaire d'identification.
     fn account(self) -> &'static str {
         match self {
             Self::Github => "github",
             Self::Gmail => "gmail",
+            Self::Calendar => "calendar",
             Self::Claude => "claude",
         }
     }
@@ -47,6 +49,7 @@ impl TokenKind {
         match self {
             Self::Github => "GitHub",
             Self::Gmail => "Gmail",
+            Self::Calendar => "Google Agenda",
             Self::Claude => "Claude",
         }
     }

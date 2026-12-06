@@ -1,6 +1,7 @@
 // Registre des tuiles : tous les types de tuiles que le tableau de bord sait afficher.
 // Ajouter un type de tuile : créer son module avec un fichier `tile.ts`, puis l'ajouter ici.
 // L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
+import { calendarTile } from "../modules/calendar/tile";
 import { claudeTile } from "../modules/claude/tile";
 import { clipboardTile } from "../modules/clipboard/tile";
 import { clockTile } from "../modules/clock/tile";
@@ -34,6 +35,7 @@ export const TILES = {
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,
+  calendar: calendarTile,
   claude: claudeTile,
   clipboard: clipboardTile,
   clock: clockTile,
