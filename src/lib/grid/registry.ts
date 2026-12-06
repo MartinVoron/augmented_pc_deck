@@ -12,6 +12,7 @@ import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
 import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
+import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
 import { weatherTile } from "../modules/weather/tile";
@@ -24,6 +25,7 @@ export const TILES = {
   graphs: graphsTile,
   timers: timersTile,
   todos: todosTile,
+  suivi: suiviTile,
   notes: notesTile,
   music: musicTile,
   github: githubTile,

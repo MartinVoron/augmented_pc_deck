@@ -11,6 +11,7 @@ import type { Shortcut } from "../launcher";
 import type { TimerSettings } from "../timers";
 import type { PomodoroSettings } from "../timers/pomodoro";
 import type { Todo } from "../todos";
+import type { TrackedProject, Tracking } from "../suivi";
 import type { Place } from "../weather";
 
 /** Une tuile de la grille, telle qu'enregistrée dans la configuration. */
@@ -34,6 +35,10 @@ export interface TileSettings {
   note?: string;
   /** Masque les tâches terminées. */
   hideDone?: boolean;
+  /** Projets d'une tuile Temps par projet. */
+  projects?: TrackedProject[];
+  /** Projet suivi en ce moment, d'une tuile Temps par projet. */
+  tracking?: Tracking | null;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */
   metrics?: GraphMetric[];
   /** Affiche les secondes d'une tuile Horloge. */
