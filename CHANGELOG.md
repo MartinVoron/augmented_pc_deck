@@ -4,6 +4,58 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.31.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.30.0...v0.31.0) - 2026-12-06
+
+### Nouveautés
+
+- **interface :** ajouter la tuile Temps par projet ([b1cbe19](https://github.com/MartinVoron/augmented_pc_deck/commit/b1cbe197c1f7f7def67da748ecb413f07bb90b1a))
+
+## [0.30.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.29.0...v0.30.0) - 2026-12-06
+
+### Nouveautés
+
+- **tauri :** surveiller le presse-papiers et garder son historique ([ff5f0c3](https://github.com/MartinVoron/augmented_pc_deck/commit/ff5f0c32a26ca796a4d695ee67c56455254cf6bc))
+- **interface :** tuile Presse-papiers pour recopier un texte ([bf26d17](https://github.com/MartinVoron/augmented_pc_deck/commit/bf26d1714a9f476e3c6d70c858a3a32db1b2a1e6))
+- **tauri :** tronquer les textes copiés trop longs ([ec47165](https://github.com/MartinVoron/augmented_pc_deck/commit/ec47165b9a34275885fc60a2de4d2713c857d3a6))
+
+### Corrections
+
+- **interface :** recevoir la config de la tuile Presse-papiers ([5158a75](https://github.com/MartinVoron/augmented_pc_deck/commit/5158a755a5940b6fa2e850c6ed665b033c89ae02))
+- **tauri :** lire le presse-papiers aussi sous Wayland ([e513638](https://github.com/MartinVoron/augmented_pc_deck/commit/e513638b650c69ce840e9b1528761680d8e5e570))
+
+## [0.29.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.28.0...v0.29.0) - 2026-12-06
+
+### Nouveautés
+
+- **interface :** ajouter une tuile bloc-notes ([0532ffa](https://github.com/MartinVoron/augmented_pc_deck/commit/0532ffaab63ee5a77a131f48f83fbf72105afd3f))
+- **interface :** ranger la fenêtre active en moitié ou en quart ([6c54774](https://github.com/MartinVoron/augmented_pc_deck/commit/6c547744cbb34f384de0e9bcdc1f64930ddbf45e))
+
+## [0.28.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.1...v0.28.0) - 2026-12-06
+
+### Nouveautés
+
+- **lanceur :** placer l'encoche dans un coin ([88ee30d](https://github.com/MartinVoron/augmented_pc_deck/commit/88ee30dd66303f40afd1f941efa555f6c50ca4e4))
+- **lanceur :** afficher l'encoche dans un coin ([d8da93b](https://github.com/MartinVoron/augmented_pc_deck/commit/d8da93bbff23b17786638c5503754f9dae4601ff))
+- **lanceur :** arrondir l'angle extérieur de l'encoche dans un coin ([38f907a](https://github.com/MartinVoron/augmented_pc_deck/commit/38f907a573ed5f4e0ca83a002d04e2a4de8f1adf))
+
+### Corrections
+
+- **lanceur :** remettre le commentaire de notchPath à sa place ([45a628d](https://github.com/MartinVoron/augmented_pc_deck/commit/45a628d1ae08150abc535fcbc0ff8c698a8a8bf7))
+
+## [0.27.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.27.0...v0.27.1) - 2026-12-06
+
+### Corrections
+
+- **tauri :** reprendre la taille normale au démarrage en encoche ([58a9686](https://github.com/MartinVoron/augmented_pc_deck/commit/58a96861a0067e828a4d93d44e2057d9f1ff3451))
+- **tauri :** rendre la taille d'avant l'encoche au retour ([a57649a](https://github.com/MartinVoron/augmented_pc_deck/commit/a57649af1c07ceda5dea29ab82c2cf08f1005cb5))
+- **tauri :** garder la taille au premier démarrage en encoche ([3023771](https://github.com/MartinVoron/augmented_pc_deck/commit/30237714d9f0f8dc94dd49216ec83c116219c264))
+
+## [0.27.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.26.2...v0.27.0) - 2026-12-05
+
+### Nouveautés
+
+- **github :** relancer la relecture automatiquement après la CI ([85aa0be](https://github.com/MartinVoron/augmented_pc_deck/commit/85aa0be7491fc6a11f64c707756e3cef211c647c))
+
 ## [0.26.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.26.1...v0.26.2) - 2026-12-05
 
 ### Corrections

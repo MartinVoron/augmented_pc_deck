@@ -1,7 +1,7 @@
 import { onEvent } from "../events";
 import { logError } from "../logging";
 import { settings } from "../modules/settings/state.svelte";
-import { DOCK_EVENT, getDockStatus, type DockStatus } from ".";
+import { DOCK_EDGE_LABELS, DOCK_EVENT, getDockStatus, type DockStatus } from ".";
 
 /** État de l'ancrage, tenu à jour par les événements du Rust. */
 export const dock = $state<DockStatus>({ edge: "none", expanded: false, refused: false });
@@ -17,7 +17,7 @@ export function dockKnown(): boolean {
   return known;
 }
 
-const EDGES = new Set(["none", "top", "bottom", "left", "right"]);
+const EDGES = new Set<string>(Object.keys(DOCK_EDGE_LABELS));
 
 function update(status: DockStatus) {
   if (!EDGES.has(status?.edge)) return;

@@ -3,13 +3,19 @@
 // L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
 import { calendarTile } from "../modules/calendar/tile";
 import { claudeTile } from "../modules/claude/tile";
+import { clipboardTile } from "../modules/clipboard/tile";
 import { clockTile } from "../modules/clock/tile";
+import { fenetresTile } from "../modules/fenetres/tile";
 import { githubTile } from "../modules/github/tile";
 import { gmailTile } from "../modules/gmail/tile";
 import { graphsTile } from "../modules/graphs/tile";
 import { launcherTile } from "../modules/launcher/tile";
 import { musicTile } from "../modules/music/tile";
+import { networkTile } from "../modules/network/tile";
+import { notesTile } from "../modules/notes/tile";
 import { processesTile } from "../modules/processes/tile";
+import { scriptsTile } from "../modules/scripts/tile";
+import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
 import { todosTile } from "../modules/todos/tile";
 import { weatherTile } from "../modules/weather/tile";
@@ -18,16 +24,22 @@ import type { TileDefinition } from "./tileDefinition";
 export const TILES = {
   launcher: launcherTile,
   processes: processesTile,
+  fenetres: fenetresTile,
   graphs: graphsTile,
+  network: networkTile,
   timers: timersTile,
   todos: todosTile,
+  suivi: suiviTile,
+  notes: notesTile,
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,
   calendar: calendarTile,
   claude: claudeTile,
+  clipboard: clipboardTile,
   clock: clockTile,
   weather: weatherTile,
+  scripts: scriptsTile,
 } satisfies Record<string, TileDefinition>;
 
 /** Type de tuile : la clé d'une entrée du registre. */

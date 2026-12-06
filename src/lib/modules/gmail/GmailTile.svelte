@@ -67,7 +67,7 @@
         <span>{inbox.unread > 1 ? "non lus" : "non lu"}</span>
       </button>
       {#if !compact}
-        <span class="email" title={inbox.email}>{inbox.email}</span>
+        <span class="email" data-sensible>{inbox.email}</span>
       {/if}
       <!-- Toujours là : dans une tuile étroite, il passe dans le coin. -->
       <button
@@ -95,12 +95,12 @@
             <li>
               <button type="button" class="message" onclick={() => open(message.url)}>
                 <span class="line">
-                  <span class="from">{message.from}</span>
+                  <span class="from" data-sensible>{message.from}</span>
                   <span class="time">{timeAgo(message.receivedAt, feed.now)}</span>
                 </span>
-                <span class="subject">{message.subject}</span>
+                <span class="subject" data-sensible>{message.subject}</span>
                 {#if look === "2x2" && message.snippet}
-                  <span class="snippet">{message.snippet}</span>
+                  <span class="snippet" data-sensible>{message.snippet}</span>
                 {/if}
               </button>
             </li>

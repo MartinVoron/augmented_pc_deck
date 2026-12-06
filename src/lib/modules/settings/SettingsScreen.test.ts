@@ -33,7 +33,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("heading", { name: "Général" })).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Sections des paramètres" });
     const labels = Array.from(nav.querySelectorAll("button"), (b) => b.textContent?.trim());
-    expect(labels).toEqual(["Général", "Apparence", "GitHub", "Gmail", "Agenda", "Claude"]);
+    expect(labels).toEqual(["Général", "Profils", "Apparence", "GitHub", "Gmail", "Agenda", "Claude"]);
   });
 
   it("enregistre tout de suite un changement des notifications", async () => {
@@ -45,7 +45,7 @@ describe("SettingsScreen", () => {
 
     expect(backend.callsTo("settings_update")).toContainEqual({
       section: "general",
-      value: { language: "fr", notificationsEnabled: false },
+      value: { language: "fr", notificationsEnabled: false, focusMode: false },
     });
   });
 

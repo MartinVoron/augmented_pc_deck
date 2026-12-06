@@ -13,11 +13,12 @@ pub mod window;
 
 use modules::calendar::{self, CalendarState};
 use modules::claude::{self, ClaudeState};
+use modules::clipboard::{self, ClipboardState};
 use modules::gmail::{self, GmailState};
 use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
-use modules::{app, github, graphs, launcher, settings, weather};
+use modules::{app, fenetres, github, graphs, launcher, network, scripts, settings, weather};
 use notifications::NotificationSettings;
 use tokens::TokenStore;
 
@@ -52,6 +53,7 @@ pub fn run() {
         .manage(GmailState::default())
         .manage(CalendarState::default())
         .manage(ClaudeState::default())
+        .manage(ClipboardState::default())
         .on_window_event(window::on_window_event)
         .invoke_handler(tauri::generate_handler![
             app::app_version,
@@ -77,10 +79,14 @@ pub fn run() {
             launcher::launcher_launch,
             launcher::launcher_icon,
             launcher::launcher_read_image,
+            scripts::scripts_run,
             processes::processes_usage,
             processes::processes_list,
             processes::processes_kill,
+            fenetres::fenetres_snap,
             graphs::graphs_gpu,
+            network::network_totals,
+            network::network_latency,
             timers::timers_list,
             timers::timers_start,
             timers::timers_pause,
@@ -106,6 +112,8 @@ pub fn run() {
             claude::claude_clear,
             weather::weather_forecast,
             weather::weather_search,
+            clipboard::clipboard_history,
+            clipboard::clipboard_copy,
         ])
         .setup(move |app| {
             log::info!("démarrage de la version {}", env!("CARGO_PKG_VERSION"));
@@ -135,6 +143,8 @@ pub fn run() {
             window::refresh_autostart(app.handle());
             window::create_tray(app.handle())?;
             claude::start(app.handle());
+            clipboard::start(app.handle());
+            fenetres::start();
             Ok(())
         })
         .build(tauri::generate_context!())

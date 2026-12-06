@@ -9,12 +9,16 @@
 pub mod app;
 pub mod calendar;
 pub mod claude;
+pub mod clipboard;
+pub mod fenetres;
 pub mod github;
 pub mod gmail;
 pub mod graphs;
 pub mod launcher;
 pub mod music;
+pub mod network;
 pub mod processes;
+pub mod scripts;
 pub mod settings;
 pub mod timers;
 pub mod todos;
