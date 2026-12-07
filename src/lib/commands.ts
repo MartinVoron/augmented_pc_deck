@@ -16,6 +16,7 @@ import type { Config, Section } from "./modules/settings";
 import type { TimerAlert, TimerRun, TimerRuns } from "./modules/timers";
 import type { Feed } from "./modules/rss";
 import type { Forecast, Place } from "./modules/weather";
+import type { Quote } from "./modules/bourse";
 import type { AppNotification } from "./notifications";
 import type { ShortcutStatus } from "./shortcut";
 
@@ -82,6 +83,7 @@ export const COMMANDS = {
   weather_forecast: command<{ latitude: number; longitude: number }, Forecast>(),
   weather_search: command<{ name: string }, Place[]>(),
   rss_fetch: command<{ urls: string[] }, Feed[]>(),
+  bourse_quotes: command<{ symbols: string[] }, Quote[]>(),
 
   github_connect: command<{ token: string }, GithubAccount>(),
   github_account: command<None, GithubAccount | null>(),

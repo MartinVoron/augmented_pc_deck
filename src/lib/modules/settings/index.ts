@@ -53,6 +53,8 @@ export interface TileSettings {
   location?: Place;
   /** Adresses des flux d'une tuile Flux RSS. */
   feeds?: string[];
+  /** Symboles d'une tuile Cours (BTC, ETH, AAPL, MSFT si absent). */
+  symbols?: string[];
 }
 
 /** Une page de tuiles (un onglet). */
