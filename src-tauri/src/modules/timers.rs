@@ -75,7 +75,11 @@ impl TimerRun {
 
     fn pause(&mut self, now: u64) {
         if let (Status::Running, Some(ends_at)) = (self.status, self.ends_at) {
-            self.remaining_ms = ends_at.saturating_sub(now);
+            // Échéance déjà passée : la tâche d'attente va le terminer, pas de pause.
+            if ends_at <= now {
+                return;
+            }
+            self.remaining_ms = ends_at - now;
             self.ends_at = None;
             self.status = Status::Paused;
         }
@@ -149,23 +153,47 @@ fn end_notification(run: &TimerRun) -> Notification {
     }
 }
 
-/// Attend la fin d'un lancement, puis termine le minuteur et envoie la notification.
-fn schedule<R: Runtime>(app: AppHandle<R>, key: String, generation: u64, delay_ms: u64) {
+/// Délai maximal entre deux vérifications de l'heure de fin.
+/// Une veille fige l'attente tokio : la vérification sur l'heure murale rattrape le retard.
+const CHECK_INTERVAL_MS: u64 = 1_000;
+
+/// Délai avant la prochaine vérification, ou `None` quand l'échéance est atteinte.
+fn wait_before_end(ends_at: u64, now: u64) -> Option<u64> {
+    (now < ends_at).then(|| (ends_at - now).min(CHECK_INTERVAL_MS))
+}
+
+/// Vérifie une fois l'heure de fin d'un lancement. Renvoie le délai avant la prochaine
+/// vérification, ou `None` si la tâche doit s'arrêter (fin atteinte, pause, relance, remise à zéro).
+fn check_end<R: Runtime>(app: &AppHandle<R>, key: &str, generation: u64) -> Option<u64> {
+    let timers = app.state::<Timers>();
+    let Ok(mut runs) = timers.lock() else {
+        return None;
+    };
+    let run = runs.get_mut(key)?;
+    if run.generation != generation || run.status != Status::Running {
+        return None;
+    }
+    let ends_at = run.ends_at?;
+    if let Some(wait) = wait_before_end(ends_at, now_ms()) {
+        return Some(wait);
+    }
+    if !run.finish(generation) {
+        return None;
+    }
+    let notification = end_notification(run);
+    emit_changed(app, &runs);
+    drop(runs);
+    if let Err(e) = notifications::notify(app, &notification) {
+        log::warn!("notification de fin de minuteur impossible : {e}");
+    }
+    None
+}
+
+/// Surveille la fin d'un lancement jusqu'à l'échéance, sur l'heure murale.
+fn schedule<R: Runtime>(app: AppHandle<R>, key: String, generation: u64) {
     tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(Duration::from_millis(delay_ms)).await;
-        let timers = app.state::<Timers>();
-        let Ok(mut runs) = timers.lock() else { return };
-        let Some(run) = runs.get_mut(&key) else {
-            return;
-        };
-        if !run.finish(generation) {
-            return;
-        }
-        let notification = end_notification(run);
-        emit_changed(&app, &runs);
-        drop(runs);
-        if let Err(e) = notifications::notify(&app, &notification) {
-            log::warn!("notification de fin de minuteur impossible : {e}");
+        while let Some(wait_ms) = check_end(&app, &key, generation) {
+            tokio::time::sleep(Duration::from_millis(wait_ms)).await;
         }
     });
 }
@@ -210,7 +238,7 @@ pub fn timers_start<R: Runtime>(
             run
         }
     };
-    schedule(app.clone(), key, generation, run.remaining_ms);
+    schedule(app.clone(), key, generation);
     emit_changed(&app, &runs);
     Ok(run)
 }
@@ -275,6 +303,33 @@ mod tests {
         assert!(run.finish(2));
         assert_eq!(run.status, Status::Finished);
         assert_eq!(run.remaining_ms, 0);
+    }
+
+    #[test]
+    fn pausing_after_the_end_keeps_the_timer_running_until_it_finishes() {
+        let mut run = TimerRun::start("Riz".into(), 10_000, 0, 1);
+        run.pause(10_500);
+        assert_eq!(run.status, Status::Running);
+        assert_eq!(run.ends_at, Some(10_000));
+        assert!(run.finish(1));
+        assert_eq!(run.status, Status::Finished);
+    }
+
+    #[test]
+    fn a_paused_timer_never_has_zero_left() {
+        let mut run = TimerRun::start("Riz".into(), 10_000, 0, 1);
+        run.pause(10_000);
+        assert_eq!(run.status, Status::Running);
+        assert_eq!(run.remaining_ms, 10_000);
+        assert_eq!(run.ends_at, Some(10_000));
+    }
+
+    #[test]
+    fn waits_at_most_one_check_interval_before_the_end() {
+        assert_eq!(wait_before_end(10_000, 4_000), Some(1_000));
+        assert_eq!(wait_before_end(10_000, 9_500), Some(500));
+        assert_eq!(wait_before_end(10_000, 10_000), None);
+        assert_eq!(wait_before_end(10_000, 12_000), None);
     }
 
     #[test]
