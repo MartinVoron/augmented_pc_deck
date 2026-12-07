@@ -4,6 +4,18 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.36.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.35.1...v0.36.0) - 2026-12-07
+
+### Nouveautés
+
+- **tauri :** lire les cours boursiers sur Yahoo Finance ([e9282d4](https://github.com/MartinVoron/augmented_pc_deck/commit/e9282d454399c98610e330bc83f25d521196c29e))
+- **interface :** ajouter la tuile Cours ([21bdefc](https://github.com/MartinVoron/augmented_pc_deck/commit/21bdefc6f94326cffc9ec2f7f14cd178969e5063))
+
+### Corrections
+
+- **tauri :** refuser les symboles . et .. ([7285384](https://github.com/MartinVoron/augmented_pc_deck/commit/7285384395604c05c20957746fc7c6d39f8acf8a))
+- **interface :** signaler une liste de cours trop longue ([c92f7e4](https://github.com/MartinVoron/augmented_pc_deck/commit/c92f7e4fe2afa380590a9b5c6747c3a739b80a4d))
+
 ## [0.35.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.35.0...v0.35.1) - 2026-12-06
 
 ### Corrections
