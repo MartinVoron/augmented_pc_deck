@@ -4,7 +4,8 @@ import { expect, test } from "./fixtures";
 import { savedConfig } from "./tauri-mock";
 
 /** Jour local d'aujourd'hui, au format AAAA-MM-JJ (comme `dayKey`). */
-const today = () => new Date().toLocaleDateString("en-CA");
+// Même fuseau que le navigateur de ce test (`timezoneId` dans playwright.config.ts).
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 
 test.use({
   tauri: {

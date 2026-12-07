@@ -38,6 +38,8 @@ export interface TileConfig {
   tracking?: Tracking | null;
   /** Affiche les secondes d'une tuile Horloge. */
   showSeconds?: boolean;
+  /** Symboles d'une tuile Cours (BTC, ETH, AAPL, MSFT si absent). */
+  symbols?: string[];
   /** Ville d'une tuile Météo (Caen si absente). */
   location?: Place;
   /** Mesures affichées d'une tuile Graphiques (toutes si absent). */

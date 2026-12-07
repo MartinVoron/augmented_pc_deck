@@ -57,6 +57,8 @@ export interface TileSettings {
   apiUrl?: string;
   apiPath?: string;
   apiLabel?: string;
+  /** Symboles d'une tuile Cours (BTC, ETH, AAPL, MSFT si absent). */
+  symbols?: string[];
 }
 
 /** Une page de tuiles (un onglet). */

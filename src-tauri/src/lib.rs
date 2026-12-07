@@ -19,7 +19,7 @@ use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
 use modules::{
-    api, app, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather,
+    api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather,
 };
 use notifications::NotificationSettings;
 use tokens::TokenStore;
@@ -112,6 +112,7 @@ pub fn run() {
             claude::claude_regenerate_token,
             claude::claude_events,
             claude::claude_clear,
+            bourse::bourse_quotes,
             weather::weather_forecast,
             weather::weather_search,
             rss::rss_fetch,

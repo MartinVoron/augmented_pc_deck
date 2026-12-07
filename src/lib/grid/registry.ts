@@ -2,6 +2,7 @@
 // Ajouter un type de tuile : créer son module avec un fichier `tile.ts`, puis l'ajouter ici.
 // L'ordre est celui du menu « Ajouter une tuile » et des sections des paramètres.
 import { apiTile } from "../modules/api/tile";
+import { bourseTile } from "../modules/bourse/tile";
 import { calendarTile } from "../modules/calendar/tile";
 import { claudeTile } from "../modules/claude/tile";
 import { clipboardTile } from "../modules/clipboard/tile";
@@ -43,6 +44,7 @@ export const TILES = {
   clipboard: clipboardTile,
   clock: clockTile,
   weather: weatherTile,
+  bourse: bourseTile,
   rss: rssTile,
   scripts: scriptsTile,
   api: apiTile,

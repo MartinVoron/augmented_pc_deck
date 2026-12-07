@@ -8,6 +8,7 @@
 
 pub mod api;
 pub mod app;
+pub mod bourse;
 pub mod calendar;
 pub mod claude;
 pub mod clipboard;
