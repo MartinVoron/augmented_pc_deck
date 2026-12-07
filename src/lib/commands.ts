@@ -83,6 +83,7 @@ export const COMMANDS = {
   weather_forecast: command<{ latitude: number; longitude: number }, Forecast>(),
   weather_search: command<{ name: string }, Place[]>(),
   rss_fetch: command<{ urls: string[] }, Feed[]>(),
+  api_fetch: command<{ url: string }, unknown>(),
   bourse_quotes: command<{ symbols: string[] }, Quote[]>(),
 
   github_connect: command<{ token: string }, GithubAccount>(),

@@ -37,6 +37,7 @@ describe("registre des tuiles", () => {
       "bourse",
       "rss",
       "scripts",
+      "api",
     ]);
   });
 
