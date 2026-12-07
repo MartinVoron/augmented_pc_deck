@@ -4,6 +4,16 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.37.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.36.0...v0.37.0) - 2026-12-07
+
+### Nouveautés
+
+- ajouter une tuile API personnalisée ([9b86cf4](https://github.com/MartinVoron/augmented_pc_deck/commit/9b86cf4de0b1e400a7c9480dada7df13bfaedb21))
+
+### Corrections
+
+- **tauri :** refuser les redirections vers http dans l'API ([cb5ec9f](https://github.com/MartinVoron/augmented_pc_deck/commit/cb5ec9f6bb644925fd03c45685459ad3410b92d1))
+
 ## [0.36.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.35.1...v0.36.0) - 2026-12-07
 
 ### Nouveautés
