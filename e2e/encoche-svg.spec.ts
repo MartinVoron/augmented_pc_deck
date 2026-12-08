@@ -30,6 +30,11 @@ for (const theme of ["light", "dark"] as const) {
           async () => (await path.getAttribute("d")) === (await body.getAttribute("data-outline")),
         )
         .toBe(true);
+      // Le fond est bien rempli (noir par défaut) et le tracé a une surface.
+      await expect(path).toHaveCSS("fill", "rgb(0, 0, 0)");
+      const box = await path.boundingBox();
+      expect(box?.width ?? 0).toBeGreaterThan(0);
+      expect(box?.height ?? 0).toBeGreaterThan(0);
     });
   });
 }

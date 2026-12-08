@@ -287,7 +287,7 @@
       <NotchProgress {outline} {edge} track={activity.track} />
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
-      <svg class="shape" data-edge={edge} aria-hidden="true">
+      <svg class="shape" aria-hidden="true">
         <path d={outline} />
       </svg>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
