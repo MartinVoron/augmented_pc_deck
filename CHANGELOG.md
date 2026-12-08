@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.37.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.37.1...v0.37.2) - 2026-12-08
+
+### Corrections
+
+- **interface :** dessiner le fond de l'encoche en SVG ([6cfac82](https://github.com/MartinVoron/augmented_pc_deck/commit/6cfac823aeb6c8efec48b6d24307675d93656a81))
+- **interface :** renforcer le test du fond SVG de l'encoche ([a80b817](https://github.com/MartinVoron/augmented_pc_deck/commit/a80b817458c8bdac3b0c962f816eefc777115a02))
+
 ## [0.37.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.37.0...v0.37.1) - 2026-12-08
 
 ### Corrections
