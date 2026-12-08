@@ -53,7 +53,17 @@ for (const corner of CORNERS) {
         expect(await hit(0.5, 0.5)).toBe(false);
 
         mkdirSync(OUT, { recursive: true });
-        await page.screenshot({ path: `${OUT}/${corner}-${theme}.png` });
+        // Bureau simulé autour de l'encoche, pour que le noir se voie sur les deux thèmes.
+        await page.evaluate(() => {
+          const bg = "linear-gradient(135deg, #3d6fa3, #8fb3d9)";
+          document.documentElement.style.background = bg;
+          document.body.style.background = bg;
+          document.querySelectorAll<HTMLElement>("#app, main, .app, .shell").forEach((el) => {
+            el.style.background = "transparent";
+          });
+        });
+        const clip = { x: left ? 0 : 1280 - 480, y: top ? 0 : 720 - 240, width: 480, height: 240 };
+        await page.screenshot({ path: `${OUT}/${corner}-${theme}.png`, clip });
       });
     });
   }
