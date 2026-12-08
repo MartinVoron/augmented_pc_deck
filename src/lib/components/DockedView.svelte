@@ -288,6 +288,9 @@
       <NotchProgress trace={notchTrace(edge, size.current)} {edge} track={activity.track} />
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
+      <svg class="shape" aria-hidden="true">
+        <path d={outline} />
+      </svg>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         {#if custom?.notchPageBackground}
           <MediaLayer
@@ -408,7 +411,21 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: var(--notch-fill, #000);
+  }
+
+  /* Fond noir en SVG vectoriel, même tracé que le clip : bords nets à toute taille. */
+  .shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .shape path {
+    fill: var(--notch-fill, #000);
+    shape-rendering: geometricPrecision;
   }
 
   :is([data-edge="top"], [data-edge="bottom"]) .body {
