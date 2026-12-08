@@ -88,32 +88,40 @@ export function earFor(edge: DockEdge, size: Size): number {
 type Point = [number, number];
 
 /**
- * Contour de l'encoche dans un coin : deux côtés droits suivent les bords de l'écran,
- * l'angle extérieur (dans le coin) est arrondi, et les deux angles intérieurs sont
- * adoucis. Tracé dans le repère du coin haut-gauche, puis mis en miroir.
+ * Encoche dans un coin : un quart de disque collé au coin de l'écran, dont l'arc
+ * (rayon `R`, centré sur le coin) fait face à l'intérieur de l'écran. Tracé dans le
+ * repère du coin haut-gauche, puis mis en miroir ; le balayage de l'arc s'inverse
+ * avec chaque miroir.
  */
-function cornerPath(edge: DockEdge, size: Size): string {
-  const W = size.width;
-  const H = size.height;
-  const R = Math.min(H * 0.6, 24);
-  const r = Math.min(H * 0.4, 12);
+function cornerArc(edge: DockEdge, size: Size) {
+  const R = Math.min(size.width, size.height);
   const top = edge === "top-left" || edge === "top-right";
   const left = edge === "top-left" || edge === "bottom-left";
-  const fx = (x: number): number => (left ? x : W - x);
-  const fy = (y: number): number => (top ? y : H - y);
+  const fx = (x: number): number => (left ? x : size.width - x);
+  const fy = (y: number): number => (top ? y : size.height - y);
   const p = (x: number, y: number): string => `${round(fx(x))} ${round(fy(y))}`;
-  return [
-    `M ${p(0, H - r)}`,
-    `L ${p(0, R)}`,
-    `Q ${p(0, 0)} ${p(R, 0)}`,
-    `L ${p(W - r, 0)}`,
-    `Q ${p(W, 0)} ${p(W, r)}`,
-    `L ${p(W, H - r)}`,
-    `Q ${p(W, H)} ${p(W - r, H)}`,
-    `L ${p(r, H)}`,
-    `Q ${p(0, H)} ${p(0, H - r)}`,
-    "Z",
-  ].join(" ");
+  return {
+    R,
+    start: p(R, 0),
+    end: p(0, R),
+    corner: p(0, 0),
+    sweep: left === top ? 1 : 0,
+  };
+}
+
+function cornerPath(edge: DockEdge, size: Size): string {
+  const { R, start, end, corner, sweep } = cornerArc(edge, size);
+  return [`M ${start}`, `A ${R} ${R} 0 0 ${sweep} ${end}`, `L ${corner}`, "Z"].join(" ");
+}
+
+/**
+ * Trait de l'avancement musique : l'arc seul pour une encoche de coin (pas les
+ * bords de l'écran), sinon le contour sans sa fermeture.
+ */
+export function notchTrace(edge: DockEdge, size: Size): string {
+  if (!edge.includes("-")) return notchPath(edge, size).replace(/\s*Z\s*$/, "");
+  const { start, end, R, sweep } = cornerArc(edge, size);
+  return `M ${start} A ${R} ${R} 0 0 ${sweep} ${end}`;
 }
 
 /**

@@ -10,14 +10,11 @@
   import { currentPosition, type NowPlaying } from "../modules/music";
   import { sourceBrand, sourceColor } from "../modules/music/brand";
 
-  let { outline, edge, track }: { outline: string; edge: DockEdge; track: NowPlaying } = $props();
+  let { trace, edge, track }: { trace: string; edge: DockEdge; track: NowPlaying } = $props();
 
   /** Couleur de marque de la source (rouge YouTube, vert Spotify…), vert par défaut. */
   let color = $derived(sourceColor(track));
   let brand = $derived(sourceBrand(track)?.name);
-
-  /** Le tracé sans sa fermeture : le trait ne longe pas le bord de l'écran. */
-  let line = $derived(outline.replace(/\s*Z\s*$/, ""));
 
   /** Fréquence de mise à jour : le trait glisse d'une valeur à l'autre en CSS. */
   const TICK_MS = 250;
@@ -47,7 +44,7 @@
     aria-hidden="true"
   >
     <path
-      d={line}
+      d={trace}
       pathLength="1"
       stroke-dasharray="1 1"
       stroke-dashoffset={1 - progress}
@@ -66,8 +63,7 @@
     pointer-events: none;
   }
 
-  .progress:is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]),
-  .progress:is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) {
+  .progress:is([data-edge="top"], [data-edge="bottom"]) {
     inset: 0 calc(-1 * var(--ear));
     width: calc(100% + 2 * var(--ear));
     height: 100%;

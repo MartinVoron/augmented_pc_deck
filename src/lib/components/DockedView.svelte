@@ -66,6 +66,7 @@
     foldedSize,
     earFor,
     notchPath,
+    notchTrace,
     OPEN_SPRING,
     openSize,
     windowForPanel,
@@ -284,7 +285,7 @@
     data-folded-height={folded.height}
   >
     {#if activity?.kind === "music"}
-      <NotchProgress {outline} {edge} track={activity.track} />
+      <NotchProgress trace={notchTrace(edge, size.current)} {edge} track={activity.track} />
     {/if}
     <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
@@ -410,8 +411,7 @@
     background: var(--notch-fill, #000);
   }
 
-  :is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) .body,
-  :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .body {
+  :is([data-edge="top"], [data-edge="bottom"]) .body {
     inset: 0 calc(-1 * var(--ear));
   }
 
@@ -457,6 +457,12 @@
 
   :is([data-edge="bottom"], [data-edge="bottom-left"], [data-edge="bottom-right"]) .notch {
     bottom: 0;
+  }
+
+  /* Coins : l'encoche se colle au coin de l'écran (quart de cercle). */
+  .dock[data-edge="top-right"],
+  .dock[data-edge="bottom-right"] {
+    justify-content: flex-end;
   }
 
   [data-edge="left"] .notch,

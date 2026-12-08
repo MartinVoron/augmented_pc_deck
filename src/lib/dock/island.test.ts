@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { BOUNCE_ROOM, NOTCH_DEPTH, NOTCH_EAR, NOTCH_LENGTH, NOTCH_OPEN_EAR } from ".";
-import { CORNER_OPEN, earFor, foldedSize, notchPath, openSize, windowForPanel } from "./island";
+import {
+  CORNER_OPEN,
+  earFor,
+  foldedSize,
+  notchPath,
+  notchTrace,
+  openSize,
+  windowForPanel,
+} from "./island";
 
 describe("géométrie de l'encoche", () => {
   it("laisse la place des oreilles dans la fenêtre repliée", () => {
@@ -93,5 +101,25 @@ describe("notchPath", () => {
     });
     const bottom = numbers(notchPath("bottom", foldedSize("bottom")));
     expect(bottom.slice(0, 2)).toEqual([0, NOTCH_DEPTH]);
+  });
+});
+
+describe("encoche de coin", () => {
+  it("trace un quart de cercle collé au coin, arc centré sur le coin", () => {
+    const d = notchPath("top-left", { width: 200, height: 60 });
+    expect(d).toBe("M 60 0 A 60 60 0 0 1 0 60 L 0 0 Z");
+  });
+
+  it("le miroir inverse le balayage de l'arc", () => {
+    expect(notchPath("top-right", { width: 200, height: 60 })).toBe(
+      "M 140 0 A 60 60 0 0 0 200 60 L 200 0 Z",
+    );
+    expect(notchPath("bottom-left", { width: 200, height: 60 })).toBe(
+      "M 60 60 A 60 60 0 0 0 0 0 L 0 60 Z",
+    );
+  });
+
+  it("le trait de progression ne suit que l'arc", () => {
+    expect(notchTrace("top-left", { width: 200, height: 60 })).toBe("M 60 0 A 60 60 0 0 1 0 60");
   });
 });
