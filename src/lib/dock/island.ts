@@ -88,30 +88,33 @@ export function earFor(edge: DockEdge, size: Size): number {
 type Point = [number, number];
 
 /**
- * Encoche dans un coin : un quart de disque collé au coin de l'écran, dont l'arc
- * (rayon `R`, centré sur le coin) fait face à l'intérieur de l'écran. Tracé dans le
- * repère du coin haut-gauche, puis mis en miroir ; le balayage de l'arc s'inverse
- * avec chaque miroir.
+ * Encoche dans un coin : la zone du coin de l'écran, bordée d'un arc concave (quart
+ * d'ellipse centré sur le coin opposé de la boîte, de rayons `width` et `height`).
+ * Le long de chaque bord de l'écran, l'encoche reste droite ; l'arc creuse le fond.
+ * Tracé dans le repère du coin haut-gauche, puis mis en miroir : le balayage de
+ * l'arc s'inverse avec chaque miroir.
  */
 function cornerArc(edge: DockEdge, size: Size) {
-  const R = Math.min(size.width, size.height);
+  const W = size.width;
+  const H = size.height;
   const top = edge === "top-left" || edge === "top-right";
   const left = edge === "top-left" || edge === "bottom-left";
-  const fx = (x: number): number => (left ? x : size.width - x);
-  const fy = (y: number): number => (top ? y : size.height - y);
+  const fx = (x: number): number => (left ? x : W - x);
+  const fy = (y: number): number => (top ? y : H - y);
   const p = (x: number, y: number): string => `${round(fx(x))} ${round(fy(y))}`;
   return {
-    R,
-    start: p(R, 0),
-    end: p(0, R),
+    W,
+    H,
+    start: p(W, 0),
+    end: p(0, H),
     corner: p(0, 0),
-    sweep: left === top ? 1 : 0,
+    sweep: left === top ? 0 : 1,
   };
 }
 
 function cornerPath(edge: DockEdge, size: Size): string {
-  const { R, start, end, corner, sweep } = cornerArc(edge, size);
-  return [`M ${start}`, `A ${R} ${R} 0 0 ${sweep} ${end}`, `L ${corner}`, "Z"].join(" ");
+  const { W, H, start, end, corner, sweep } = cornerArc(edge, size);
+  return [`M ${corner}`, `L ${start}`, `A ${W} ${H} 0 0 ${sweep} ${end}`, "Z"].join(" ");
 }
 
 /**
@@ -120,8 +123,8 @@ function cornerPath(edge: DockEdge, size: Size): string {
  */
 export function notchTrace(edge: DockEdge, size: Size): string {
   if (!edge.includes("-")) return notchPath(edge, size).replace(/\s*Z\s*$/, "");
-  const { start, end, R, sweep } = cornerArc(edge, size);
-  return `M ${start} A ${R} ${R} 0 0 ${sweep} ${end}`;
+  const { W, H, start, end, sweep } = cornerArc(edge, size);
+  return `M ${start} A ${W} ${H} 0 0 ${sweep} ${end}`;
 }
 
 /**
