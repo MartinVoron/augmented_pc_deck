@@ -27,18 +27,26 @@ pub const SERVICE: &str = "augmented-pc-deck";
 #[serde(rename_all = "snake_case")]
 pub enum TokenKind {
     Github,
+    Trello,
     Gmail,
     Calendar,
     Claude,
 }
 
 impl TokenKind {
-    pub const ALL: [TokenKind; 4] = [Self::Github, Self::Gmail, Self::Calendar, Self::Claude];
+    pub const ALL: [TokenKind; 5] = [
+        Self::Github,
+        Self::Trello,
+        Self::Gmail,
+        Self::Calendar,
+        Self::Claude,
+    ];
 
     /// Nom du compte dans le Gestionnaire d'identification.
     fn account(self) -> &'static str {
         match self {
             Self::Github => "github",
+            Self::Trello => "trello",
             Self::Gmail => "gmail",
             Self::Calendar => "calendar",
             Self::Claude => "claude",
@@ -48,6 +56,7 @@ impl TokenKind {
     fn label(self) -> &'static str {
         match self {
             Self::Github => "GitHub",
+            Self::Trello => "Trello",
             Self::Gmail => "Gmail",
             Self::Calendar => "Google Agenda",
             Self::Claude => "Claude",
