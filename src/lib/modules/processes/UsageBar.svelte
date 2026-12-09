@@ -3,7 +3,12 @@
   Rainure lumineuse d'accent, orange au-delà de 85 % et rouge au-delà de 95 %.
 -->
 <script lang="ts">
-  let { label, value, detail }: { label: string; value: number; detail: string } = $props();
+  let {
+    label,
+    value,
+    detail,
+    short = detail,
+  }: { label: string; value: number; detail: string; short?: string } = $props();
 
   let level = $derived(value >= 95 ? "danger" : value >= 85 ? "warning" : "normal");
 </script>
@@ -21,7 +26,7 @@
   >
     <span class="glow" style:transform="scaleX({Math.min(100, Math.max(0, value)) / 100})"></span>
   </span>
-  <span class="detail">{detail}</span>
+  <span class="detail"><span class="full">{detail}</span><span class="short">{short}</span></span>
 </div>
 
 <style>
@@ -42,10 +47,25 @@
     white-space: nowrap;
   }
 
+  .short {
+    display: none;
+  }
+
   .detail {
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
     text-align: right;
+  }
+
+  /* Tuile étroite : la valeur utilisée seule (« 11,2 Go »), pour garder la ligne entière. */
+  @container tile (max-width: 240px) {
+    .full {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
   }
 
   /* Remplissage par l'échelle (pas la largeur) : rien n'est recalculé dans la page. */

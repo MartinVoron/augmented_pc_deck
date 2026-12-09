@@ -10,6 +10,7 @@
   import { ListTree } from "@lucide/svelte";
   import ProcessesDialog from "./ProcessesDialog.svelte";
   import UsageBar from "./UsageBar.svelte";
+  import HiddenCount from "../../components/HiddenCount.svelte";
   import type { TileConfig } from "../../grid/defaultLayout";
 
   // Comme toutes les tuiles, elle reçoit sa configuration, mais n'en a pas besoin.
@@ -22,6 +23,8 @@
   let usage = $state<Usage | null>(null);
   let error = $state("");
   let showList = $state(false);
+  /** Nombre de mesures qui ne tiennent pas dans la tuile (action fitItems). */
+  let hidden = $state(0);
 
   onMount(() =>
     poll(async () => {
@@ -37,18 +40,20 @@
 
 <div class="processes">
   {#if usage}
-    <div class="usage" use:fitItems>
+    <div class="usage" use:fitItems={(n) => (hidden = n)}>
       <UsageBar label="Processeur" value={usage.cpu} detail="{Math.round(usage.cpu)} %" />
       <UsageBar
         label="Mémoire"
         value={percent(usage.memoryUsed, usage.memoryTotal)}
         detail="{formatBytes(usage.memoryUsed)} / {formatBytes(usage.memoryTotal)}"
+        short={formatBytes(usage.memoryUsed)}
       />
       {#each usage.disks as disk (disk.name)}
         <UsageBar
           label="Disque {disk.name}"
           value={percent(disk.used, disk.total)}
           detail="{formatBytes(disk.used)} / {formatBytes(disk.total)}"
+          short={formatBytes(disk.used)}
         />
       {/each}
     </div>
@@ -57,6 +62,8 @@
   {:else}
     <p class="loading">Mesure en cours…</p>
   {/if}
+
+  <HiddenCount count={hidden} />
 
   <button type="button" class="key small list" onclick={() => (showList = true)}>
     <ListTree size={14} /> Voir les processus
@@ -87,6 +94,14 @@
     gap: 0.2rem 0.5rem;
     font-size: 0.75rem;
     line-height: 1.25;
+  }
+
+  /* Tuile étroite : valeurs courtes et espaces réduits, la grille tient dans la tuile. */
+  @container tile (max-width: 240px) {
+    .usage {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: 0.35rem;
+    }
   }
 
   p {
