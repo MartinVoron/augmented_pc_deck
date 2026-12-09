@@ -1,0 +1,82 @@
+// Les valeurs de la tuile « Processeur et mémoire » restent entièrement lisibles (#394) :
+// aucune ne déborde de la tuile, à toutes les tailles prises en charge.
+
+import type { TileSize } from "../src/lib/grid/types";
+import { defaultConfig } from "../src/lib/testing/fakeBackend";
+import { expect, test } from "./fixtures";
+
+const SIZES: TileSize[] = ["4x4", "8x4", "12x4", "4x8", "8x8"];
+
+function onePageWithSystemTile(size: TileSize) {
+  const config = defaultConfig();
+  config.layout.pages = [
+    {
+      id: "processes",
+      name: "Processeur et mémoire",
+      home: true,
+      tiles: [{ id: "processes-1", kind: "processes", title: "Processeur et mémoire", size }],
+    },
+  ];
+  return config;
+}
+
+for (const size of SIZES) {
+  test.describe(`Tuile système ${size}`, () => {
+    test.use({ tauri: { settings_get: onePageWithSystemTile(size) } });
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto("/");
+    });
+
+    test("aucune valeur n'est coupée", async ({ page }) => {
+      const tile = page.getByRole("region", { name: "Processeur et mémoire" });
+      await expect(tile.getByRole("meter", { name: "Mémoire" })).toBeVisible();
+
+      const cut = await tile.evaluate((el) =>
+        Array.from(el.querySelectorAll<HTMLElement>(".detail"))
+          .filter((d) => {
+            const box = d.getBoundingClientRect();
+            const usage = d.closest(".usage")!.getBoundingClientRect();
+            return (
+              box.right > usage.right + 0.5 || box.right > el.getBoundingClientRect().right + 0.5
+            );
+          })
+          .map((d) => d.textContent),
+      );
+      expect(cut).toEqual([]);
+    });
+
+    test("la grille tient dans la tuile", async ({ page }) => {
+      const tile = page.getByRole("region", { name: "Processeur et mémoire" });
+      const overflow = await tile.evaluate((el) => {
+        const usage = el.querySelector<HTMLElement>(".usage")!;
+        return usage.scrollWidth - usage.clientWidth;
+      });
+      expect(overflow).toBeLessThanOrEqual(0.5);
+    });
+
+    test("aucun libellé n'est tronqué", async ({ page }) => {
+      const tile = page.getByRole("region", { name: "Processeur et mémoire" });
+      const truncated = await tile.evaluate((el) =>
+        Array.from(el.querySelectorAll<HTMLElement>(".label"))
+          .filter((l) => l.scrollWidth > l.clientWidth)
+          .map((l) => l.textContent),
+      );
+      expect(truncated).toEqual([]);
+    });
+
+    test("le libellé ne recouvre jamais la valeur", async ({ page }) => {
+      const tile = page.getByRole("region", { name: "Processeur et mémoire" });
+      const overlaps = await tile.evaluate(
+        (el) =>
+          Array.from(el.querySelectorAll<HTMLElement>(".row")).filter((row) => {
+            const label = row.querySelector(".label")!.getBoundingClientRect();
+            const detail = row.querySelector(".detail")!.getBoundingClientRect();
+            return label.right > detail.left + 0.5 && label.left < detail.right;
+          }).length,
+      );
+      expect(overlaps).toBe(0);
+    });
+  });
+}
