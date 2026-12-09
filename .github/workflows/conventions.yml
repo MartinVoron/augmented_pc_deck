@@ -29,8 +29,8 @@ jobs:
           .githooks/commit-msg "$RUNNER_TEMP/titre.txt"
 
       - name: Issue liée
-        # Les PR de version sont ouvertes automatiquement, sans issue.
-        if: ${{ !startsWith(github.head_ref, 'version/') }}
+        # Les PR de version et de Dependabot sont ouvertes automatiquement, sans issue.
+        if: ${{ !startsWith(github.head_ref, 'version/') && !startsWith(github.head_ref, 'dependabot/') }}
         env:
           BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
