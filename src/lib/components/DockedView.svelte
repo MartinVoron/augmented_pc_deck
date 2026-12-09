@@ -476,9 +476,12 @@
     bottom: 0;
   }
 
-  /* Coins : l'encoche se colle au coin de l'écran (quart de cercle). */
-  .dock[data-edge="top-right"],
-  .dock[data-edge="bottom-right"] {
+  /* Coins : l'encoche se colle au coin de l'écran. */
+  .dock:is([data-edge="top-left"], [data-edge="bottom-left"]) {
+    justify-content: flex-start;
+  }
+
+  .dock:is([data-edge="top-right"], [data-edge="bottom-right"]) {
     justify-content: flex-end;
   }
 
