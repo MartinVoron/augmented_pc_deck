@@ -80,10 +80,11 @@ pub fn start(app: &AppHandle) {
 
 fn remember(app: &AppHandle, alert: &Alert) {
     let state = app.state::<AlertsState>();
-    if let Ok(mut recent) = state.recent.lock() {
-        recent.push_front(alert.clone());
-        recent.truncate(RECENT_LIMIT);
-    }
+    let Ok(mut recent) = state.recent.lock() else {
+        return;
+    };
+    recent.push_front(alert.clone());
+    recent.truncate(RECENT_LIMIT);
 }
 
 /// Alertes récentes, de la plus récente à la plus ancienne.
