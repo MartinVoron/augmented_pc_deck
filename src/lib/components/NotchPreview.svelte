@@ -51,9 +51,17 @@
   $effect(() => {
     const element = stage;
     if (!element || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(() => (available = element.clientWidth));
+    // Lecture au cadre suivant, pour ne pas changer la mise en page pendant la notification.
+    let pending = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => (available = element.clientWidth));
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(pending);
+      observer.disconnect();
+    };
   });
   let maxHeight = $derived(compact ? 260 : 420);
   let scale = $derived(
