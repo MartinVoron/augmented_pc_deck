@@ -40,6 +40,13 @@
       </span>
     {/if}
     <span class="control-slot" aria-hidden="true"></span>
+  {:else if activity.kind === "alert"}
+    <span class="alert-app">{activity.alert.app}</span>
+    {#if !vertical}
+      <span class="label" title="{activity.alert.title} {activity.alert.body}">
+        {activity.alert.title || activity.alert.body}
+      </span>
+    {/if}
   {:else if activity.kind === "timer"}
     {#if !vertical}
       <span class="label">{activity.run.name}</span>
@@ -98,6 +105,11 @@
     justify-content: center;
     background: #2c2c2e;
     color: #a1a1a6;
+  }
+
+  .alert-app {
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .label {

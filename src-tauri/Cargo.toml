@@ -77,7 +77,12 @@ keyring = { version = "3", features = ["windows-native"] }
 # Musique : sessions média de Windows (morceau en cours, lecture).
 windows = { version = "0.62", features = [
   "Foundation",
+  "Foundation_Collections",
   "Media_Control",
+  # Alertes : notifications Windows des autres applications.
+  "ApplicationModel",
+  "UI_Notifications",
+  "UI_Notifications_Management",
   "Storage_Streams",
   "Win32_Foundation",
   "Win32_Graphics_Dwm",

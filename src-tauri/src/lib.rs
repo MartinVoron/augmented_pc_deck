@@ -19,8 +19,8 @@ use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
 use modules::{
-    api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings, trello,
-    weather,
+    alerts, api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings,
+    trello, weather,
 };
 use notifications::NotificationSettings;
 use tokens::TokenStore;
@@ -154,6 +154,7 @@ pub fn run() {
             window::create_tray(app.handle())?;
             claude::start(app.handle());
             clipboard::start(app.handle());
+            alerts::start(app.handle());
             fenetres::start();
             Ok(())
         })

@@ -123,7 +123,13 @@
   // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
   // trop longtemps quitte alors l'encoche.
   let activity = $derived(
-    pickActivity(live.track, live.runs, playedRecently(Date.now()), runningStopwatchTile()),
+    pickActivity(
+      live.track,
+      live.runs,
+      playedRecently(Date.now()),
+      runningStopwatchTile(),
+      live.alert,
+    ),
   );
   let vertical = $derived(edge === "left" || edge === "right");
   let notchLength = $derived(activity && !vertical ? NOTCH_ACTIVE_LENGTH : NOTCH_LENGTH);

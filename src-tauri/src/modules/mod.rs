@@ -6,6 +6,7 @@
 //! - elle renvoie toujours un [`crate::error::AppResult`] ;
 //! - elle est déclarée dans `lib.rs`, dans `tauri::generate_handler!`.
 
+pub mod alerts;
 pub mod api;
 pub mod app;
 pub mod bourse;

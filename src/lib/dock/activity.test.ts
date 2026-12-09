@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Alert } from "../modules/alerts";
 import type { NowPlaying } from "../modules/music";
 import type { TimerRun } from "../modules/timers";
 import { pickActivity } from "./activity.svelte";
@@ -25,6 +26,29 @@ function run(name: string, status: TimerRun["status"], endsAt: number | null): T
 }
 
 describe("pickActivity", () => {
+  const alert: Alert = {
+    id: 1,
+    app: "Messagerie",
+    title: "Nouveau message",
+    body: "Salut",
+    receivedAt: 0,
+  };
+
+  it("montre une alerte avant le morceau et le minuteur", () => {
+    const activity = pickActivity(
+      track("playing"),
+      { a: run("Thé", "running", 10) },
+      false,
+      null,
+      alert,
+    );
+    expect(activity).toEqual({ kind: "alert", alert });
+  });
+
+  it("revient au morceau quand il n'y a pas d'alerte", () => {
+    expect(pickActivity(track("playing"), {}, false, null, null)?.kind).toBe("music");
+  });
+
   it("montre la musique en lecture avant tout", () => {
     const activity = pickActivity(track("playing"), { a: run("Thé", "running", 10) });
     expect(activity?.kind).toBe("music");
