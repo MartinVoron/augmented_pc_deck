@@ -19,7 +19,8 @@ use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
 use modules::{
-    alerts, api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather,
+    alerts, api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings,
+    weather,
 };
 use notifications::NotificationSettings;
 use tokens::TokenStore;
