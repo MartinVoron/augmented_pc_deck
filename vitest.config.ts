@@ -9,5 +9,16 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.svelte.ts"],
     setupFiles: ["src/test-setup.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      // Seuils juste sous la couverture actuelle : un recul fait échouer la CI.
+      thresholds: {
+        lines: 77,
+        statements: 73,
+        functions: 70,
+        branches: 68,
+      },
+    },
   },
 });

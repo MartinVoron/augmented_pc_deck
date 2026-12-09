@@ -1,0 +1,58 @@
+name: Couverture
+
+# Calcule la couverture des tests Vitest sur chaque PR et la publie en commentaire.
+# Échoue si les tests échouent ou si la couverture passe sous le seuil de vitest.config.ts.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  couverture:
+    name: Couverture Vitest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Installer les dépendances npm
+        run: npm ci
+
+      - name: Tests et couverture (Vitest)
+        id: couverture
+        continue-on-error: true
+        run: npx vitest run --coverage
+
+      - name: Publier le résumé sur la PR
+        # Un commentaire d'une PR venant d'un fork ne peut pas être écrit : on le saute.
+        # Un échec ici (token en lecture seule, p. ex. Dependabot) ne doit pas masquer le résultat des tests.
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ETAT: ${{ steps.couverture.outcome }}
+        run: |
+          if [ "$ETAT" = success ]; then reussite=succes; else reussite=echec; fi
+          node scripts/couverture/commentaire.mjs "$reussite" > "$RUNNER_TEMP/commentaire.md"
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | contains("<!-- couverture-vitest -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/commentaire.md" >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/commentaire.md" >/dev/null
+          fi
+
+      - name: Vérifier le résultat
+        if: steps.couverture.outcome != 'success'
+        run: exit 1

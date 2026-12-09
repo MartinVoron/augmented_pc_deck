@@ -19,3 +19,6 @@ Thumbs.db
 # Résultats des tests Playwright
 test-results/
 playwright-report/
+
+# Rapport de couverture Vitest
+coverage/
