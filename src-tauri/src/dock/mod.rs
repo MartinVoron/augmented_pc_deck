@@ -59,6 +59,8 @@ pub const NOTCH_LENGTH: f64 = 260.0;
 /// activité en direct (morceau en cours, minuteur).
 const NOTCH_LENGTH_RANGE: (f64, f64) = (120.0, 480.0);
 pub const NOTCH_DEPTH: f64 = 32.0;
+/// Côté de l'encoche de coin (carrée), en pixels logiques.
+pub const NOTCH_CORNER: f64 = 160.0;
 /// Taille du panneau ouvert tant que l'interface n'a pas donné la sienne.
 const DEFAULT_PANEL: (f64, f64) = (640.0, 360.0);
 /// Taille minimale de la fenêtre normale (`minWidth`, `minHeight` de `tauri.conf.json`).
@@ -194,6 +196,10 @@ pub fn notch_size(edge: DockEdge, length: f64, scale: f64) -> (u32, u32) {
     let depth = to_physical(NOTCH_DEPTH, scale);
     match edge {
         DockEdge::Left | DockEdge::Right => (depth, length),
+        DockEdge::TopLeft | DockEdge::TopRight | DockEdge::BottomLeft | DockEdge::BottomRight => {
+            let side = to_physical(NOTCH_CORNER, scale);
+            (side, side)
+        }
         _ => (length, depth),
     }
 }
@@ -1422,6 +1428,7 @@ mod tests {
         assert_eq!(notch_size(DockEdge::Right, NOTCH_LENGTH, 1.25), (40, 325));
         // Encoche allongée pour une activité en direct.
         assert_eq!(notch_size(DockEdge::Top, 300.0, 1.0), (300, 32));
+        assert_eq!(notch_size(DockEdge::TopLeft, NOTCH_LENGTH, 1.0), (160, 160));
     }
 
     #[test]
@@ -1638,6 +1645,7 @@ mod tests {
             DockEdge::Bottom,
             DockEdge::Left,
             DockEdge::Right,
+            DockEdge::TopLeft,
         ] {
             let (w, h) = notch_size(edge, NOTCH_LENGTH, 1.0);
             let notch = fit(SCREEN, edge, w, h);

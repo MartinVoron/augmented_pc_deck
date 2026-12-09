@@ -1,6 +1,7 @@
 // Géométrie de l'encoche dessinée dans la fenêtre ancrée (voir DockedView.svelte).
 import {
   BOUNCE_ROOM,
+  NOTCH_CORNER,
   NOTCH_DEPTH,
   NOTCH_EAR,
   NOTCH_LENGTH,
@@ -26,6 +27,7 @@ function isVertical(edge: DockEdge): boolean {
  * le long du bord : les oreilles prennent `NOTCH_EAR` de chaque côté.
  */
 export function foldedSize(edge: DockEdge, length = NOTCH_LENGTH): Size {
+  if (edge.includes("-")) return { width: NOTCH_CORNER, height: NOTCH_CORNER };
   const along = length - 2 * NOTCH_EAR;
   return isVertical(edge)
     ? { width: NOTCH_DEPTH, height: along }
@@ -87,34 +89,43 @@ export function earFor(edge: DockEdge, size: Size): number {
 
 type Point = [number, number];
 
+/** Épaisseur des bandes de l'encoche de coin en L, rayon du coin intérieur, rayon des bouts. */
+const CORNER_BAND = 45;
+const CORNER_TIP = 12;
+
 /**
- * Encoche dans un coin : la zone du coin de l'écran, bordée d'un arc concave (quart
- * d'ellipse centré sur le coin opposé de la boîte, de rayons `width` et `height`).
- * Le long de chaque bord de l'écran, l'encoche reste droite ; l'arc creuse le fond.
- * Tracé dans le repère du coin haut-gauche, puis mis en miroir : le balayage de
- * l'arc s'inverse avec chaque miroir.
+ * Encoche dans un coin : deux bandes en L collées aux deux bords (épaisseur
+ * `CORNER_BAND`), bouts arrondis, et un coin intérieur creusé en arc de rayon
+ * `CORNER_BAND`. Tracé dans le repère du coin haut-gauche, puis mis en miroir :
+ * le balayage de l'arc s'inverse avec chaque miroir.
  */
-function cornerArc(edge: DockEdge, size: Size) {
+function cornerLocal(edge: DockEdge, size: Size) {
   const W = size.width;
   const H = size.height;
+  const T = CORNER_BAND;
+  const r = CORNER_TIP;
   const top = edge === "top-left" || edge === "top-right";
   const left = edge === "top-left" || edge === "bottom-left";
   const fx = (x: number): number => (left ? x : W - x);
   const fy = (y: number): number => (top ? y : H - y);
   const p = (x: number, y: number): string => `${round(fx(x))} ${round(fy(y))}`;
-  return {
-    W,
-    H,
-    start: p(W, 0),
-    end: p(0, H),
-    corner: p(0, 0),
-    sweep: left === top ? 0 : 1,
-  };
+  return { W, H, T, r, p, sweep: left === top ? 0 : 1 };
 }
 
 function cornerPath(edge: DockEdge, size: Size): string {
-  const { W, H, start, end, corner, sweep } = cornerArc(edge, size);
-  return [`M ${corner}`, `L ${start}`, `A ${W} ${H} 0 0 ${sweep} ${end}`, "Z"].join(" ");
+  const { W, H, T, r, p, sweep } = cornerLocal(edge, size);
+  return [
+    `M ${p(0, 0)}`,
+    `L ${p(W, 0)}`,
+    `L ${p(W, T - r)}`,
+    `Q ${p(W, T)} ${p(W - r, T)}`,
+    `L ${p(T + T, T)}`,
+    `A ${T} ${T} 0 0 ${sweep} ${p(T, T + T)}`,
+    `L ${p(T, H - r)}`,
+    `Q ${p(T, H)} ${p(T - r, H)}`,
+    `L ${p(0, H)}`,
+    "Z",
+  ].join(" ");
 }
 
 /**
@@ -123,8 +134,14 @@ function cornerPath(edge: DockEdge, size: Size): string {
  */
 export function notchTrace(edge: DockEdge, size: Size): string {
   if (!edge.includes("-")) return notchPath(edge, size).replace(/\s*Z\s*$/, "");
-  const { W, H, start, end, sweep } = cornerArc(edge, size);
-  return `M ${start} A ${W} ${H} 0 0 ${sweep} ${end}`;
+  const { W, H, T, r, p, sweep } = cornerLocal(edge, size);
+  return [
+    `M ${p(W - r, T)}`,
+    `L ${p(T + T, T)}`,
+    `A ${T} ${T} 0 0 ${sweep} ${p(T, T + T)}`,
+    `L ${p(T, H - r)}`,
+    `Q ${p(T, H)} ${p(T - r, H)}`,
+  ].join(" ");
 }
 
 /**

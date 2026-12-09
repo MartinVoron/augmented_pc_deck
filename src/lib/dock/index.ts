@@ -50,6 +50,8 @@ export const DOCK_EVENT = "dock-state";
 /** Taille de l'encoche repliée, en pixels : longueur le long du bord, profondeur. */
 export const NOTCH_LENGTH = 260;
 export const NOTCH_DEPTH = 32;
+/** Côté de l'encoche de coin (carrée), comme NOTCH_CORNER côté Rust. */
+export const NOTCH_CORNER = 160;
 
 /**
  * Taille des « oreilles » de l'encoche : les épaules évasées qui la raccordent au
