@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.38.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.38.1...v0.38.2) - 2026-12-09
+
+### Corrections
+
+- **interface :** garder « Voir les processus » sur une ligne ([#398](https://github.com/MartinVoron/augmented_pc_deck/pull/398))
+- **interface :** garder les valeurs de la tuile système lisibles ([#401](https://github.com/MartinVoron/augmented_pc_deck/pull/401))
+
 ## [0.38.1](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.38.0...v0.38.1) - 2026-12-09
 
 ### Corrections
