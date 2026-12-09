@@ -108,22 +108,22 @@ describe("encoche de coin", () => {
   it("trace une encoche en L dont le coin intérieur est creusé", () => {
     const d = notchPath("top-left", { width: 200, height: 60 });
     expect(d).toBe(
-      "M 0 0 L 200 0 L 200 33 Q 200 45 188 45 L 90 45 A 45 45 0 0 0 45 90 L 45 48 Q 45 60 33 60 L 0 60 Z",
+      "M 0 0 L 200 0 L 200 10 Q 200 32 178 32 L 64 32 A 32 32 0 0 0 32 64 L 32 38 Q 32 60 10 60 L 0 60 Z",
     );
   });
 
   it("le miroir inverse le balayage de l'arc", () => {
     expect(notchPath("top-right", { width: 200, height: 60 })).toBe(
-      "M 200 0 L 0 0 L 0 33 Q 0 45 12 45 L 110 45 A 45 45 0 0 1 155 90 L 155 48 Q 155 60 167 60 L 200 60 Z",
+      "M 200 0 L 0 0 L 0 10 Q 0 32 22 32 L 136 32 A 32 32 0 0 1 168 64 L 168 38 Q 168 60 190 60 L 200 60 Z",
     );
     expect(notchPath("bottom-left", { width: 200, height: 60 })).toBe(
-      "M 0 60 L 200 60 L 200 27 Q 200 15 188 15 L 90 15 A 45 45 0 0 1 45 -30 L 45 12 Q 45 0 33 0 L 0 0 Z",
+      "M 0 60 L 200 60 L 200 50 Q 200 28 178 28 L 64 28 A 32 32 0 0 1 32 -4 L 32 22 Q 32 0 10 0 L 0 0 Z",
     );
   });
 
   it("le trait de progression ne suit que l'arc", () => {
     expect(notchTrace("top-left", { width: 200, height: 60 })).toBe(
-      "M 188 45 L 90 45 A 45 45 0 0 0 45 90 L 45 48 Q 45 60 33 60",
+      "M 178 32 L 64 32 A 32 32 0 0 0 32 64 L 32 38 Q 32 60 10 60",
     );
   });
 });

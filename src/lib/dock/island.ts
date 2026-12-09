@@ -90,8 +90,8 @@ export function earFor(edge: DockEdge, size: Size): number {
 type Point = [number, number];
 
 /** Épaisseur des bandes de l'encoche de coin en L, rayon du coin intérieur, rayon des bouts. */
-const CORNER_BAND = 45;
-const CORNER_TIP = 12;
+const CORNER_BAND = 32;
+const CORNER_TIP = 22;
 
 /**
  * Encoche dans un coin : deux bandes en L collées aux deux bords (épaisseur
