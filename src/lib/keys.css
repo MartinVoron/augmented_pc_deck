@@ -144,6 +144,8 @@ input[type="checkbox"]:not([role="switch"]) {
   width: 1.15rem;
   height: 1.15rem;
   margin: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--checkbox-border);
   border-radius: 5px;
   background: var(--groove-bg);
   box-shadow: var(--groove-shadow);
@@ -164,6 +166,10 @@ input[type="checkbox"]:not([role="switch"])::after {
     0 0 3px color-mix(in srgb, var(--color-accent) var(--glow-strength), transparent)
   );
   transition: transform var(--duration-move) var(--spring);
+}
+
+input[type="checkbox"]:not([role="switch"]):checked {
+  background: var(--checkbox-checked-bg);
 }
 
 input[type="checkbox"]:not([role="switch"]):checked::after {
