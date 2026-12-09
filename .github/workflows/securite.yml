@@ -1,0 +1,87 @@
+name: Sécurité
+
+# Contrôles de sécurité : dépendances npm et cargo, analyse de code (CodeQL) et secrets (gitleaks).
+# Bloque seulement sur les alertes sérieuses (haute ou critique) ; le reste est signalé.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Chaque lundi à 6 h UTC : nouvelles alertes sur des dépendances déjà en place.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: securite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependances-npm:
+    name: Dépendances npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Installer les dépendances npm
+        run: npm ci --ignore-scripts
+
+      - name: Rapport complet (toutes gravités)
+        run: npm audit --audit-level=low || true
+
+      - name: Échec seulement si alerte haute ou critique
+        run: npm audit --audit-level=high
+
+  dependances-cargo:
+    name: Dépendances cargo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      # Par défaut, cargo audit n'échoue que sur une vulnérabilité connue ; les avertissements
+      # (bibliothèques non maintenues) sont seulement affichés.
+      - name: Vérifier les vulnérabilités connues
+        run: cargo audit --file src-tauri/Cargo.lock
+
+  codeql:
+    name: CodeQL (JavaScript/TypeScript)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
+
+  secrets:
+    name: Détection de secrets (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historique complet : un secret ajouté puis retiré reste dans les commits.
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
