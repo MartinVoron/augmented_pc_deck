@@ -49,7 +49,6 @@ pub fn run() {
         .manage(dock::DockState::default())
         .manage(shortcut::ShortcutState::default())
         .manage(NotificationSettings::default())
-        .manage(alerts::AlertsState::default())
         .manage(TokenStore::system())
         .manage(ProcessMonitor::default())
         .manage(Timers::default())
@@ -121,7 +120,6 @@ pub fn run() {
             api::api_fetch,
             clipboard::clipboard_history,
             clipboard::clipboard_copy,
-            alerts::alerts_recent,
         ])
         .setup(move |app| {
             log::info!("démarrage de la version {}", env!("CARGO_PKG_VERSION"));

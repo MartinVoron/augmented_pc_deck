@@ -17,7 +17,6 @@ for (const theme of ["light", "dark"] as const) {
         dock_status: { edge: "top", expanded: false },
         music_now_playing: null,
         timers_list: {},
-        alerts_recent: [],
       },
       deviceScaleFactor: 2,
     });

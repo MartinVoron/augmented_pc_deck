@@ -4,13 +4,12 @@
 //!
 //! Les notifications déjà présentes au lancement ne sont pas annoncées.
 
-use std::collections::{HashSet, VecDeque};
-use std::sync::Mutex;
+use std::collections::HashSet;
 use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 use crate::error::AppResult;
 
@@ -19,9 +18,6 @@ pub const ALERT_EVENT: &str = "alert-received";
 
 /// Intervalle de lecture des notifications Windows.
 const WATCH_INTERVAL: Duration = Duration::from_secs(2);
-
-/// Nombre d'alertes gardées en mémoire.
-const RECENT_LIMIT: usize = 20;
 
 /// Une notification reçue d'une autre application.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -36,28 +32,23 @@ pub struct Alert {
     pub received_at: i64,
 }
 
-/// Mémoire du module.
-#[derive(Default)]
-pub struct AlertsState {
-    recent: Mutex<VecDeque<Alert>>,
-}
-
 /// Lance la lecture des notifications en arrière-plan.
 pub fn start(app: &AppHandle) {
     let app = app.clone();
     thread::spawn(move || {
-        let mut seen: HashSet<u32> = HashSet::new();
+        // Une alerte est reconnue par son application et son identifiant.
+        let mut seen: HashSet<(String, u32)> = HashSet::new();
         let mut first = true;
         let mut failing = false;
         loop {
             match platform::listen() {
                 Ok(alerts) => {
                     failing = false;
-                    let current: HashSet<u32> = alerts.iter().map(|a| a.id).collect();
-                    for alert in alerts {
-                        if !seen.contains(&alert.id) && !first {
-                            remember(&app, &alert);
-                            if let Err(e) = app.emit(ALERT_EVENT, &alert) {
+                    let key = |a: &Alert| (a.app.clone(), a.id);
+                    let current: HashSet<(String, u32)> = alerts.iter().map(key).collect();
+                    for alert in &alerts {
+                        if !seen.contains(&key(alert)) && !first {
+                            if let Err(e) = app.emit(ALERT_EVENT, alert) {
                                 log::warn!("alerte : envoi impossible : {e}");
                             }
                         }
@@ -76,25 +67,6 @@ pub fn start(app: &AppHandle) {
             thread::sleep(WATCH_INTERVAL);
         }
     });
-}
-
-fn remember(app: &AppHandle, alert: &Alert) {
-    let state = app.state::<AlertsState>();
-    let Ok(mut recent) = state.recent.lock() else {
-        return;
-    };
-    recent.push_front(alert.clone());
-    recent.truncate(RECENT_LIMIT);
-}
-
-/// Alertes récentes, de la plus récente à la plus ancienne.
-#[tauri::command]
-pub fn alerts_recent(state: tauri::State<AlertsState>) -> AppResult<Vec<Alert>> {
-    let recent = state
-        .recent
-        .lock()
-        .map_err(|_| crate::error::AppError::Other("alertes inaccessibles".into()))?;
-    Ok(recent.iter().cloned().collect())
 }
 
 #[cfg(windows)]

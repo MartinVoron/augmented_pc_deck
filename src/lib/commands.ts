@@ -2,7 +2,6 @@
 // Elle doit correspondre exactement à `generate_handler![…]` dans src-tauri/src/lib.rs
 // (un test le vérifie). `call` n'accepte que ces noms, avec ces arguments.
 import type { DockStatus } from "./dock";
-import type { Alert } from "./modules/alerts";
 import type { ClaudeEvent, ClaudeStatus } from "./modules/claude";
 import type { ClipEntry } from "./modules/clipboard";
 import type { GithubAccount, GithubActivity } from "./modules/github";
@@ -106,7 +105,6 @@ export const COMMANDS = {
   claude_regenerate_token: command<None, ClaudeStatus>(),
   claude_events: command<None, ClaudeEvent[]>(),
   claude_clear: command<None, void>(),
-  alerts_recent: command<None, Alert[]>(),
 };
 
 export type Commands = typeof COMMANDS;
