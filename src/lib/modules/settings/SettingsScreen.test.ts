@@ -39,6 +39,7 @@ describe("SettingsScreen", () => {
       "Apparence",
       "GitHub",
       "Gmail",
+      "Tickets assignés",
       "Agenda",
       "Claude",
     ]);

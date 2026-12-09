@@ -7,6 +7,7 @@ import type { ClipEntry } from "./modules/clipboard";
 import type { GithubAccount, GithubActivity } from "./modules/github";
 import type { CalendarAccount, Agenda } from "./modules/calendar";
 import type { GmailAccount, Inbox } from "./modules/gmail";
+import type { TrelloAccount, TrelloCards } from "./modules/trello";
 import type { MusicAction, NowPlaying } from "./modules/music";
 import type { GpuUsage } from "./modules/graphs";
 import type { NetworkTotals } from "./modules/network";
@@ -90,6 +91,11 @@ export const COMMANDS = {
   github_account: command<None, GithubAccount | null>(),
   github_disconnect: command<None, void>(),
   github_activity: command<None, GithubActivity>(),
+
+  trello_connect: command<{ key: string; token: string }, TrelloAccount>(),
+  trello_account: command<None, TrelloAccount | null>(),
+  trello_disconnect: command<None, void>(),
+  trello_cards: command<None, TrelloCards>(),
 
   gmail_connect: command<{ clientId: string; clientSecret: string }, GmailAccount>(),
   gmail_account: command<None, GmailAccount | null>(),

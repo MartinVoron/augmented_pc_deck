@@ -203,6 +203,26 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
       ],
     },
     gmail_unread: { email: "moi@example.com", unread: 7, messages: [] },
+    trello_account: { username: "moi", fullName: "Moi" },
+    trello_cards: {
+      total: 2,
+      cards: [
+        {
+          name: "Refaire la page des paramètres",
+          board: "Augmented PC Deck",
+          url: "https://trello.com/c/refaire",
+          due: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+          updatedAt: new Date(now).toISOString(),
+        },
+        {
+          name: "Corriger le défilement",
+          board: "Bugs",
+          url: "https://trello.com/c/defilement",
+          due: null,
+          updatedAt: new Date(now).toISOString(),
+        },
+      ],
+    },
     github_account: { login: "moi", name: "Moi", avatarUrl: "", htmlUrl: "#", scopes: null },
     github_activity: {
       reviewRequests: section([item("Ajouter le thème verre", 101)]),
@@ -314,6 +334,8 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     clipboard_copy: undefined,
     github_connect: () => responses.github_account as never,
     github_disconnect: undefined,
+    trello_connect: () => responses.trello_account as never,
+    trello_disconnect: undefined,
     gmail_connect: () => responses.gmail_account as never,
     gmail_disconnect: undefined,
     calendar_connect: () => responses.calendar_account as never,
