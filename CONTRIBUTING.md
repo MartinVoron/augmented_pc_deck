@@ -22,7 +22,8 @@ Sous Windows, Git for Windows exécute ces hooks tout seul : rien d'autre à ins
 ## 2. Le cycle de travail
 
 1. **Une issue d'abord.** Tout travail part d'une issue GitHub qui décrit le besoin.
-   Pas d'issue, pas de branche.
+   Pas d'issue, pas de branche. Deux modèles sont proposés à la création : **Bug** et
+   **Fonctionnalité** (dossier [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE)).
 2. **Une branche par issue**, créée depuis `main` à jour.
 3. **Des petits commits** au format ci-dessous.
 4. **Une Pull Request reliée à l'issue**, fusionnée en « Squash and merge ».
