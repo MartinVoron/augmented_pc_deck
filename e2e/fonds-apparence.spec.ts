@@ -78,6 +78,9 @@ test.describe("Apparence : fond image ou vidéo", () => {
     // Chaque flèche enregistre la valeur : on attend chaque enregistrement avant la suivante.
     for (const value of [95, 90, 85, 80]) {
       await page.keyboard.press("ArrowLeft");
+      // Attendre la valeur affichée avant la flèche suivante : sous charge, une flèche
+      // pressée trop tôt peut ne pas être enregistrée.
+      await expect(opacity).toHaveValue(String(value));
       await expect
         .poll(async () => (await savedConfig(page))?.appearance?.custom?.backgroundOpacity)
         .toBe(value);

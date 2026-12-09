@@ -49,8 +49,13 @@ test.describe("Encoche : média et fond de page", () => {
         .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageBackground)
         .toBe("fond-4.webm");
 
-      await page.getByRole("slider", { name: "Transparence du fond de la page" }).focus();
-      for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+      const opacity = page.getByRole("slider", { name: "Transparence du fond de la page" });
+      await opacity.focus();
+      // Attendre la valeur affichée après chaque flèche : sous charge, une flèche rapide peut être perdue.
+      for (let value = 95; value >= 60; value -= 5) {
+        await page.keyboard.press("ArrowLeft");
+        await expect(opacity).toHaveValue(String(value));
+      }
       await expect
         .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageBackgroundOpacity)
         .toBe(60);
