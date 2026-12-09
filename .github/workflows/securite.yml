@@ -34,7 +34,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Rapport complet (toutes gravités)
-        run: npm audit --audit-level=low || true
+        run: npm audit --audit-level=low | tee -a "$GITHUB_STEP_SUMMARY" || true
 
       - name: Échec seulement si alerte haute ou critique
         run: npm audit --audit-level=high
@@ -76,6 +76,9 @@ jobs:
   secrets:
     name: Détection de secrets (gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
