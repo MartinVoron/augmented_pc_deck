@@ -92,6 +92,8 @@ type Point = [number, number];
 /** Épaisseur des bandes de l'encoche de coin en L, rayon du coin intérieur, rayon des bouts. */
 const CORNER_BAND = 32;
 const CORNER_TIP = 22;
+/** Longueur des bras de l'encoche de coin, le long de chaque bord. */
+const CORNER_ARM = 120;
 
 /**
  * Encoche dans un coin : deux bandes en L collées aux deux bords (épaisseur
@@ -100,14 +102,15 @@ const CORNER_TIP = 22;
  * le balayage de l'arc s'inverse avec chaque miroir.
  */
 function cornerLocal(edge: DockEdge, size: Size) {
-  const W = size.width;
-  const H = size.height;
+  const W = Math.min(CORNER_ARM, size.width);
+  const H = Math.min(CORNER_ARM, size.height);
   const T = CORNER_BAND;
   const r = CORNER_TIP;
   const top = edge === "top-left" || edge === "top-right";
   const left = edge === "top-left" || edge === "bottom-left";
-  const fx = (x: number): number => (left ? x : W - x);
-  const fy = (y: number): number => (top ? y : H - y);
+  // Miroir d'après la boîte entière : l'encoche reste collée au coin.
+  const fx = (x: number): number => (left ? x : size.width - x);
+  const fy = (y: number): number => (top ? y : size.height - y);
   const p = (x: number, y: number): string => `${round(fx(x))} ${round(fy(y))}`;
   return { W, H, T, r, p, sweep: left === top ? 0 : 1 };
 }
