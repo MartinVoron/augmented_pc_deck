@@ -200,6 +200,33 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      # Facultatif : sans secret WINDOWS_CERTIFICATE, l'installateur reste non signé.
+      - name: Préparer la signature Windows
+        id: signature
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) {
+            Write-Host "Pas de certificat (secret WINDOWS_CERTIFICATE) : installateur non signé."
+            "args=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "certificat.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $motDePasse = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $certificat = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $motDePasse
+          Remove-Item $pfx
+          # Fichier de configuration fusionné à celle de tauri.conf.json, au moment du build.
+          @{ bundle = @{ windows = @{
+            certificateThumbprint = $certificat.Thumbprint
+            digestAlgorithm = "sha256"
+            timestampUrl = "http://timestamp.digicert.com"
+          } } } | ConvertTo-Json -Depth 5 | Set-Content -Path src-tauri\signature.conf.json -Encoding utf8
+          "args=--config src-tauri/signature.conf.json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Installateur signé avec le certificat $($certificat.Subject)."
+
       - name: Compiler et publier la Release
         uses: tauri-apps/tauri-action@v0
         env:
@@ -211,6 +238,7 @@ jobs:
           releaseCommitish: ${{ github.sha }}
           releaseDraft: false
           prerelease: false
+          args: ${{ steps.signature.outputs.args }}
 
   # Après Windows (qui crée la Release), pour ne pas créer deux Releases en même temps.
   publier-linux:
