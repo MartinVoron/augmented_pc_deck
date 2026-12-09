@@ -123,12 +123,13 @@ async fn get_json<T: DeserializeOwned>(
         .query(&query)
         .send()
         .await
-        .map_err(|e| network_error("Trello", e))?;
+        // L'URL porte la clé et le jeton : on la retire avant tout message d'erreur.
+        .map_err(|e| network_error("Trello", e.without_url()))?;
     check_status(response.status())?;
     response
         .json()
         .await
-        .map_err(|e| network_error("Trello", e))
+        .map_err(|e| network_error("Trello", e.without_url()))
 }
 
 async fn fetch_account(creds: &Credentials) -> AppResult<TrelloAccount> {
