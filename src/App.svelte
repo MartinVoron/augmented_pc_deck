@@ -80,9 +80,18 @@
   $effect(() => {
     const element = content;
     if (!element || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(() => measureGrid(gridArea(element)));
+    // Mesure au cadre suivant : une mise en page faite pendant la notification
+    // de l'observateur déclenche une nouvelle notification (boucle).
+    let pending = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => measureGrid(gridArea(element)));
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(pending);
+      observer.disconnect();
+    };
   });
   // Seulement quand le format, l'ancrage ou le plein écran changent : la fenêtre
   // garde sinon sa taille. Pas avant de connaître l'ancrage : au démarrage en
