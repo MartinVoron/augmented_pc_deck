@@ -1,0 +1,40 @@
+name: Fonctionnalité
+description: Proposer une nouveauté ou une amélioration
+title: "[Fonctionnalité] "
+labels: ["a-trier"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Décrivez le besoin avant la solution : c'est lui qui guide le travail.
+
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Qu'est-ce qui vous manque aujourd'hui, et pourquoi ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Facultatif. Une idée de fonctionnement, sans détail technique.
+
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      description: Comment saura-t-on que c'est fait ?
+      placeholder: |
+        - …
+        - …
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+      description: Facultatif.
