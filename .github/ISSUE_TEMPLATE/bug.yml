@@ -1,0 +1,59 @@
+name: Bug
+description: Signaler un comportement anormal de l'application
+title: "[Bug] "
+labels: ["a-trier"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de décrire le problème simplement. Un bug se corrige plus vite avec les étapes pour le reproduire.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce qui ne va pas
+      description: Décrivez le problème en une ou deux phrases.
+    validations:
+      required: true
+
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir la page …
+        2. Cliquer sur …
+        3. Constater …
+    validations:
+      required: true
+
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+
+  - type: dropdown
+    id: plateforme
+    attributes:
+      label: Système
+      options:
+        - Windows
+        - Linux
+        - Autre
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'application
+      description: Indiquée dans le nom de l'installateur téléchargé (par exemple « 0.40.0 »).
+      placeholder: "0.40.0"
+
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture ou message d'erreur
+      description: Facultatif. Glissez une image ou collez le message.
