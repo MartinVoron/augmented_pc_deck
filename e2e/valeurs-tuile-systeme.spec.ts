@@ -20,7 +20,7 @@ function onePageWithSystemTile(size: TileSize) {
   return config;
 }
 
-const THEMES = ["dark", "light"] as const;
+const THEMES = ["dark", "glass", "light"] as const;
 
 for (const theme of THEMES)
   for (const size of SIZES) {
