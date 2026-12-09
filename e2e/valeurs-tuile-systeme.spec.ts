@@ -98,3 +98,31 @@ for (const theme of THEMES)
       });
     });
   }
+
+// Largeurs juste au-dessus du seuil de la disposition étroite (240 px) : la valeur complète
+// « utilisé / total » doit tenir sans déborder.
+test.describe("Juste au-dessus du seuil étroit", () => {
+  test.use({ tauri: { settings_get: onePageWithSystemTile("8x4") } });
+
+  for (const width of [241, 260, 300]) {
+    test(`valeurs complètes sans débordement à ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto("/");
+      const tile = page.getByRole("region", { name: "Processeur et mémoire" });
+      await expect(tile.getByRole("meter", { name: "Mémoire" })).toBeVisible();
+      const overflow = await tile.evaluate((el, w) => {
+        const content = el.querySelector<HTMLElement>(".usage")!.closest<HTMLElement>(".content")!;
+        content.style.width = `${w}px`;
+        const usage = el.querySelector<HTMLElement>(".usage")!;
+        return usage.scrollWidth - usage.clientWidth;
+      }, width);
+      expect(overflow).toBeLessThanOrEqual(0.5);
+      expect(
+        await tile.evaluate(
+          (el) =>
+            el.querySelector<HTMLElement>(".usage")!.closest<HTMLElement>(".content")!.clientWidth,
+        ),
+      ).toBe(width);
+    });
+  }
+});
