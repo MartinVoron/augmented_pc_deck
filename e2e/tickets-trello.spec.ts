@@ -1,6 +1,6 @@
 // Tuile « Tickets assignés » (Trello) : cartes listées, et rendu en clair et en sombre.
 
-import type { Theme } from "../src/lib/appearance";
+import { DEFAULT_APPEARANCE, type Theme } from "../src/lib/appearance";
 import type { TileConfig } from "../src/lib/grid/defaultLayout";
 import { defaultConfig } from "../src/lib/testing/fakeBackend";
 import { expect, test } from "./fixtures";
@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures";
 /** Configuration avec une seule tuile Tickets assignés en 8×4, dans le thème demandé. */
 function configWith(theme: Theme) {
   const config = defaultConfig();
-  config.appearance = { ...config.appearance, theme };
+  config.appearance = { ...DEFAULT_APPEARANCE, theme };
   config.layout.pages = [
     {
       id: "accueil",
