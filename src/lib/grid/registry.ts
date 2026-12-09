@@ -21,6 +21,7 @@ import { rssTile } from "../modules/rss/tile";
 import { scriptsTile } from "../modules/scripts/tile";
 import { suiviTile } from "../modules/suivi/tile";
 import { timersTile } from "../modules/timers/tile";
+import { trelloTile } from "../modules/trello/tile";
 import { todosTile } from "../modules/todos/tile";
 import { weatherTile } from "../modules/weather/tile";
 import type { TileDefinition } from "./tileDefinition";
@@ -39,6 +40,7 @@ export const TILES = {
   music: musicTile,
   github: githubTile,
   gmail: gmailTile,
+  trello: trelloTile,
   calendar: calendarTile,
   claude: claudeTile,
   clipboard: clipboardTile,
