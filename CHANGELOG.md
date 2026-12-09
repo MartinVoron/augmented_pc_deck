@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.38.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.37.3...v0.38.0) - 2026-12-09
+
+### Nouveautés
+
+- **interface :** donner à l'encoche de coin la forme en L ([#392](https://github.com/MartinVoron/augmented_pc_deck/pull/392))
+
 ## [0.37.3](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.37.2...v0.37.3) - 2026-12-09
 
 ### Corrections
