@@ -11,7 +11,6 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
-use crate::error::AppResult;
 
 /// Événement envoyé à l'interface pour chaque nouvelle alerte.
 pub const ALERT_EVENT: &str = "alert-received";
