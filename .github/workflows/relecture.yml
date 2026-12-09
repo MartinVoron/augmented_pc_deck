@@ -104,7 +104,7 @@ jobs:
     if: needs.cible.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.cible.outputs.sha }}
           fetch-depth: 0
