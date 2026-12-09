@@ -20,7 +20,7 @@ use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
 use modules::{
     alerts, api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings,
-    weather,
+    trello, weather,
 };
 use notifications::NotificationSettings;
 use tokens::TokenStore;
@@ -100,6 +100,10 @@ pub fn run() {
             github::github_account,
             github::github_disconnect,
             github::github_activity,
+            trello::trello_connect,
+            trello::trello_account,
+            trello::trello_disconnect,
+            trello::trello_cards,
             gmail::gmail_connect,
             gmail::gmail_account,
             gmail::gmail_disconnect,

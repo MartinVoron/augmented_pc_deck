@@ -4,6 +4,12 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.38.3](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.38.2...v0.38.3) - 2026-12-09
+
+### Corrections
+
+- **interface :** mesurer les tuiles au cadre suivant ([#405](https://github.com/MartinVoron/augmented_pc_deck/pull/405))
+
 ## [0.38.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.38.1...v0.38.2) - 2026-12-09
 
 ### Corrections

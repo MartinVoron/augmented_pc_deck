@@ -113,9 +113,17 @@
     });
     // La taille du rail change (fenêtre redimensionnée, nom de page) : on remesure.
     if (typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(measure);
+    // Mesure au cadre suivant, comme pour la grille : pas de boucle avec la mise en page.
+    let pending = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(measure);
+    });
     observer.observe(list);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(pending);
+      observer.disconnect();
+    };
   });
 
   /** Flèches pour passer d'une page à l'autre, dans les deux sens du rail. */

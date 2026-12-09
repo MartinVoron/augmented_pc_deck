@@ -138,6 +138,11 @@ export interface Config {
     /** Notification pour chaque nouveau message. */
     notifyNew: boolean;
   };
+  /** Réglages du module Tickets assignés (absents d'une ancienne configuration). */
+  trello?: {
+    /** Intervalle de rafraîchissement des cartes, en minutes. */
+    refreshMinutes: number;
+  };
   /** Thème et mode clair ou sombre (absents d'une ancienne configuration). */
   appearance?: AppearanceSettings;
   /** Préréglages d'apparence, par ordre d'enregistrement (aucun si absent). */
@@ -145,7 +150,7 @@ export interface Config {
 }
 
 /** Sections que le Rust garde sans les lire : leur forme n'est vérifiée qu'ici. */
-const OPAQUE_SECTIONS = ["github", "gmail", "appearance"] as const;
+const OPAQUE_SECTIONS = ["github", "gmail", "trello", "appearance"] as const;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

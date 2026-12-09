@@ -26,4 +26,5 @@ pub mod scripts;
 pub mod settings;
 pub mod timers;
 pub mod todos;
+pub mod trello;
 pub mod weather;
