@@ -34,7 +34,9 @@ jobs:
 
       - name: Publier le résumé sur la PR
         # Un commentaire d'une PR venant d'un fork ne peut pas être écrit : on le saute.
+        # Un échec ici (token en lecture seule, p. ex. Dependabot) ne doit pas masquer le résultat des tests.
         if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
