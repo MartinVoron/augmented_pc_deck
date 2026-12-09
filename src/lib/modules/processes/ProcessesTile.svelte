@@ -101,5 +101,13 @@
     flex: none;
     align-self: flex-start;
     margin-top: auto;
+    white-space: nowrap;
+  }
+
+  /* Sur une tuile étroite, l'icône cède la place au texte pour tenir sur une ligne. */
+  @container tile (max-width: 10rem) {
+    .list :global(svg) {
+      display: none;
+    }
   }
 </style>

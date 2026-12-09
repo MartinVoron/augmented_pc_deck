@@ -129,6 +129,23 @@ for (const size of SIZES) {
       expect(await unreachableControls(tile)).toEqual([]);
     });
 
+    test("Processeur et mémoire : « Voir les processus » tient sur une ligne", async ({ page }) => {
+      const tile = await openPage(page, "Processeur et mémoire");
+      const button = tile.getByRole("button", { name: "Voir les processus", exact: true });
+      await expect(button).toBeVisible();
+      const lignes = await button.evaluate((el) => {
+        const tops = new Set<number>();
+        const marcheur = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let noeud = marcheur.nextNode(); noeud; noeud = marcheur.nextNode()) {
+          const plage = document.createRange();
+          plage.selectNodeContents(noeud);
+          for (const rect of plage.getClientRects()) tops.add(Math.round(rect.top));
+        }
+        return tops.size;
+      });
+      expect(lignes).toBe(1);
+    });
+
     test("Minuteurs : chrono et Pomodoro dans tous leurs états", async ({ page }) => {
       const tile = await openPage(page, "Minuteurs");
       const reachable = () => unreachableControls(tile);
