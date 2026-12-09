@@ -1,0 +1,59 @@
+# Mises à jour automatiques des dépendances (voir issue #413).
+# Les PR sont ouvertes par Dependabot : leur titre suit la convention « build(deps) ».
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependances
+    open-pull-requests-limit: 5
+    groups:
+      npm-mineures-correctives:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependances
+    open-pull-requests-limit: 5
+    groups:
+      cargo-mineures-correctives:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: ci
+      include: scope
+    labels:
+      - dependances
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - "*"
