@@ -122,6 +122,13 @@ Conseils :
    aussi une relecture. Un nouveau commit retire l'étiquette : la remettre pour relancer.
 5. Fusion en **Squash and merge** uniquement, puis suppression de la branche.
 
+## 5 bis. Tester une branche sans PR
+
+Pour essayer une modification sans ouvrir de PR : pousser la branche (par exemple
+`test/357-ci`, créée depuis `main`), puis lancer le workflow « Tester une branche » à la main
+(Actions > « Tester une branche » > Run workflow, en saisissant le nom de la branche).
+Il lance la même vérification que les PR, sous Windows et sous Linux. Rien n'est fusionné.
+
 Interdits :
 
 - envoyer directement sur `main` ;
