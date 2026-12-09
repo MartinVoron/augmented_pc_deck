@@ -321,6 +321,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     claude_install_hook: () => responses.claude_status as never,
     claude_regenerate_token: () => responses.claude_status as never,
     claude_clear: undefined,
+    alerts_recent: [],
   };
   return responses;
 }

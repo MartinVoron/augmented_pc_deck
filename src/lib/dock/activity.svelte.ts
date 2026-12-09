@@ -1,15 +1,21 @@
 // Activité en direct montrée dans l'encoche repliée, comme boring.notch :
 // le morceau en cours, ou à défaut le minuteur qui tourne.
 import { logError } from "../logging";
+import { ALERT_EVENT, type Alert } from "../modules/alerts";
 import { controlMusic, getNowPlaying, type NowPlaying } from "../modules/music";
 import { listRuns, onTimersChanged, type TimerRun, type TimerRuns } from "../modules/timers";
+import { onEvent } from "../events";
 import { poll } from "../polling";
 
 export type Activity =
   | { kind: "music"; track: NowPlaying }
   | { kind: "timer"; run: TimerRun }
   | { kind: "stopwatch"; tileId: string }
+  | { kind: "alert"; alert: Alert }
   | null;
+
+/** Durée pendant laquelle une alerte d'une autre application reste dans l'encoche. */
+export const ALERT_SHOW_MS = 6000;
 
 /** Intervalle de lecture du morceau en cours. */
 const MUSIC_POLL_MS = 2000;
@@ -21,16 +27,18 @@ const MUSIC_POLL_MS = 2000;
 export const PAUSE_GRACE_MS = 2 * 60 * 1000;
 
 /**
- * Choisit l'activité à montrer : un morceau en lecture d'abord (ou mis en pause
- * depuis peu, si `keepPaused`), puis le minuteur en marche qui finit le plus tôt,
- * sinon le chronomètre en marche (tuile `stopwatchTile`), sinon rien.
+ * Choisit l'activité à montrer : une alerte récente d'abord, puis un morceau en
+ * lecture (ou mis en pause depuis peu, si `keepPaused`), puis le minuteur en marche
+ * qui finit le plus tôt, sinon le chronomètre en marche (tuile `stopwatchTile`), sinon rien.
  */
 export function pickActivity(
   track: NowPlaying | null,
   runs: TimerRuns,
   keepPaused = false,
   stopwatchTile: string | null = null,
+  alert: Alert | null = null,
 ): Activity {
+  if (alert) return { kind: "alert", alert };
   if (track?.status === "playing" || (keepPaused && track?.status === "paused")) {
     return { kind: "music", track };
   }
@@ -45,10 +53,17 @@ export function pickActivity(
  * Morceau et minuteurs actuels, tenus à jour par `watchActivity`. `playedAt` :
  * dernière fois que le morceau jouait (millisecondes depuis 1970, 0 : jamais).
  */
-export const live = $state<{ track: NowPlaying | null; runs: TimerRuns; playedAt: number }>({
+export const live = $state<{
+  track: NowPlaying | null;
+  runs: TimerRuns;
+  playedAt: number;
+  /** Alerte affichée dans l'encoche, le temps de `ALERT_SHOW_MS`. */
+  alert: Alert | null;
+}>({
   track: null,
   runs: {},
   playedAt: 0,
+  alert: null,
 });
 
 /** Le morceau jouait il y a moins de `PAUSE_GRACE_MS` : il reste dans l'encoche. */
@@ -93,6 +108,14 @@ export function watchActivity(): () => void {
   const stopTimers = onTimersChanged((runs) => {
     live.runs = runs;
   });
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+  const stopAlerts = onEvent<Alert>(ALERT_EVENT, (alert) => {
+    live.alert = alert;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (live.alert === alert) live.alert = null;
+    }, ALERT_SHOW_MS);
+  });
   listRuns()
     .then((runs) => {
       live.runs = runs ?? {};
@@ -101,5 +124,7 @@ export function watchActivity(): () => void {
   return () => {
     stopPolling();
     stopTimers();
+    stopAlerts();
+    clearTimeout(hideTimer);
   };
 }

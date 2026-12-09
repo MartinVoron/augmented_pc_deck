@@ -19,7 +19,7 @@ use modules::music::{self, MusicState};
 use modules::processes::{self, ProcessMonitor};
 use modules::timers::{self, Timers};
 use modules::{
-    api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather,
+    alerts, api, app, bourse, fenetres, github, graphs, launcher, network, rss, scripts, settings, weather,
 };
 use notifications::NotificationSettings;
 use tokens::TokenStore;
@@ -48,6 +48,7 @@ pub fn run() {
         .manage(dock::DockState::default())
         .manage(shortcut::ShortcutState::default())
         .manage(NotificationSettings::default())
+        .manage(alerts::AlertsState::default())
         .manage(TokenStore::system())
         .manage(ProcessMonitor::default())
         .manage(Timers::default())
@@ -119,6 +120,7 @@ pub fn run() {
             api::api_fetch,
             clipboard::clipboard_history,
             clipboard::clipboard_copy,
+            alerts::alerts_recent,
         ])
         .setup(move |app| {
             log::info!("démarrage de la version {}", env!("CARGO_PKG_VERSION"));
@@ -149,6 +151,7 @@ pub fn run() {
             window::create_tray(app.handle())?;
             claude::start(app.handle());
             clipboard::start(app.handle());
+            alerts::start(app.handle());
             fenetres::start();
             Ok(())
         })
