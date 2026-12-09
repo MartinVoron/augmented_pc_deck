@@ -9,7 +9,7 @@ import { mkdirSync } from "node:fs";
 
 const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 const THEMES = ["light", "dark"] as const;
-const OUT = "/mnt/project-files/encoche-coins";
+const OUT = process.env.ENCOCHE_CAPTURES ?? "test-results/encoche-coins";
 
 for (const corner of CORNERS) {
   for (const theme of THEMES) {
