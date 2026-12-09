@@ -3,6 +3,10 @@ import type { Locator } from "@playwright/test";
 
 /** Vérifie qu'un élément est entièrement visible dans la zone de contenu de sa tuile. */
 async function expectInsideTile(tile: Locator, element: Locator) {
+  // Attendre la fin de l'arrivée en cascade : la tuile bouge tant qu'elle joue.
+  await tile.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   const content = await tile.locator(".content").boundingBox();
   const box = await element.boundingBox();
   expect(content).not.toBeNull();
