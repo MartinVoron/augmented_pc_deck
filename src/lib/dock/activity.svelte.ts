@@ -113,7 +113,8 @@ export function watchActivity(): () => void {
     live.alert = alert;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      if (live.alert === alert) live.alert = null;
+      // Comparer par identifiant : `live` est un $state, donc son alerte est un proxy.
+      if (live.alert?.id === alert.id) live.alert = null;
     }, ALERT_SHOW_MS);
   });
   listRuns()
