@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FakeBackend } from "../../testing/fakeBackend";
+import { fail } from "../../testing/fakeBackend";
 import { useFakeBackend } from "../../testing/vitest";
+import { sendNotification } from "../../notifications";
 import GeneralSection from "./GeneralSection.svelte";
 import { loadSettings } from "./state.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("../../notifications", () => ({ sendNotification: vi.fn() }));
 
 let backend: FakeBackend;
 
@@ -64,5 +67,84 @@ describe("GeneralSection : encoche", () => {
       section: "window",
       value: { alwaysOnTop: false, fullscreen: false, notchStyle: "black" },
     });
+  });
+});
+
+describe("GeneralSection : réglages généraux", () => {
+  beforeEach(async () => {
+    backend = useFakeBackend({}, { window: { alwaysOnTop: false, fullscreen: false } });
+    await loadSettings();
+  });
+
+  it("change la langue, le style de l'encoche repliée et le mode focus", async () => {
+    render(GeneralSection);
+    await fireEvent.change(screen.getByRole("combobox", { name: /Encoche repliée/ }), {
+      target: { value: "black" },
+    });
+    await vi.waitFor(() => expect(backend.config.window.notchStyle).toBe("black"));
+
+    await fireEvent.click(screen.getByRole("switch", { name: /Mode focus/ }));
+    await vi.waitFor(() => expect(backend.config.general.focusMode).toBe(true));
+  });
+
+  it("coupe puis rétablit les notifications", async () => {
+    render(GeneralSection);
+    await fireEvent.click(screen.getByRole("switch", { name: "Afficher les notifications" }));
+    await vi.waitFor(() => expect(backend.config.general.notificationsEnabled).toBe(false));
+  });
+
+  it("envoie une notification d'essai et dit si elle est partie", async () => {
+    vi.mocked(sendNotification).mockResolvedValueOnce(false);
+    render(GeneralSection);
+    await fireEvent.click(screen.getByRole("button", { name: "Envoyer une notification d'essai" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Les notifications sont coupées.");
+
+    vi.mocked(sendNotification).mockResolvedValueOnce(true);
+    await fireEvent.click(screen.getByRole("button", { name: "Envoyer une notification d'essai" }));
+    await vi.waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Notification envoyée."),
+    );
+  });
+
+  it("affiche l'erreur d'une notification d'essai qui échoue", async () => {
+    vi.mocked(sendNotification).mockRejectedValueOnce(new Error("Pas de centre de notifications"));
+    render(GeneralSection);
+    await fireEvent.click(screen.getByRole("button", { name: "Envoyer une notification d'essai" }));
+    expect((await screen.findByRole("status")).textContent).toContain("Pas de centre");
+  });
+
+  it("règle les colonnes et lignes de l'encoche personnalisée", async () => {
+    backend = useFakeBackend(
+      {},
+      {
+        window: {
+          alwaysOnTop: false,
+          fullscreen: false,
+          dock: "top",
+          notchSize: "custom",
+          notchGrid: { columns: 6, rows: 2 },
+        } as never,
+      },
+    );
+    await loadSettings();
+    render(GeneralSection);
+    const columns = screen.getByRole("spinbutton", { name: "Colonnes" });
+    await fireEvent.change(columns, { target: { value: "9" } });
+    await vi.waitFor(() => expect(backend.config.window.notchGrid?.columns).toBe(9));
+  });
+
+  it("signale une erreur de lancement au démarrage", async () => {
+    backend = useFakeBackend(
+      { window_autostart_set: () => fail("internal", "Registre verrouillé") },
+      {
+        window: { alwaysOnTop: false, fullscreen: false },
+      },
+    );
+    await loadSettings();
+    render(GeneralSection);
+    await fireEvent.click(
+      screen.getByRole("switch", { name: "Lancer à l'ouverture de la session" }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toContain("Registre verrouillé");
   });
 });
