@@ -13,11 +13,12 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary"],
       // Seuils juste sous la couverture actuelle : un recul fait échouer la CI.
+      // Les branches restent à 83 % en attendant la suite de l'issue #434 (objectif 90 %).
       thresholds: {
-        lines: 77,
-        statements: 73,
-        functions: 70,
-        branches: 68,
+        lines: 90,
+        statements: 90,
+        functions: 90,
+        branches: 83,
       },
     },
   },

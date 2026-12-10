@@ -4,6 +4,7 @@ import type { TileConfig } from "../grid/defaultLayout";
 import { loadSettings } from "../modules/settings/state.svelte";
 import type { FakeBackend } from "../testing/fakeBackend";
 import { onePage, useFakeBackend } from "../testing/vitest";
+import { windowGrid } from "../grid/windowGrid.svelte";
 import Dashboard from "./Dashboard.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -154,5 +155,68 @@ describe("Dashboard", () => {
     await fireEvent.click(within(launcher).getByRole("button", { name: "Réglages de Raccourcis" }));
     const launcherSettings = screen.getByRole("dialog", { name: "Réglages de Raccourcis" });
     expect(within(launcherSettings).getByRole("button", { name: "Raccourcis…" })).toBeTruthy();
+  });
+
+  it("indique qu'une page pleine refuse une tuile de plus", async () => {
+    windowGrid.columns = 8;
+    windowGrid.rows = 8;
+    try {
+      backend = useFakeBackend(
+        {},
+        onePage([{ id: "music-1", kind: "music", title: "Musique", size: "8x8" }]),
+      );
+      await loadSettings();
+      render(Dashboard, { editing: true });
+      expect(screen.getByRole("status").textContent).toContain("Page pleine");
+      expect(screen.queryByRole("button", { name: "Ajouter" })).toBeNull();
+    } finally {
+      windowGrid.columns = 0;
+      windowGrid.rows = 0;
+    }
+  });
+
+  it("refuse une taille qui ferait déborder la page", async () => {
+    windowGrid.columns = 8;
+    windowGrid.rows = 8;
+    try {
+      render(Dashboard, { editing: true });
+      await fireEvent.click(screen.getByRole("button", { name: "Réglages de Minuteurs" }));
+      await fireEvent.change(screen.getByRole("combobox", { name: "Taille de Minuteurs" }), {
+        target: { value: "custom" },
+      });
+      await fireEvent.change(
+        screen.getByRole("spinbutton", { name: "Largeur de Minuteurs en cases" }),
+        {
+          target: { value: "8" },
+        },
+      );
+      expect(await screen.findByText(/Trop grande/)).toBeTruthy();
+      expect(backend.callsTo("config_save").length).toBe(0);
+    } finally {
+      windowGrid.columns = 0;
+      windowGrid.rows = 0;
+    }
+  });
+
+  it("ne déplace pas la première tuile vers l'avant", async () => {
+    render(Dashboard, { editing: true });
+    expect(
+      (screen.getByRole("button", { name: "Déplacer Minuteurs avant" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: "Déplacer Musique après" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("affiche le message d'une page vide, personnalisé ou non", async () => {
+    backend = useFakeBackend({}, onePage([]));
+    await loadSettings();
+    const { unmount } = render(Dashboard, { emptyHint: "Rien ici." });
+    expect(screen.getByText("Rien ici.")).toBeTruthy();
+    unmount();
+    render(Dashboard);
+    expect(screen.getByText(/Modifier la disposition/)).toBeTruthy();
   });
 });

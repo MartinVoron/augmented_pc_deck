@@ -96,3 +96,71 @@ describe("ShortcutsDialog", () => {
     expect(savedShortcuts()).toEqual([]);
   });
 });
+
+describe("ShortcutsDialog : déplacer, icône et erreurs", () => {
+  const twoShortcuts = [
+    { id: "r-1", name: "Premier", target: "C:\\a.exe" },
+    { id: "r-2", name: "Second", target: "C:\\b.exe" },
+  ];
+
+  beforeEach(async () => {
+    mockedOpen.mockReset();
+    backend = useFakeBackend(
+      {},
+      onePage([
+        {
+          id: "launcher-1",
+          kind: "launcher",
+          title: "Raccourcis",
+          size: "8x4",
+          shortcuts: twoShortcuts,
+        },
+      ]),
+    );
+    await loadSettings();
+  });
+
+  it("monte et descend un raccourci", async () => {
+    render(ShortcutsDialog, { tileId: "launcher-1", onclose: () => {} });
+    await fireEvent.click(screen.getByRole("button", { name: "Monter Second" }));
+    await vi.waitFor(() => expect(savedShortcuts().map((s) => s.id)).toEqual(["r-2", "r-1"]));
+  });
+
+  it("ne bouge pas le premier vers le haut ni le dernier vers le bas", async () => {
+    render(ShortcutsDialog, { tileId: "launcher-1", onclose: () => {} });
+    expect(
+      (screen.getByRole("button", { name: "Monter Premier" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: "Descendre Second" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("ouvre un raccourci existant pour le modifier, puis revient à la liste par Annuler", async () => {
+    render(ShortcutsDialog, { tileId: "launcher-1", onclose: () => {} });
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Premier" }));
+    expect(screen.getByRole("button", { name: "Icône personnalisée…" })).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(screen.getByRole("button", { name: "Modifier Premier" })).toBeTruthy();
+  });
+
+  it("choisit une icône personnalisée puis revient à l'icône d'origine", async () => {
+    mockedOpen.mockResolvedValue("C:\\icone.png");
+    render(ShortcutsDialog, { tileId: "launcher-1", onclose: () => {} });
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Premier" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Icône personnalisée…" }));
+    await vi.waitFor(() =>
+      expect(screen.getByRole("button", { name: "Icône d'origine" })).toBeTruthy(),
+    );
+    await fireEvent.click(screen.getByRole("button", { name: "Icône d'origine" }));
+    expect(screen.queryByRole("button", { name: "Icône d'origine" })).toBeNull();
+  });
+
+  it("n'enregistre pas un raccourci dont la cible est vide", async () => {
+    render(ShortcutsDialog, { tileId: "launcher-1", onclose: () => {} });
+    await fireEvent.click(screen.getByRole("button", { name: "Ajouter un raccourci" }));
+    expect(
+      (screen.getByRole("button", { name: "Enregistrer" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+});

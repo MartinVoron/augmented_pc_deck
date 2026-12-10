@@ -1,6 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
+import { createRawSnippet } from "svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.svelte";
+import { loadSettings } from "../modules/settings/state.svelte";
+import Rail from "./Rail.svelte";
 import type { PageSettings } from "../modules/settings";
 import type { FakeBackend } from "../testing/fakeBackend";
 import { useFakeBackend } from "../testing/vitest";
@@ -175,5 +178,169 @@ describe("rail des pages de tuiles", () => {
     const remove = screen.getByRole("button", { name: "Supprimer la page Page notch" });
     expect(remove).toHaveProperty("disabled", true);
     expect(remove.getAttribute("title")).toBe("La page de l'encoche ne peut pas être supprimée");
+  });
+});
+
+describe("Rail : formes et clavier", () => {
+  const pages: PageSettings[] = [
+    { id: "accueil", name: "Accueil", home: true, tiles: [] },
+    {
+      id: "encoche",
+      name: "Encoche",
+      notch: true,
+      tiles: [{ id: "h-1", kind: "clock", title: "H", size: "4x4" }],
+    },
+    { id: "musique", name: "Musique", tiles: [] },
+  ];
+
+  async function renderRail(props: Record<string, unknown>, layoutPages: PageSettings[] = pages) {
+    cleanup();
+    backend = useFakeBackend({}, { layout: { pages: structuredClone(layoutPages) } });
+    await loadSettings();
+    return render(Rail, {
+      props: { edge: "top", currentId: "accueil", onselect: () => {}, ...props },
+    });
+  }
+
+  it("affiche les icônes spéciales de la page d'accueil et de l'encoche", async () => {
+    await renderRail({});
+    const home = document.querySelector("#tab-accueil .logo");
+    expect(home).toBeTruthy();
+    expect(document.querySelector("#tab-encoche .glyph svg")).toBeTruthy();
+    expect(document.querySelector("#tab-musique .glyph")?.textContent?.trim()).toBe("M");
+  });
+
+  it("passe à la page voisine avec les flèches, dans les deux sens", async () => {
+    const onselect = vi.fn();
+    await renderRail({ onselect, currentId: "encoche" });
+    const tab = document.getElementById("tab-encoche") as HTMLElement;
+
+    await fireEvent.keyDown(tab, { key: "ArrowRight" });
+    expect(onselect).toHaveBeenLastCalledWith("musique");
+    await fireEvent.keyDown(tab, { key: "ArrowDown" });
+    expect(onselect).toHaveBeenLastCalledWith("musique");
+    await fireEvent.keyDown(tab, { key: "ArrowLeft" });
+    expect(onselect).toHaveBeenLastCalledWith("accueil");
+    await fireEvent.keyDown(tab, { key: "ArrowUp" });
+    expect(onselect).toHaveBeenLastCalledWith("accueil");
+    expect(onselect).toHaveBeenCalledTimes(4);
+  });
+
+  it("ne bouge pas au-delà de la première ou de la dernière page", async () => {
+    const onselect = vi.fn();
+    await renderRail({ onselect, currentId: "accueil" });
+    await fireEvent.keyDown(document.getElementById("tab-accueil") as HTMLElement, {
+      key: "ArrowLeft",
+    });
+    await renderRail({ onselect, currentId: "musique" });
+    await fireEvent.keyDown(document.getElementById("tab-musique") as HTMLElement, {
+      key: "ArrowRight",
+    });
+    expect(onselect).not.toHaveBeenCalled();
+  });
+
+  it("ignore les autres touches", async () => {
+    const onselect = vi.fn();
+    await renderRail({ onselect });
+    await fireEvent.keyDown(document.getElementById("tab-accueil") as HTMLElement, { key: "a" });
+    expect(onselect).not.toHaveBeenCalled();
+  });
+
+  it("choisit une page au clic", async () => {
+    const onselect = vi.fn();
+    await renderRail({ onselect });
+    await fireEvent.click(document.getElementById("tab-musique") as HTMLElement);
+    expect(onselect).toHaveBeenCalledWith("musique");
+  });
+
+  it("marque l'orientation et le mode compact selon le bord et l'épaisseur", async () => {
+    await renderRail({ edge: "left" });
+    expect(
+      screen.getByRole("tablist", { name: "Pages de tuiles" }).getAttribute("aria-orientation"),
+    ).toBe("vertical");
+    expect(document.querySelector(".rail")?.hasAttribute("data-compact")).toBe(false);
+
+    await renderRail({ edge: "right", thin: true });
+    expect(document.querySelector(".rail")?.getAttribute("data-compact")).toBe("true");
+  });
+
+  it("en mode édition, compte les tuiles et propose une nouvelle page", async () => {
+    await renderRail({ editing: true }, [pages[0]]);
+    expect(screen.getByRole("tablist")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Nouvelle page" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("en mode édition, affiche le nombre de tuiles de chaque page", async () => {
+    await renderRail({ editing: true });
+    expect(document.querySelector("#tab-encoche .count")?.textContent).toBe("1");
+  });
+
+  it("affiche le contenu d'actions à côté des pages", async () => {
+    await renderRail({
+      actions: createRawSnippet(() => ({
+        render: () => '<button type="button">Réglages</button>',
+      })),
+    });
+    expect(screen.getByRole("button", { name: "Réglages" })).toBeTruthy();
+  });
+});
+
+describe("Rail : défilement de la liste des pages", () => {
+  const many: PageSettings[] = Array.from({ length: 8 }, (_, i) => ({
+    id: `p-${i}`,
+    name: `Page ${i}`,
+    tiles: [],
+  }));
+
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", undefined);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, "offsetWidth");
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollWidth");
+    Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+  });
+
+  it("ramène l'onglet actif dans la zone visible et signale les bords cachés", async () => {
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+      configurable: true,
+      get: () => 80,
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get: () => 1000,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 300,
+    });
+    const rect = (left: number, width: number) =>
+      ({ left, right: left + width, top: 0, bottom: 40, width, height: 40 }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.getAttribute("role") === "tablist") return rect(0, 300);
+      const index = Number(this.id.replace("tab-p-", ""));
+      return rect(index >= 0 ? index * 100 : 0, 80);
+    });
+
+    backend = useFakeBackend({}, { layout: { pages: structuredClone(many) } });
+    await loadSettings();
+    const { container } = render(Rail, {
+      props: { edge: "top", currentId: "p-6", onselect: () => {} },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const list = container.querySelector(".pages") as HTMLElement;
+    expect(list.scrollLeft).toBeGreaterThan(0);
+
+    await fireEvent.scroll(list);
+    expect(list.hasAttribute("data-fade-start") || list.hasAttribute("data-fade-end")).toBe(true);
+    vi.restoreAllMocks();
   });
 });

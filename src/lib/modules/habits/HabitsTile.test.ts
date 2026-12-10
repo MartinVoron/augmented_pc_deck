@@ -85,3 +85,31 @@ describe("HabitsTile", () => {
     expect(savedTile()?.habits?.map((h) => h.id)).toEqual(["habitude-2"]);
   });
 });
+
+describe("HabitsTile : cas limites", () => {
+  beforeEach(async () => {
+    backend = useFakeBackend({}, onePage([tile]));
+    await loadSettings();
+  });
+
+  it("indique l'absence d'habitude", () => {
+    render(HabitsTile, { tile: { ...tile, habits: [] } });
+    expect(screen.getByText("Aucune habitude pour l'instant.")).toBeTruthy();
+  });
+
+  it("n'ajoute pas une habitude au nom vide", async () => {
+    render(HabitsTile, { tile });
+    const field = screen.getByRole("textbox", { name: "Nouvelle habitude" });
+    await fireEvent.input(field, { target: { value: "   " } });
+    await fireEvent.submit(field.closest("form") as HTMLFormElement);
+    expect(backend.callsTo("config_save").length).toBe(0);
+  });
+
+  it("annule le renommage avec Échap", async () => {
+    render(HabitsTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Méditer" }));
+    const edit = await screen.findByRole("textbox", { name: "Nom de l'habitude" });
+    await fireEvent.keyDown(edit, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Nom de l'habitude" })).toBeNull();
+  });
+});
