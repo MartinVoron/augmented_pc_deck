@@ -14,6 +14,15 @@ test("changer la taille du panneau ne déclenche pas « ResizeObserver loop »",
   });
 
   await page.goto("/");
+  for (const [width, height] of [
+    [1400, 900],
+    [900, 560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+  }
   await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
   await page
     .getByRole("group", { name: "Bord de l'aperçu" })
@@ -21,7 +30,9 @@ test("changer la taille du panneau ne déclenche pas « ResizeObserver loop »",
     .click();
   await page.getByRole("combobox", { name: "Taille du panneau ouvert" }).selectOption("large");
   await expect(page.getByTestId("notch-preview")).toHaveAttribute("data-edge", "top");
-  await page.waitForTimeout(300);
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
 
   expect(warnings).toEqual([]);
 });
