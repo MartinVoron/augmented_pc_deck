@@ -1,0 +1,21 @@
+name: Tester une branche
+
+# Lance la vérification complète (CI Windows et Linux) sur une branche, sans ouvrir de PR.
+# À lancer à la main : Actions > « Tester une branche » > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      branche:
+        description: "Nom de la branche à vérifier (ex. test/357-ci)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Vérifier la branche
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.branche }}

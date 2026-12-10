@@ -128,6 +128,13 @@ Interdits :
 - `git push --force` sur `main` (sur sa propre branche, utiliser `--force-with-lease`) ;
 - contourner les vérifications avec `--no-verify`.
 
+## 5 bis. Tester une branche sans PR
+
+Pour essayer une modification sans ouvrir de PR : pousser la branche (par exemple
+`test/357-ci`, créée depuis `main`), puis lancer le workflow « Tester une branche » à la main
+(Actions > « Tester une branche » > Run workflow, en saisissant le nom de la branche).
+Il lance la même vérification que les PR, sous Windows et sous Linux. Rien n'est fusionné.
+
 ## 6. Versions
 
 Les versions suivent [SemVer](https://semver.org/lang/fr/) : `MAJEUR.MINEUR.CORRECTIF`,
