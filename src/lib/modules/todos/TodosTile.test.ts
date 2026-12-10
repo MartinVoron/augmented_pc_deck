@@ -86,3 +86,64 @@ describe("TodosTile", () => {
     ]);
   });
 });
+
+describe("TodosTile : cas limites", () => {
+  beforeEach(async () => {
+    backend = useFakeBackend({}, onePage([tile]));
+    await loadSettings();
+  });
+
+  it("indique une liste vide, puis une liste entièrement faite", () => {
+    const { unmount } = render(TodosTile, { tile: { ...tile, todos: [] } });
+    expect(screen.getByText("Rien à faire pour l'instant.")).toBeTruthy();
+    unmount();
+
+    render(TodosTile, {
+      tile: { ...tile, todos: [{ id: "x", text: "Fait", done: true }], hideDone: true },
+    });
+    expect(screen.getByText("Tout est fait !")).toBeTruthy();
+  });
+
+  it("accorde le compte au singulier", () => {
+    render(TodosTile, { tile: { ...tile, todos: [{ id: "a", text: "Seule", done: true }] } });
+    expect(screen.getByText(/0 à faire, 1 terminée/)).toBeTruthy();
+  });
+
+  it("annule la modification avec Échap, et un texte vide supprime la tâche", async () => {
+    render(TodosTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Courses" }));
+    const input = screen.getByRole("textbox", { name: "Texte de la tâche" });
+    await fireEvent.input(input, { target: { value: "Autre" } });
+    await fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Texte de la tâche" })).toBeNull();
+
+    await fireEvent.click(screen.getByRole("button", { name: "Modifier Courses" }));
+    const again = screen.getByRole("textbox", { name: "Texte de la tâche" });
+    await fireEvent.input(again, { target: { value: "   " } });
+    await fireEvent.keyDown(again, { key: "Enter" });
+    await vi.waitFor(() =>
+      expect(savedTile()?.todos?.map((t) => t.text)).toEqual([
+        "Appeler le garage",
+        "Payer la facture",
+      ]),
+    );
+  });
+
+  it("descend une tâche d'un cran", async () => {
+    render(TodosTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Descendre Courses" }));
+    expect(savedTile()?.todos?.map((t) => t.id)).toEqual(["tache-1", "tache-3", "tache-2"]);
+  });
+
+  it("monte une tâche d'un cran", async () => {
+    render(TodosTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Monter Courses" }));
+    expect(savedTile()?.todos?.map((t) => t.id)).toEqual(["tache-2", "tache-1", "tache-3"]);
+  });
+
+  it("masque les tâches terminées", async () => {
+    render(TodosTile, { tile });
+    await fireEvent.click(screen.getByRole("button", { name: "Masquer les tâches terminées" }));
+    await vi.waitFor(() => expect(savedTile()?.hideDone).toBe(true));
+  });
+});
