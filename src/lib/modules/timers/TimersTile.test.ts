@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TileConfig } from "../../grid/defaultLayout";
 import TimersTile from "./TimersTile.svelte";
 
-import type { FakeBackend } from "../../testing/fakeBackend";
-import { useFakeBackend } from "../../testing/vitest";
+import { fail, type FakeBackend } from "../../testing/fakeBackend";
+import { onePage, useFakeBackend } from "../../testing/vitest";
+import { loadSettings } from "../settings/state.svelte";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
@@ -51,5 +52,82 @@ describe("TimersTile", () => {
       durationMs: 50 * 60_000,
       alert: { title: "Séance de travail terminée", body: "Place à la pause (10 min)." },
     });
+  });
+});
+
+describe("TimersTile : Pomodoro", () => {
+  const key = "timers-9:pomodoro";
+
+  beforeEach(async () => {
+    backend = useFakeBackend({}, onePage([tile]));
+    await loadSettings();
+  });
+
+  it("met en pause une séance en cours, puis la reprend", async () => {
+    backend = useFakeBackend({
+      timers_list: {
+        [key]: {
+          status: "running",
+          remainingMs: 60_000,
+          durationMs: 60_000,
+          name: "Travail",
+          endsAt: Date.now() + 60_000,
+        },
+      },
+    });
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(await screen.findByRole("button", { name: "Mettre en pause" }));
+    expect(backend.callsTo("timers_pause")).toEqual([{ key }]);
+  });
+
+  it("recommence la phase en cours", async () => {
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Recommencer la phase" }));
+    expect(backend.callsTo("timers_reset")).toEqual([{ key }]);
+  });
+
+  it("passe à la phase suivante et remet le minuteur à zéro", async () => {
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Passer à la phase suivante" }));
+    expect(backend.callsTo("timers_reset")).toContainEqual({ key });
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole("timer", { name: "Temps restant du Pomodoro" }).textContent?.trim(),
+      ).toBe("10:00"),
+    );
+  });
+
+  it("enregistre de nouvelles durées", async () => {
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Régler les durées" }));
+    const work = screen.getByLabelText("Travail (min)");
+    await fireEvent.input(work, { target: { value: "25" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await vi.waitFor(() =>
+      expect(backend.config.layout.pages[0].tiles[0].pomodoro?.workMins).toBe(25),
+    );
+  });
+
+  it("annule les réglages sans rien enregistrer", async () => {
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Régler les durées" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    await vi.waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull(),
+    );
+    expect(backend.callsTo("config_save").length).toBe(0);
+  });
+
+  it("affiche l'erreur si le minuteur ne démarre pas", async () => {
+    backend = useFakeBackend({ timers_start: () => fail("internal", "Son indisponible") });
+    render(TimersTile, { tile });
+    await fireEvent.click(screen.getByRole("tab", { name: "Pomodoro" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Démarrer" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Son indisponible");
   });
 });
