@@ -75,3 +75,46 @@ describe("ProcessesDialog", () => {
     expect(filterProcesses(list, "  ")).toBe(list);
   });
 });
+
+describe("ProcessesDialog : tri, filtre et confirmation", () => {
+  beforeEach(() => {
+    backend = useFakeBackend({ processes_list: list });
+  });
+
+  it("inverse le sens du tri en recliquant sur la même colonne", async () => {
+    render(ProcessesDialog, { onclose: () => {} });
+    await screen.findByText("chrome.exe");
+    const memory = screen.getByRole("button", { name: /Mémoire/ });
+    await fireEvent.click(memory);
+    expect(names()).toEqual(["svchost.exe", "Code.exe", "chrome.exe"]);
+    await fireEvent.click(memory);
+    expect(names()).toEqual(["chrome.exe", "Code.exe", "svchost.exe"]);
+  });
+
+  it("indique qu'aucun processus ne correspond au filtre", async () => {
+    render(ProcessesDialog, { onclose: () => {} });
+    await screen.findByText("chrome.exe");
+    await fireEvent.input(screen.getByRole("textbox", { name: "Filtrer par nom" }), {
+      target: { value: "introuvable" },
+    });
+    expect(screen.getByText("Aucun processus ne correspond.")).toBeTruthy();
+  });
+
+  it("annule la confirmation avec Échap sans fermer la fenêtre", async () => {
+    const onclose = vi.fn();
+    render(ProcessesDialog, { onclose });
+    await fireEvent.click(await screen.findByRole("button", { name: "Arrêter chrome.exe" }));
+    await fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onclose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Oui, arrêter" })).toBeNull();
+    await fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onclose).toHaveBeenCalledTimes(1);
+  });
+
+  it("annule l'arrêt d'un processus", async () => {
+    render(ProcessesDialog, { onclose: () => {} });
+    await fireEvent.click(await screen.findByRole("button", { name: "Arrêter chrome.exe" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(backend.callsTo("processes_kill")).toEqual([]);
+  });
+});
