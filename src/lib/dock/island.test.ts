@@ -130,6 +130,10 @@ describe("encoche de coin", () => {
     );
   });
 
+  it("encoche ouverte : pas de trait de progression", () => {
+    expect(notchTrace("top-left", { width: 640, height: 360 })).toBe("");
+  });
+
   it("le trait de progression ne suit que l'arc", () => {
     expect(notchTrace("top-left", { width: 160, height: 160 })).toBe(
       "M 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 98 Q 32 120 10 120",

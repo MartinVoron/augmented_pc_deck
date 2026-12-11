@@ -154,6 +154,8 @@ function cornerPath(edge: DockEdge, size: Size): string {
  */
 export function notchTrace(edge: DockEdge, size: Size): string {
   if (!edge.includes("-")) return notchPath(edge, size).replace(/\s*Z\s*$/, "");
+  // Encoche ouverte : pas d'arc à suivre, le trait disparaît.
+  if (size.width > NOTCH_CORNER || size.height > NOTCH_CORNER) return "";
   const { W, H, T, r, p, sweep } = cornerLocal(edge, size);
   return [
     `M ${p(W - r, T)}`,
