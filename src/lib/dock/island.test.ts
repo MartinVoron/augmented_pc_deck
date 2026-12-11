@@ -106,24 +106,33 @@ describe("notchPath", () => {
 
 describe("encoche de coin", () => {
   it("trace une encoche en L dont le coin intérieur est creusé", () => {
-    const d = notchPath("top-left", { width: 200, height: 60 });
+    const d = notchPath("top-left", { width: 160, height: 160 });
     expect(d).toBe(
-      "M 0 0 L 120 0 L 120 10 Q 120 32 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 38 Q 32 60 10 60 L 0 60 Z",
+      "M 0 0 L 120 0 L 120 10 Q 120 32 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 98 Q 32 120 10 120 L 0 120 Z",
     );
   });
 
   it("le miroir inverse le balayage de l'arc", () => {
-    expect(notchPath("top-right", { width: 200, height: 60 })).toBe(
-      "M 200 0 L 80 0 L 80 10 Q 80 32 102 32 L 136 32 A 32 32 0 0 1 168 64 L 168 38 Q 168 60 190 60 L 200 60 Z",
+    expect(notchPath("top-right", { width: 160, height: 160 })).toBe(
+      "M 160 0 L 40 0 L 40 10 Q 40 32 62 32 L 96 32 A 32 32 0 0 1 128 64 L 128 98 Q 128 120 150 120 L 160 120 Z",
     );
-    expect(notchPath("bottom-left", { width: 200, height: 60 })).toBe(
-      "M 0 60 L 120 60 L 120 50 Q 120 28 98 28 L 64 28 A 32 32 0 0 1 32 -4 L 32 22 Q 32 0 10 0 L 0 0 Z",
+    expect(notchPath("bottom-left", { width: 160, height: 160 })).toBe(
+      "M 0 160 L 120 160 L 120 150 Q 120 128 98 128 L 64 128 A 32 32 0 0 1 32 96 L 32 62 Q 32 40 10 40 L 0 40 Z",
+    );
+  });
+
+  it("encoche ouverte : toute la boîte du panneau, sans découper le L", () => {
+    expect(notchPath("top-left", { width: 640, height: 360 })).toBe(
+      "M 0 0 L 640 0 L 640 332 Q 640 360 612 360 L 0 360 Z",
+    );
+    expect(notchPath("top-right", { width: 640, height: 360 })).toBe(
+      "M 640 0 L 0 0 L 0 332 Q 0 360 28 360 L 640 360 Z",
     );
   });
 
   it("le trait de progression ne suit que l'arc", () => {
-    expect(notchTrace("top-left", { width: 200, height: 60 })).toBe(
-      "M 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 38 Q 32 60 10 60",
+    expect(notchTrace("top-left", { width: 160, height: 160 })).toBe(
+      "M 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 98 Q 32 120 10 120",
     );
   });
 });

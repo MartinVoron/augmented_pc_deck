@@ -94,6 +94,8 @@ const CORNER_BAND = 32;
 const CORNER_TIP = 22;
 /** Longueur des bras de l'encoche de coin, le long de chaque bord. */
 const CORNER_ARM = 120;
+/** Rayon du coin intérieur de l'encoche de coin ouverte. */
+const CORNER_OPEN_RADIUS = 28;
 
 /**
  * Encoche dans un coin : deux bandes en L collées aux deux bords (épaisseur
@@ -116,6 +118,21 @@ function cornerLocal(edge: DockEdge, size: Size) {
 }
 
 function cornerPath(edge: DockEdge, size: Size): string {
+  // Encoche ouverte : toute la boîte du panneau, coin intérieur arrondi. Le L ne
+  // vaut que replié, sinon il découpe le panneau (`.body` a un clip-path).
+  if (size.width > NOTCH_CORNER || size.height > NOTCH_CORNER) {
+    const p = (x: number, y: number): string =>
+      `${round(edge.includes("left") ? x : size.width - x)} ${round(edge.startsWith("top") ? y : size.height - y)}`;
+    const R = CORNER_OPEN_RADIUS;
+    return [
+      `M ${p(0, 0)}`,
+      `L ${p(size.width, 0)}`,
+      `L ${p(size.width, size.height - R)}`,
+      `Q ${p(size.width, size.height)} ${p(size.width - R, size.height)}`,
+      `L ${p(0, size.height)}`,
+      "Z",
+    ].join(" ");
+  }
   const { W, H, T, r, p, sweep } = cornerLocal(edge, size);
   return [
     `M ${p(0, 0)}`,
