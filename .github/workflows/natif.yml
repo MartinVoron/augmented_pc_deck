@@ -15,6 +15,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows:
+    name: Windows (fenêtre réelle)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Pilote tauri-driver et msedgedriver
+        shell: bash
+        run: |
+          cargo install tauri-driver --locked
+          cargo install --git https://github.com/chippers/msedgedriver-tool
+          msedgedriver-tool
+          ./msedgedriver.exe --version
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler l'application (sans installateur)
+        run: npx tauri build --debug --no-bundle
+
+      - name: Versions (WebView2, pilotes)
+        shell: pwsh
+        run: |
+          $v = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+          Write-Host "WebView2 : $v"
+
+      - name: Lancer les tests natifs
+        shell: bash
+        timeout-minutes: 15
+        env:
+          NATIVE_DRIVER: ${{ github.workspace }}/msedgedriver.exe
+        run: node --test --test-concurrency=1 e2e-natif/encoche-coin.test.mjs
+
   linux:
     name: Linux (fenêtre réelle)
     runs-on: ubuntu-22.04
