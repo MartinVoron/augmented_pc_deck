@@ -75,7 +75,7 @@ libloading = "0.8"
 keyring = { version = "3", features = ["windows-native"] }
 # Lanceur : extraction des icônes par le shell de Windows.
 # Musique : sessions média de Windows (morceau en cours, lecture).
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
   "Foundation",
   "Foundation_Collections",
   "Media_Control",
