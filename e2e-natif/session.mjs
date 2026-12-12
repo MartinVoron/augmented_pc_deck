@@ -5,7 +5,6 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
-import { remote } from "webdriverio";
 
 const RACINE = resolve(import.meta.dirname, "..");
 const EXE = process.platform === "win32" ? ".exe" : "";
@@ -18,6 +17,18 @@ export function dossierConfig() {
   return mkdtempSync(join(tmpdir(), "apd-natif-"));
 }
 
+// Client WebDriver minimal (protocole W3C) : pas de dépendance, tauri-driver suffit.
+async function requete(base, methode, chemin, corps) {
+  const reponse = await fetch(base + chemin, {
+    method: methode,
+    headers: { "content-type": "application/json" },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+  const json = await reponse.json();
+  if (!reponse.ok) throw new Error(`WebDriver ${json.value?.error}: ${json.value?.message}`);
+  return json.value;
+}
+
 // Ouvre l'application avec ~/.config redirigé vers `dossier` (XDG_CONFIG_HOME).
 // Le pilote tauri-driver lance l'application avec son environnement.
 export async function ouvrirApp(dossier) {
@@ -25,17 +36,40 @@ export async function ouvrirApp(dossier) {
     stdio: ["ignore", "inherit", "inherit"],
     env: { ...process.env, XDG_CONFIG_HOME: dossier },
   });
-  await wait(1500);
-  const navigateur = await remote({
-    hostname: "127.0.0.1",
-    port: PORT,
-    logLevel: "warn",
-    capabilities: { "tauri:options": { application: APPLICATION } },
-  });
+  const base = `http://127.0.0.1:${PORT}`;
+  let session;
+  for (let essai = 0; !session; essai++) {
+    try {
+      session = await requete(base, "POST", "/session", {
+        capabilities: { alwaysMatch: { "tauri:options": { application: APPLICATION } } },
+      });
+    } catch (erreur) {
+      if (essai > 50) throw erreur;
+      await wait(200);
+    }
+  }
+  const chemin = `/session/${session.sessionId}`;
+  const navigateur = {
+    // Exécute `fn(...args)` dans la page et renvoie son résultat.
+    execute: (fn, ...args) =>
+      requete(base, "POST", `${chemin}/execute/sync`, {
+        script: `return (${fn.toString()}).apply(null, arguments);`,
+        args,
+      }),
+    // Attend que `condition()` soit vraie (dans la page) : true, ou false au bout de `delaiMs`.
+    async attendre(condition, delaiMs = 6000) {
+      const fin = Date.now() + delaiMs;
+      while (Date.now() < fin) {
+        if (await this.execute(condition)) return true;
+        await wait(150);
+      }
+      return false;
+    },
+  };
   return {
     navigateur,
     async fermer() {
-      await navigateur.deleteSession().catch(() => {});
+      await requete(base, "DELETE", chemin).catch(() => {});
       pilote.kill();
     },
   };
