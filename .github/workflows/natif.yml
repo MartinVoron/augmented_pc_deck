@@ -63,7 +63,9 @@ jobs:
           $drv = Start-Process -FilePath tauri-driver -ArgumentList @('--port','4444','--native-driver',$env:NATIVE_DRIVER) -PassThru -RedirectStandardOutput $log -RedirectStandardError "$env:RUNNER_TEMP\tauri-driver-err.log" -NoNewWindow
           Start-Sleep -Seconds 5
           $body = @{ capabilities = @{ alwaysMatch = @{ 'tauri:options' = @{ application = $app } } } } | ConvertTo-Json -Depth 5
-          try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:4444/session' -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 120; Write-Host "SESSION OK: $($r.value.capabilities.browserVersion)" } catch { Write-Host "SESSION ERREUR: $($_.Exception.Message)" }
+          $rep = Invoke-WebRequest -Uri 'http://127.0.0.1:4444/session' -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 170 -SkipHttpErrorCheck
+          Write-Host "SESSION HTTP $($rep.StatusCode)"
+          Write-Host "SESSION CORPS: $($rep.Content)"
           Write-Host "--- tauri-driver stdout"; Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 60
           Write-Host "--- tauri-driver stderr"; Get-Content "$env:RUNNER_TEMP\tauri-driver-err.log" -ErrorAction SilentlyContinue | Select-Object -Last 60
           Stop-Process -Id $drv.Id -Force -ErrorAction SilentlyContinue
