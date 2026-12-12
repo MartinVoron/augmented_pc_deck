@@ -71,6 +71,14 @@ export async function ouvrirApp(dossier) {
     async fermer() {
       await requete(base, "DELETE", chemin).catch(() => {});
       pilote.kill();
+      // Une instance encore ouverte bloque la suivante (instance unique) : on la ferme aussi.
+      await wait(300);
+      try {
+        execFileSync("pkill", ["-f", APPLICATION]);
+      } catch {
+        // Aucune instance à fermer.
+      }
+      await wait(500);
     },
   };
 }
@@ -95,4 +103,10 @@ export async function pointEcran(navigateur, selecteur) {
 export function deplacerSouris({ x, y }) {
   if (process.platform !== "linux") throw new Error("souris réelle : Windows pas encore branché");
   execFileSync("xdotool", ["mousemove", String(x), String(y)]);
+}
+
+// Boutons de la souris réelle (1 = gauche) : appui et relâchement.
+export function appuyerSouris(action) {
+  if (process.platform !== "linux") throw new Error("souris réelle : Windows pas encore branché");
+  execFileSync("xdotool", [action, "1"]);
 }
