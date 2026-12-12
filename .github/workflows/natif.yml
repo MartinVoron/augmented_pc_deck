@@ -52,6 +52,23 @@ jobs:
           $v = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
           Write-Host "WebView2 : $v"
 
+      - name: "Diagnostic : session WebDriver seule"
+        shell: pwsh
+        timeout-minutes: 6
+        env:
+          NATIVE_DRIVER: ${{ github.workspace }}\msedgedriver.exe
+        run: |
+          $app = "${{ github.workspace }}\src-tauri\target\debug\augmented-pc-deck.exe"
+          $log = "$env:RUNNER_TEMP\tauri-driver.log"
+          $drv = Start-Process -FilePath tauri-driver -ArgumentList @('--port','4444','--native-driver',$env:NATIVE_DRIVER) -PassThru -RedirectStandardOutput $log -RedirectStandardError "$env:RUNNER_TEMP\tauri-driver-err.log" -NoNewWindow
+          Start-Sleep -Seconds 5
+          $body = @{ capabilities = @{ alwaysMatch = @{ 'tauri:options' = @{ application = $app } } } } | ConvertTo-Json -Depth 5
+          try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:4444/session' -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 120; Write-Host "SESSION OK: $($r.value.capabilities.browserVersion)" } catch { Write-Host "SESSION ERREUR: $($_.Exception.Message)" }
+          Write-Host "--- tauri-driver stdout"; Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 60
+          Write-Host "--- tauri-driver stderr"; Get-Content "$env:RUNNER_TEMP\tauri-driver-err.log" -ErrorAction SilentlyContinue | Select-Object -Last 60
+          Stop-Process -Id $drv.Id -Force -ErrorAction SilentlyContinue
+          taskkill /F /IM msedgedriver.exe 2>$null; taskkill /F /IM augmented-pc-deck.exe 2>$null
+
       - name: Lancer les tests natifs
         shell: bash
         timeout-minutes: 15
