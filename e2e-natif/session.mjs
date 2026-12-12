@@ -1,20 +1,39 @@
 // Pilote l'application Tauri compilée (tauri-driver + WebDriver) et la souris réelle
-// du système (xdotool sous Linux). Lancé par `npm run test:natif`, sous Xvfb.
+// du système : xdotool sous Linux (Xvfb), SendInput via souris.ps1 sous Windows.
 import { spawn, execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 const RACINE = resolve(import.meta.dirname, "..");
-const EXE = process.platform === "win32" ? ".exe" : "";
+const WINDOWS = process.platform === "win32";
+const IDENTIFIANT = "fr.martinvoron.augmented-pc-deck";
 const APPLICATION =
-  process.env.APP_NATIVE ?? join(RACINE, `src-tauri/target/debug/augmented-pc-deck${EXE}`);
+  process.env.APP_NATIVE ??
+  join(RACINE, `src-tauri/target/debug/augmented-pc-deck${WINDOWS ? ".exe" : ""}`);
 const PORT = 4444;
 
-// Dossier de configuration jetable : l'application y écrit ses réglages par défaut.
+// Dossier de configuration. Linux : un dossier jetable (XDG_CONFIG_HOME). Windows : le
+// dossier AppData de l'utilisateur, que Tauri lit sans variable d'environnement ; il est
+// donc sauvegardé ici et remis en place par `sauvegarderConfig()`.
 export function dossierConfig() {
-  return mkdtempSync(join(tmpdir(), "apd-natif-"));
+  return WINDOWS ? process.env.APPDATA : mkdtempSync(join(tmpdir(), "apd-natif-"));
+}
+
+// Windows seulement : garde la configuration réelle de l'utilisateur et la remet en place.
+// Renvoie la fonction de restauration (à appeler à la fin des tests).
+export function sauvegarderConfig() {
+  if (!WINDOWS) return () => {};
+  const dossier = join(dossierConfig(), IDENTIFIANT);
+  const copie = mkdtempSync(join(tmpdir(), "apd-natif-sauvegarde-"));
+  const existait = existsSync(dossier);
+  if (existait) cpSync(dossier, join(copie, "config"), { recursive: true });
+  return () => {
+    rmSync(dossier, { recursive: true, force: true });
+    if (existait) cpSync(join(copie, "config"), dossier, { recursive: true });
+    rmSync(copie, { recursive: true, force: true });
+  };
 }
 
 // Client WebDriver minimal (protocole W3C) : pas de dépendance, tauri-driver suffit.
@@ -29,10 +48,12 @@ async function requete(base, methode, chemin, corps) {
   return json.value;
 }
 
-// Ouvre l'application avec ~/.config redirigé vers `dossier` (XDG_CONFIG_HOME).
+// Ouvre l'application avec ~/.config redirigé vers `dossier` (XDG_CONFIG_HOME, Linux).
 // Le pilote tauri-driver lance l'application avec son environnement.
 export async function ouvrirApp(dossier) {
-  const pilote = spawn("tauri-driver", ["--port", String(PORT)], {
+  const args = ["--port", String(PORT)];
+  if (WINDOWS) args.push("--native-driver", process.env.NATIVE_DRIVER ?? "msedgedriver.exe");
+  const pilote = spawn("tauri-driver", args, {
     stdio: ["ignore", "inherit", "inherit"],
     env: { ...process.env, XDG_CONFIG_HOME: dossier },
   });
@@ -74,7 +95,9 @@ export async function ouvrirApp(dossier) {
       // Une instance encore ouverte bloque la suivante (instance unique) : on la ferme aussi.
       await wait(300);
       try {
-        execFileSync("pkill", ["-f", APPLICATION]);
+        if (WINDOWS)
+          execFileSync("taskkill", ["/F", "/IM", basename(APPLICATION)], { stdio: "ignore" });
+        else execFileSync("pkill", ["-f", APPLICATION], { stdio: "ignore" });
       } catch {
         // Aucune instance à fermer.
       }
@@ -99,14 +122,21 @@ export async function pointEcran(navigateur, selecteur) {
   return { x: Math.round(data.x * data.dpr), y: Math.round(data.y * data.dpr) };
 }
 
-// Déplace la souris réelle du système. Seul Linux (X11, sous Xvfb) est branché pour l'instant.
-export function deplacerSouris({ x, y }) {
-  if (process.platform !== "linux") throw new Error("souris réelle : Windows pas encore branché");
-  execFileSync("xdotool", ["mousemove", String(x), String(y)]);
+// Commande de la souris réelle : xdotool (Linux, Xvfb) ou souris.ps1 (Windows, SendInput).
+function souris(action, { x, y } = {}) {
+  if (WINDOWS) {
+    const script = join(import.meta.dirname, "souris.ps1");
+    const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-Action", action];
+    if (x !== undefined) args.push("-X", String(x), "-Y", String(y));
+    execFileSync("powershell", args);
+    return;
+  }
+  if (action === "move") execFileSync("xdotool", ["mousemove", String(x), String(y)]);
+  else if (action === "down") execFileSync("xdotool", ["mousedown", "1"]);
+  else if (action === "up") execFileSync("xdotool", ["mouseup", "1"]);
+  else if (action === "click") execFileSync("xdotool", ["click", "1"]);
 }
 
-// Boutons de la souris réelle (1 = gauche) : appui et relâchement.
-export function appuyerSouris(action) {
-  if (process.platform !== "linux") throw new Error("souris réelle : Windows pas encore branché");
-  execFileSync("xdotool", [action, "1"]);
-}
+export const deplacerSouris = (point) => souris("move", point);
+export const appuyerSouris = (action) =>
+  souris({ mousedown: "down", mouseup: "up", click: "click" }[action]);

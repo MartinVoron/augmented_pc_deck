@@ -1,7 +1,7 @@
 name: Tests natifs
 
-# Lance l'application compilée (fenêtre Tauri réelle) avec tauri-driver, sous Xvfb.
-# Linux pour l'instant : la version Windows (souris réelle, msedgedriver) reste à faire.
+# Lance l'application compilée (fenêtre Tauri réelle) avec tauri-driver.
+# Windows : souris réelle (souris.ps1) et msedgedriver. Linux : Xvfb et xdotool.
 on:
   pull_request:
   push:
@@ -15,6 +15,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows:
+    name: Windows (fenêtre réelle)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Pilote tauri-driver et msedgedriver
+        shell: bash
+        run: |
+          cargo install tauri-driver --locked
+          cargo install --git https://github.com/chippers/msedgedriver-tool
+          msedgedriver-tool
+          ls -l msedgedriver.exe
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler l'application (sans installateur)
+        run: npx tauri build --debug --no-bundle
+
+      - name: Lancer les tests natifs
+        shell: bash
+        env:
+          NATIVE_DRIVER: ${{ github.workspace }}/msedgedriver.exe
+        run: node --test --test-concurrency=1 e2e-natif/encoche-coin.test.mjs
+
   linux:
     name: Linux (fenêtre réelle)
     runs-on: ubuntu-22.04

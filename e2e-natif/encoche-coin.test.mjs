@@ -1,10 +1,24 @@
 // Encoche de coin, fenêtre réelle : survol, logo, clic et glisser, avec la souris du système.
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
-import { dossierConfig, ouvrirApp, pointEcran, deplacerSouris, appuyerSouris } from "./session.mjs";
+import {
+  appuyerSouris,
+  deplacerSouris,
+  dossierConfig,
+  ouvrirApp,
+  pointEcran,
+  sauvegarderConfig,
+} from "./session.mjs";
+
+// Windows : la configuration réelle de l'utilisateur est sauvegardée puis remise en place.
+let restaurer = () => {};
+before(() => {
+  restaurer = sauvegarderConfig();
+});
+after(() => restaurer());
 
 const SOURIS_LOIN = { x: 5, y: 600 };
 const ECRAN = { largeur: 1280, hauteur: 1024 };
