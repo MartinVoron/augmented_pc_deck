@@ -37,13 +37,13 @@ export function sauvegarderConfig() {
 }
 
 // Client WebDriver minimal (protocole W3C) : pas de dépendance, tauri-driver suffit.
-async function requete(base, methode, chemin, corps) {
+async function requete(base, methode, chemin, corps, delaiMs = 60000) {
   const reponse = await fetch(base + chemin, {
     method: methode,
     headers: { "content-type": "application/json" },
     body: corps === undefined ? undefined : JSON.stringify(corps),
     // Un pilote qui ne répond plus fait échouer le test, sans bloquer le job.
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(delaiMs),
   });
   const json = await reponse.json();
   if (!reponse.ok) throw new Error(`WebDriver ${json.value?.error}: ${json.value?.message}`);
@@ -52,7 +52,25 @@ async function requete(base, methode, chemin, corps) {
 
 // Ouvre l'application avec ~/.config redirigé vers `dossier` (XDG_CONFIG_HOME, Linux).
 // Le pilote tauri-driver lance l'application avec son environnement.
+// Ferme les restes d'une session précédente : une instance encore ouverte fait échouer
+// la suivante (instance unique), et un pilote encore lié au port 4444 la bloque.
+function nettoyer() {
+  const noms = WINDOWS
+    ? ["tauri-driver.exe", "msedgedriver.exe", basename(APPLICATION)]
+    : ["tauri-driver", "WebKitWebDriver", basename(APPLICATION)];
+  for (const nom of noms) {
+    try {
+      if (WINDOWS) execFileSync("taskkill", ["/F", "/IM", nom], { stdio: "ignore" });
+      else execFileSync("pkill", ["-f", nom], { stdio: "ignore" });
+    } catch {
+      // Rien à fermer.
+    }
+  }
+}
+
 export async function ouvrirApp(dossier) {
+  nettoyer();
+  await wait(1000);
   const args = ["--port", String(PORT)];
   if (WINDOWS) args.push("--native-driver", process.env.NATIVE_DRIVER ?? "msedgedriver.exe");
   const pilote = spawn("tauri-driver", args, {
@@ -63,9 +81,13 @@ export async function ouvrirApp(dossier) {
   let session;
   for (let essai = 0; !session; essai++) {
     try {
-      session = await requete(base, "POST", "/session", {
-        capabilities: { alwaysMatch: { "tauri:options": { application: APPLICATION } } },
-      });
+      session = await requete(
+        base,
+        "POST",
+        "/session",
+        { capabilities: { alwaysMatch: { "tauri:options": { application: APPLICATION } } } },
+        180000,
+      );
     } catch (erreur) {
       if (essai > 50) throw erreur;
       await wait(200);

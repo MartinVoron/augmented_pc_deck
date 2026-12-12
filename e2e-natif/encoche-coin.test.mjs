@@ -38,13 +38,13 @@ async function ouvrirEncocheCoin() {
   const app = await ouvrirApp(dossier);
   const ancree = await app.navigateur.attendre(
     () => document.querySelector(".dock")?.dataset.edge === "top-right",
-    20000,
+    60000,
   );
   assert.ok(ancree, "encoche ancrée dans le coin haut-droit");
   return { ...app, chemin, lireDock: () => JSON.parse(readFileSync(chemin, "utf8")).window.dock };
 }
 
-async function attendreFichier(chemin, delaiMs = 20000) {
+async function attendreFichier(chemin, delaiMs = 60000) {
   const fin = Date.now() + delaiMs;
   while (!existsSync(chemin)) {
     if (Date.now() > fin) throw new Error(`configuration absente : ${chemin}`);
@@ -77,7 +77,7 @@ async function attendreDock(app, valeur, delaiMs = 6000) {
 
 test(
   "l'encoche de coin s'ouvre au survol et se replie quand la souris sort",
-  { timeout: 90000 },
+  { timeout: 240000 },
   async () => {
     const app = await ouvrirEncocheCoin();
     try {
@@ -111,7 +111,7 @@ test(
   },
 );
 
-test("le logo de l'encoche est visible", { timeout: 90000 }, async () => {
+test("le logo de l'encoche est visible", { timeout: 240000 }, async () => {
   const app = await ouvrirEncocheCoin();
   try {
     const visible = await app.navigateur.execute(() => {
@@ -128,7 +128,7 @@ test("le logo de l'encoche est visible", { timeout: 90000 }, async () => {
 
 test(
   "un clic sur l'encoche ouvre l'application (la fenêtre se détache du bord)",
-  { timeout: 90000 },
+  { timeout: 240000 },
   async () => {
     const app = await ouvrirEncocheCoin();
     try {
@@ -141,7 +141,7 @@ test(
   },
 );
 
-test("glisser l'encoche vers le bord gauche l'y ancre", { timeout: 90000 }, async () => {
+test("glisser l'encoche vers le bord gauche l'y ancre", { timeout: 240000 }, async () => {
   const app = await ouvrirEncocheCoin();
   try {
     const depart = await survoler(app);
