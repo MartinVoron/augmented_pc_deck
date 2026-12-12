@@ -10,8 +10,7 @@ le survol géré par le Rust, le clic et le glisser de l'encoche.
 npm run test:natif   # Linux, sous Xvfb (xvfb-run, xdotool, tauri-driver requis)
 ```
 
-Windows : pas lancé en CI (voir #446). Le script `e2e-natif/encoche-coin.test.mjs` prévoit
-`NATIVE_DRIVER` (chemin de `msedgedriver.exe`). La configuration AppData est sauvegardée puis
+Windows : lancé en CI (job « Windows (fenêtre réelle) ») avec `NATIVE_DRIVER` (chemin de `msedgedriver.exe`). La configuration AppData est sauvegardée puis
 restaurée autour des tests, et `nettoyer()` ferme les instances de l'application déjà ouvertes :
 ne lancer les tests Windows que lorsque l'application est fermée.
 
@@ -25,6 +24,6 @@ Avant, compiler l'application : `npx tauri build --debug --no-bundle`.
 ## Limites
 
 - **Survol natif hors webview** : WebDriver ne déplace pas la vraie souris ; seul `xdotool` le fait, donc le survol n'est testé qu'avec une souris du système.
-- **Windows** : non lancé en CI (#446) ; la souris passe par `souris.ps1`, non vérifiée.
+- **Windows** : la souris passe par `souris.ps1` ; la CI Windows échoue encore à l'ouverture de la session (voir #446).
 - **Wayland** : pas de souris simulable par xdotool ; seule la session X11 est testée.
 - Le client WebDriver est minimal (`session.mjs`) : aucune dépendance npm en plus.
