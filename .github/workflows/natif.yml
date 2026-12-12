@@ -52,6 +52,17 @@ jobs:
           $v = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
           Write-Host "WebView2 : $v"
 
+      - name: "Diagnostic : l'application seule"
+        shell: pwsh
+        run: |
+          $exe = "${{ github.workspace }}\src-tauri\target\debug\augmented-pc-deck.exe"
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 25
+          if ($p.HasExited) { Write-Host "APP SORTIE code $($p.ExitCode)" } else { Write-Host "APP VIVANTE après 25 s" ; Stop-Process -Id $p.Id -Force }
+          Get-ChildItem "$env:LOCALAPPDATA\fr.martinvoron.augmented-pc-deck" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName
+          Get-Content "$env:LOCALAPPDATA\fr.martinvoron.augmented-pc-deck\logs\*.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+          Get-WinEvent -LogName Application -MaxEvents 15 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'augmented|WebView|msedge' } | Select-Object -First 5 | ForEach-Object { $_.Message }
+
       - name: "Diagnostic : session WebDriver seule"
         shell: pwsh
         timeout-minutes: 6
