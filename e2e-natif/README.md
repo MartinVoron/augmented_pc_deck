@@ -19,6 +19,7 @@ Avant, compiler l'application : `npx tauri build --debug --no-bundle`.
 
 ## Limites
 
+- **Survol natif hors webview** : WebDriver ne déplace pas la vraie souris ; seul `xdotool` le fait, donc le survol n'est testé qu'avec une souris du système.
 - **Windows** : pas encore branché (souris réelle via SendInput, msedgedriver).
 - **Wayland** : pas de souris simulable par xdotool ; seule la session X11 est testée.
 - Le client WebDriver est minimal (`session.mjs`) : aucune dépendance npm en plus.
