@@ -18,6 +18,8 @@ jobs:
   windows:
     name: Windows (fenêtre réelle)
     runs-on: windows-latest
+    # Non bloquant tant que la session WebDriver ne s'ouvre pas en CI (voir #446).
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
