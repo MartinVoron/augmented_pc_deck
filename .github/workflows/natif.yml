@@ -54,12 +54,33 @@ jobs:
           $v = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
           Write-Host "WebView2 : $v"
 
-      - name: Lancer les tests natifs
-        shell: bash
+      # Les runners Windows tournent en administrateur : la session WebDriver ne s'ouvre pas.
+      # Les tests sont donc lancés sous un compte local standard, créé pour l'étape.
+      - name: Lancer les tests natifs (compte standard, sans élévation)
+        shell: pwsh
         timeout-minutes: 15
         env:
-          NATIVE_DRIVER: ${{ github.workspace }}/msedgedriver.exe
-        run: node --test --test-concurrency=1 e2e-natif/encoche-coin.test.mjs
+          NATIVE_DRIVER: ${{ github.workspace }}\msedgedriver.exe
+        run: |
+          $nom = 'testnatif'
+          $mdp = -join ((48..57 + 65..90 + 97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+          $mdpSecure = ConvertTo-SecureString $mdp -AsPlainText -Force
+          New-LocalUser -Name $nom -Password $mdpSecure -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group 'Users' -Member $nom
+          icacls "$env:GITHUB_WORKSPACE" /grant "${nom}:(OI)(CI)M" /T /Q | Out-Null
+          $cred = New-Object System.Management.Automation.PSCredential(".\$nom", $mdpSecure)
+          $node = (Get-Command node).Source
+          $sortie = Join-Path $env:RUNNER_TEMP 'natif.log'
+          $erreur = Join-Path $env:RUNNER_TEMP 'natif.err.log'
+          try {
+            $p = Start-Process -FilePath $node -ArgumentList '--test', '--test-concurrency=1', 'e2e-natif/encoche-coin.test.mjs' `
+              -WorkingDirectory $env:GITHUB_WORKSPACE -Credential $cred `
+              -RedirectStandardOutput $sortie -RedirectStandardError $erreur -Wait -PassThru
+            Get-Content $sortie, $erreur -ErrorAction SilentlyContinue
+            exit $p.ExitCode
+          } finally {
+            Remove-LocalUser -Name $nom -ErrorAction SilentlyContinue
+          }
 
   linux:
     name: Linux (fenêtre réelle)
