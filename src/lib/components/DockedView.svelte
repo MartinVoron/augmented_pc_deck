@@ -477,24 +477,6 @@
     Coins : le bouton reste collé au coin, même panneau ouvert. Son contenu (logo,
     activité) se range dans la bande pleine de l'encoche en L, pas dans le creux.
   */
-  .notch:is([data-edge="top-left"], [data-edge="bottom-left"]) {
-    left: 0;
-    justify-content: flex-start;
-  }
-
-  .notch:is([data-edge="top-right"], [data-edge="bottom-right"]) {
-    right: 0;
-    justify-content: flex-end;
-  }
-
-  .notch:is([data-edge="top-left"], [data-edge="top-right"]) {
-    align-items: flex-start;
-  }
-
-  .notch:is([data-edge="bottom-left"], [data-edge="bottom-right"]) {
-    align-items: flex-end;
-  }
-
   /* Coins : le bouton reste collé à son coin, même panneau ouvert. */
   .dock:is([data-edge="top-left"], [data-edge="bottom-left"]) .notch {
     left: 0;
@@ -521,7 +503,7 @@
       [data-edge="bottom-right"]
     )
     .notch
-    > img {
+    > :is(img, .aim, .notch-media) {
     margin: 8px;
   }
 
