@@ -48,6 +48,7 @@ jobs:
 
       - name: Lancer les tests natifs
         shell: bash
+        timeout-minutes: 15
         env:
           NATIVE_DRIVER: ${{ github.workspace }}/msedgedriver.exe
         run: node --test --test-concurrency=1 e2e-natif/encoche-coin.test.mjs

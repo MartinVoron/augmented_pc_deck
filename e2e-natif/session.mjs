@@ -42,6 +42,8 @@ async function requete(base, methode, chemin, corps) {
     method: methode,
     headers: { "content-type": "application/json" },
     body: corps === undefined ? undefined : JSON.stringify(corps),
+    // Un pilote qui ne répond plus fait échouer le test, sans bloquer le job.
+    signal: AbortSignal.timeout(60000),
   });
   const json = await reponse.json();
   if (!reponse.ok) throw new Error(`WebDriver ${json.value?.error}: ${json.value?.message}`);
