@@ -1,7 +1,7 @@
 name: Tests natifs
 
 # Lance l'application compilée (fenêtre Tauri réelle) avec tauri-driver.
-# Linux : Xvfb et xdotool. Le job Windows (msedgedriver, souris.ps1) est suivi dans #446.
+# Windows : souris réelle (souris.ps1) et msedgedriver. Linux : Xvfb et xdotool.
 on:
   pull_request:
   push:
@@ -15,6 +15,66 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows:
+    name: Windows (fenêtre réelle)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Pilote tauri-driver et msedgedriver
+        shell: bash
+        run: |
+          cargo install tauri-driver --locked
+          cargo install --git https://github.com/chippers/msedgedriver-tool
+          msedgedriver-tool
+          ls -l msedgedriver.exe
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler l'application (sans installateur)
+        run: npx tauri build --debug --no-bundle
+
+      - name: "Diagnostic : l'application démarre-t-elle seule ?"
+        shell: pwsh
+        run: |
+          $exe = "${{ github.workspace }}\src-tauri\target\debug\augmented-pc-deck.exe"
+          Write-Host "Présent : $(Test-Path $exe)"
+          $p = Start-Process -FilePath $exe -PassThru -RedirectStandardError "$env:RUNNER_TEMP\app-err.txt" -RedirectStandardOutput "$env:RUNNER_TEMP\app-out.txt"
+          Start-Sleep -Seconds 20
+          Write-Host "Vivante après 20 s : $(-not $p.HasExited) (code $(if ($p.HasExited) { $p.ExitCode }))"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Content "$env:RUNNER_TEMP\app-err.txt" -ErrorAction SilentlyContinue | Select-Object -First 40
+          Get-ChildItem "$env:LOCALAPPDATA\fr.martinvoron.augmented-pc-deck" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 30 FullName
+
+      - name: Lancer les tests natifs
+        shell: bash
+        timeout-minutes: 15
+        env:
+          NATIVE_DRIVER: ${{ github.workspace }}/msedgedriver.exe
+        run: node --test --test-concurrency=1 e2e-natif/encoche-coin.test.mjs
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-natifs-windows
+          path: |
+            ${{ runner.temp }}/app-*.txt
+            C:/Users/runneradmin/AppData/Local/fr.martinvoron.augmented-pc-deck/**
+          if-no-files-found: ignore
+
   linux:
     name: Linux (fenêtre réelle)
     runs-on: ubuntu-22.04
