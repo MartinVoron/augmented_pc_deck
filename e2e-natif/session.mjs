@@ -55,13 +55,21 @@ async function requete(base, methode, chemin, corps, delaiMs = 60000) {
 // Ferme les restes d'une session précédente : une instance encore ouverte fait échouer
 // la suivante (instance unique), et un pilote encore lié au port 4444 la bloque.
 function nettoyer() {
-  const noms = WINDOWS
-    ? ["tauri-driver.exe", "msedgedriver.exe", basename(APPLICATION)]
-    : ["tauri-driver", "WebKitWebDriver", basename(APPLICATION)];
-  for (const nom of noms) {
+  // Noms exacts (-x) pour les pilotes, chemin complet pour l'application : ne rien tuer d'autre.
+  const cibles = WINDOWS
+    ? [
+        ["taskkill", ["/F", "/IM", "tauri-driver.exe"]],
+        ["taskkill", ["/F", "/IM", "msedgedriver.exe"]],
+        ["taskkill", ["/F", "/IM", basename(APPLICATION)]],
+      ]
+    : [
+        ["pkill", ["-x", "tauri-driver"]],
+        ["pkill", ["-x", "WebKitWebDriver"]],
+        ["pkill", ["-f", APPLICATION]],
+      ];
+  for (const [commande, args] of cibles) {
     try {
-      if (WINDOWS) execFileSync("taskkill", ["/F", "/IM", nom], { stdio: "ignore" });
-      else execFileSync("pkill", ["-f", nom], { stdio: "ignore" });
+      execFileSync(commande, args, { stdio: "ignore" });
     } catch {
       // Rien à fermer.
     }
@@ -77,9 +85,13 @@ export async function ouvrirApp(dossier) {
     stdio: ["ignore", "inherit", "inherit"],
     env: { ...process.env, XDG_CONFIG_HOME: dossier },
   });
+  // Un pilote absent ou en erreur doit se voir tout de suite, pas après un délai.
+  pilote.on("error", (erreur) => console.error("tauri-driver : échec du lancement", erreur));
+  pilote.on("exit", (code) => console.error(`tauri-driver s'est arrêté (code ${code})`));
   const base = `http://127.0.0.1:${PORT}`;
   let session;
   for (let essai = 0; !session; essai++) {
+    if (essai % 10 === 0) console.error(`session WebDriver : essai ${essai}`);
     try {
       session = await requete(
         base,
