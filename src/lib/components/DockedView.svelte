@@ -681,6 +681,12 @@
     inset: 0;
     isolation: isolate;
     pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  /* Page ouverte : le fond est celui de la page (ou du média de la page), pas celui de l'encoche. */
+  [data-expanded] .notch-fill {
+    opacity: 0;
   }
 
   [data-expanded] .panel {
