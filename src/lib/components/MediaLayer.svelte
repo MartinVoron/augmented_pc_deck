@@ -53,6 +53,7 @@
     tabindex="-1"
     style:opacity={opacity / 100}
     style:object-position={focus && `${focus.x}% ${focus.y}%`}
+    style:transform-origin={focus && `${focus.x}% ${focus.y}%`}
     style:transform={focus && focus.zoom !== 100 ? `scale(${focus.zoom / 100})` : undefined}
   ></video>
 {:else if source?.url}
@@ -62,6 +63,7 @@
     alt=""
     style:opacity={opacity / 100}
     style:object-position={focus && `${focus.x}% ${focus.y}%`}
+    style:transform-origin={focus && `${focus.x}% ${focus.y}%`}
     style:transform={focus && focus.zoom !== 100 ? `scale(${focus.zoom / 100})` : undefined}
   />
 {/if}
