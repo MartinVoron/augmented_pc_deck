@@ -23,13 +23,16 @@ const PROFILE_URL: &str = "https://gmail.googleapis.com/gmail/v1/users/me/profil
 /// Marge avant l'expiration d'un jeton d'accès, pour ne pas l'utiliser trop tard.
 const EXPIRY_MARGIN: Duration = Duration::from_secs(60);
 
-/// Ce qui est rangé dans le Gestionnaire d'identification.
+/// Ce qui est rangé dans le Gestionnaire d'identification. Une seule connexion Google
+/// sert à Gmail et à l'agenda : `calendar` indique si le droit à l'agenda a été accordé.
 #[derive(Clone, Serialize, Deserialize)]
-struct Credentials {
-    client_id: String,
-    client_secret: String,
-    refresh_token: String,
-    email: String,
+pub(crate) struct Credentials {
+    pub(crate) client_id: String,
+    pub(crate) client_secret: String,
+    pub(crate) refresh_token: String,
+    pub(crate) email: String,
+    #[serde(default)]
+    pub(crate) calendar: bool,
 }
 
 /// Affichage masqué : ces informations ne doivent jamais finir dans le journal.
@@ -40,7 +43,7 @@ impl std::fmt::Debug for Credentials {
 }
 
 impl Credentials {
-    fn client(&self) -> oauth::Client {
+    pub(crate) fn client(&self) -> oauth::Client {
         oauth::Client {
             id: self.client_id.clone(),
             secret: self.client_secret.clone(),
@@ -65,7 +68,7 @@ pub struct GmailState {
     inbox: Mutex<inbox::InboxCache>,
 }
 
-fn load(store: &TokenStore) -> AppResult<Option<Credentials>> {
+pub(crate) fn load(store: &TokenStore) -> AppResult<Option<Credentials>> {
     let Some(secret) = store.get(TokenKind::Gmail)? else {
         return Ok(None);
     };
@@ -139,20 +142,26 @@ pub(crate) async fn access_token(state: &GmailState, store: &TokenStore) -> AppR
     Ok(token)
 }
 
-/// Connecte un compte Gmail : ouvre la page de connexion de Google dans le navigateur
-/// et attend l'accord de l'utilisateur (5 minutes au plus).
+/// Résultat d'une connexion Google, déjà enregistrée.
+pub(crate) struct Login {
+    pub(crate) email: String,
+    pub(crate) access: Secret,
+    pub(crate) expires: Duration,
+}
+
+/// Connexion Google commune à Gmail et à l'agenda : ouvre la page de connexion de Google
+/// dans le navigateur (5 minutes au plus), demande les deux droits en lecture seule,
+/// puis enregistre un seul identifiant, un seul jeton et le compte.
 /// Sans ID client ni code secret, reprend ceux déjà enregistrés (reconnexion).
-#[tauri::command]
-pub async fn gmail_connect(
-    state: State<'_, GmailState>,
-    store: State<'_, TokenStore>,
-    client_id: String,
-    client_secret: String,
-) -> AppResult<GmailAccount> {
+pub(crate) async fn connect_google(
+    store: &TokenStore,
+    client_id: &str,
+    client_secret: &str,
+) -> AppResult<Login> {
     let (client_id, client_secret) = (client_id.trim(), client_secret.trim());
     let client = if client_id.is_empty() && client_secret.is_empty() {
         // Reconnexion : on reprend l'identifiant OAuth déjà enregistré.
-        load(&store)?.map(|c| c.client()).ok_or_else(|| {
+        load(store)?.map(|c| c.client()).ok_or_else(|| {
             AppError::InvalidInput("l'ID client et le code secret sont nécessaires".into())
         })?
     } else {
@@ -181,21 +190,35 @@ pub async fn gmail_connect(
     })?;
     let email = fetch_email(&tokens.access_token).await?;
     save(
-        &store,
+        store,
         &Credentials {
             client_id: client.id,
             client_secret: client.secret,
             refresh_token,
             email: email.clone(),
+            calendar: true,
         },
     )?;
-    *state.access.lock().await = Some((
-        Secret::new(tokens.access_token),
-        Instant::now() + Duration::from_secs(tokens.expires_in),
-    ));
+    Ok(Login {
+        email,
+        access: Secret::new(tokens.access_token),
+        expires: Duration::from_secs(tokens.expires_in),
+    })
+}
+
+/// Connecte Gmail (et l'agenda, qui partage la même connexion).
+#[tauri::command]
+pub async fn gmail_connect(
+    state: State<'_, GmailState>,
+    store: State<'_, TokenStore>,
+    client_id: String,
+    client_secret: String,
+) -> AppResult<GmailAccount> {
+    let login = connect_google(&store, &client_id, &client_secret).await?;
+    *state.access.lock().await = Some((login.access, Instant::now() + login.expires));
     state.inbox.lock().await.clear();
-    log::info!("compte Gmail connecté");
-    Ok(GmailAccount { email })
+    log::info!("compte Google connecté");
+    Ok(GmailAccount { email: login.email })
 }
 
 /// Compte connecté, ou `None`. Ne fait aucune requête : l'adresse est enregistrée.
@@ -204,19 +227,24 @@ pub fn gmail_account(store: State<'_, TokenStore>) -> AppResult<Option<GmailAcco
     Ok(load(&store)?.map(|c| GmailAccount { email: c.email }))
 }
 
-/// Déconnecte le compte : l'accès est révoqué chez Google et tout est effacé.
-#[tauri::command]
-pub async fn gmail_disconnect(
-    state: State<'_, GmailState>,
-    store: State<'_, TokenStore>,
-) -> AppResult<()> {
+/// Efface la connexion Google : l'accès est révoqué chez Google et tout est effacé.
+pub(crate) async fn forget(state: &GmailState, store: &TokenStore) -> AppResult<()> {
     // Une connexion illisible doit pouvoir être effacée quand même.
-    if let Ok(Some(credentials)) = load(&store) {
+    if let Ok(Some(credentials)) = load(store) {
         oauth::revoke(&credentials.refresh_token).await;
     }
     *state.access.lock().await = None;
     state.inbox.lock().await.clear();
     store.delete(TokenKind::Gmail)
+}
+
+/// Déconnecte le compte Gmail (et l'agenda : c'est la même connexion Google).
+#[tauri::command]
+pub async fn gmail_disconnect(
+    state: State<'_, GmailState>,
+    store: State<'_, TokenStore>,
+) -> AppResult<()> {
+    forget(&state, &store).await
 }
 
 /// Nombre de non lus et derniers messages de la boîte de réception.
@@ -249,7 +277,20 @@ mod tests {
             client_secret: "GOCSPX-secret".into(),
             refresh_token: "1//rafraichir".into(),
             email: "moi@gmail.com".into(),
+            calendar: true,
         }
+    }
+
+    #[test]
+    fn a_connection_saved_before_the_calendar_right_has_no_calendar() {
+        let store = TokenStore::new(MemoryBackend::default());
+        store
+            .set(
+                TokenKind::Gmail,
+                r#"{"client_id":"123.apps.googleusercontent.com","client_secret":"s","refresh_token":"r","email":"moi@gmail.com"}"#,
+            )
+            .unwrap();
+        assert!(!load(&store).unwrap().unwrap().calendar);
     }
 
     #[test]

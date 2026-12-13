@@ -1,8 +1,7 @@
-//! Google Agenda : connexion OAuth 2.0 en lecture seule, puis rendez-vous du jour.
+//! Google Agenda : rendez-vous du jour, avec la connexion Google commune à Gmail.
 //!
-//! Même principe que Gmail (voir `modules/gmail`) : identifiant OAuth, jeton de
-//! rafraîchissement et adresse du compte sont rangés ensemble, en JSON, dans le
-//! Gestionnaire d'identification. Le jeton d'accès reste en mémoire.
+//! Gmail et l'agenda partagent une seule connexion (voir `modules/gmail`) : l'agenda
+//! n'a pas d'identifiant ni de jeton à lui. Le jeton d'accès reste en mémoire.
 
 use std::time::{Duration, Instant};
 
@@ -12,44 +11,16 @@ use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
 use crate::http::{client, network_error};
-use crate::modules::gmail::oauth;
+use crate::modules::gmail::{self, oauth, Credentials, GmailState};
 use crate::tokens::{Secret, TokenKind, TokenStore};
 
-const CALENDAR_URL: &str = "https://www.googleapis.com/calendar/v3/calendars/primary";
 const EVENTS_URL: &str = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
-/// Seul droit demandé : lire l'agenda, sans pouvoir créer ni modifier de rendez-vous.
-const SCOPE: &str = "https://www.googleapis.com/auth/calendar.readonly";
 
 /// Marge avant l'expiration d'un jeton d'accès, pour ne pas l'utiliser trop tard.
 const EXPIRY_MARGIN: Duration = Duration::from_secs(60);
 
 /// Nombre maximal de rendez-vous renvoyés pour une journée.
 const MAX_EVENTS: &str = "50";
-
-/// Ce qui est rangé dans le Gestionnaire d'identification.
-#[derive(Clone, Serialize, Deserialize)]
-struct Credentials {
-    client_id: String,
-    client_secret: String,
-    refresh_token: String,
-    email: String,
-}
-
-/// Affichage masqué : ces informations ne doivent jamais finir dans le journal.
-impl std::fmt::Debug for Credentials {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Credentials(***)")
-    }
-}
-
-impl Credentials {
-    fn client(&self) -> oauth::Client {
-        oauth::Client {
-            id: self.client_id.clone(),
-            secret: self.client_secret.clone(),
-        }
-    }
-}
 
 /// Compte Google Agenda connecté.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -86,27 +57,9 @@ pub struct CalendarState {
     access: Mutex<Option<(Secret, Instant)>>,
 }
 
+/// Connexion Google, une fois le droit à l'agenda accordé (voir `gmail::connect_google`).
 fn load(store: &TokenStore) -> AppResult<Option<Credentials>> {
-    let Some(secret) = store.get(TokenKind::Calendar)? else {
-        return Ok(None);
-    };
-    serde_json::from_str(secret.expose())
-        .map(Some)
-        .map_err(|_| {
-            AppError::Other(
-                "les informations de connexion Google Agenda sont illisibles : reconnectez-vous"
-                    .into(),
-            )
-        })
-}
-
-fn save(store: &TokenStore, credentials: &Credentials) -> AppResult<()> {
-    let json = serde_json::to_string(credentials).map_err(|e| {
-        AppError::Other(format!(
-            "connexion Google Agenda impossible à enregistrer : {e}"
-        ))
-    })?;
-    store.set(TokenKind::Calendar, &json)
+    Ok(gmail::load(store)?.filter(|credentials| credentials.calendar))
 }
 
 /// Traduit un refus de l'API Google Agenda en erreur lisible.
@@ -140,29 +93,6 @@ async fn access_token(state: &CalendarState, store: &TokenStore) -> AppResult<Se
         Instant::now() + Duration::from_secs(tokens.expires_in),
     ));
     Ok(token)
-}
-
-#[derive(Deserialize)]
-struct Calendar {
-    id: String,
-}
-
-/// Adresse du compte : l'identifiant de l'agenda principal.
-async fn fetch_email(access_token: &str) -> AppResult<String> {
-    let response = client()
-        .get(CALENDAR_URL)
-        .bearer_auth(access_token)
-        .send()
-        .await
-        .map_err(|e| network_error("Google Agenda", e))?;
-    if !response.status().is_success() {
-        return Err(api_error(response.status()));
-    }
-    let calendar: Calendar = response
-        .json()
-        .await
-        .map_err(|e| network_error("Google Agenda", e))?;
-    Ok(calendar.id)
 }
 
 /// Un rendez-vous tel que l'API le renvoie (seuls les champs utiles sont lus).
@@ -221,9 +151,8 @@ fn to_events(items: Vec<ApiEvent>) -> Vec<CalendarEvent> {
         .collect()
 }
 
-/// Connecte un compte Google Agenda : ouvre la page de connexion de Google dans le
-/// navigateur et attend l'accord de l'utilisateur (5 minutes au plus).
-/// Sans ID client ni code secret, reprend ceux déjà enregistrés (reconnexion).
+/// Accorde le droit à l'agenda : même connexion Google que Gmail (ouvre le navigateur,
+/// 5 minutes au plus). Sans ID client ni code secret, reprend ceux déjà enregistrés.
 #[tauri::command]
 pub async fn calendar_connect(
     state: State<'_, CalendarState>,
@@ -231,51 +160,12 @@ pub async fn calendar_connect(
     client_id: String,
     client_secret: String,
 ) -> AppResult<CalendarAccount> {
-    let (client_id, client_secret) = (client_id.trim(), client_secret.trim());
-    let client = if client_id.is_empty() && client_secret.is_empty() {
-        load(&store)?.map(|c| c.client()).ok_or_else(|| {
-            AppError::InvalidInput("l'ID client et le code secret sont nécessaires".into())
-        })?
-    } else {
-        oauth::Client {
-            id: client_id.to_string(),
-            secret: client_secret.to_string(),
-        }
-    };
-    if client.id.is_empty() || client.secret.is_empty() {
-        return Err(AppError::InvalidInput(
-            "l'ID client et le code secret sont nécessaires".into(),
-        ));
-    }
-    if !client.id.ends_with(".apps.googleusercontent.com") {
-        return Err(AppError::InvalidInput(
-            "l'ID client se termine par « .apps.googleusercontent.com »".into(),
-        ));
-    }
-    let tokens = oauth::login(&client, SCOPE, |url| {
-        open::that_detached(url)
-            .map_err(|e| AppError::Other(format!("impossible d'ouvrir le navigateur : {e}")))
-    })
-    .await?;
-    let refresh_token = tokens.refresh_token.ok_or_else(|| {
-        AppError::Other("Google n'a pas renvoyé de jeton de rafraîchissement : réessayez".into())
-    })?;
-    let email = fetch_email(&tokens.access_token).await?;
-    save(
-        &store,
-        &Credentials {
-            client_id: client.id,
-            client_secret: client.secret,
-            refresh_token,
-            email: email.clone(),
-        },
-    )?;
-    *state.access.lock().await = Some((
-        Secret::new(tokens.access_token),
-        Instant::now() + Duration::from_secs(tokens.expires_in),
-    ));
-    log::info!("compte Google Agenda connecté");
-    Ok(CalendarAccount { email })
+    let login = gmail::connect_google(&store, &client_id, &client_secret).await?;
+    *state.access.lock().await = Some((login.access, Instant::now() + login.expires));
+    // Ancienne connexion propre à l'agenda, remplacée par la connexion Google commune.
+    store.delete(TokenKind::Calendar)?;
+    log::info!("droit Google Agenda accordé");
+    Ok(CalendarAccount { email: login.email })
 }
 
 /// Compte connecté, ou `None`. Ne fait aucune requête : l'adresse est enregistrée.
@@ -284,17 +174,15 @@ pub fn calendar_account(store: State<'_, TokenStore>) -> AppResult<Option<Calend
     Ok(load(&store)?.map(|c| CalendarAccount { email: c.email }))
 }
 
-/// Déconnecte le compte : l'accès est révoqué chez Google et tout est effacé.
+/// Déconnecte la connexion Google : Gmail et l'agenda ne sont plus connectés.
 #[tauri::command]
 pub async fn calendar_disconnect(
     state: State<'_, CalendarState>,
+    gmail_state: State<'_, GmailState>,
     store: State<'_, TokenStore>,
 ) -> AppResult<()> {
-    // Une connexion illisible doit pouvoir être effacée quand même.
-    if let Ok(Some(credentials)) = load(&store) {
-        oauth::revoke(&credentials.refresh_token).await;
-    }
     *state.access.lock().await = None;
+    gmail::forget(&gmail_state, &store).await?;
     store.delete(TokenKind::Calendar)
 }
 
@@ -340,23 +228,17 @@ mod tests {
     use super::*;
     use crate::tokens::MemoryBackend;
 
-    fn credentials() -> Credentials {
-        Credentials {
-            client_id: "123.apps.googleusercontent.com".into(),
-            client_secret: "GOCSPX-secret".into(),
-            refresh_token: "1//rafraichir".into(),
-            email: "moi@gmail.com".into(),
-        }
-    }
-
     #[test]
-    fn credentials_are_saved_and_read_back() {
+    fn a_google_connection_without_calendar_right_is_not_an_agenda() {
         let store = TokenStore::new(MemoryBackend::default());
+        // Connexion Gmail seule (avant le droit à l'agenda) : l'agenda n'est pas connecté.
+        store
+            .set(
+                TokenKind::Gmail,
+                r#"{"client_id":"123.apps.googleusercontent.com","client_secret":"s","refresh_token":"r","email":"moi@gmail.com"}"#,
+            )
+            .unwrap();
         assert!(load(&store).unwrap().is_none());
-        save(&store, &credentials()).unwrap();
-        let read = load(&store).unwrap().unwrap();
-        assert_eq!(read.email, "moi@gmail.com");
-        assert_eq!(read.refresh_token, "1//rafraichir");
     }
 
     #[test]
