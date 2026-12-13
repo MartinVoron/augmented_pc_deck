@@ -90,8 +90,16 @@ jobs:
           try {
             $p = Start-Process -FilePath $node -ArgumentList '--test', '--test-concurrency=1', 'e2e-natif/encoche-coin.test.mjs' `
               -WorkingDirectory $env:GITHUB_WORKSPACE -Credential $cred `
-              -RedirectStandardOutput $sortie -RedirectStandardError $erreur -Wait -PassThru
+              -RedirectStandardOutput $sortie -RedirectStandardError $erreur -PassThru
+            # Pas de -Wait : si le test reste bloqué, on affiche quand même sa sortie.
+            $fini = $p.WaitForExit(480000)
+            if (-not $fini) {
+              Write-Host "Délai dépassé : arrêt du test."
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              Get-Process -Name 'tauri-driver', 'msedgedriver', 'augmented-pc-deck' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            }
             Get-Content $sortie, $erreur -ErrorAction SilentlyContinue
+            if (-not $fini) { exit 1 }
             exit $p.ExitCode
           } finally {
             Remove-LocalUser -Name $nom -ErrorAction SilentlyContinue
