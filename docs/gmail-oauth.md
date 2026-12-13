@@ -52,8 +52,13 @@ elle reste en mode « Test », réservée aux utilisateurs test que vous avez aj
 3. Le navigateur s'ouvre sur la page de Google. Choisissez votre compte.
 4. Google prévient que l'application n'est pas validée : c'est normal, c'est la vôtre.
    Cliquez sur **Continuer**.
-5. Acceptez l'accès en lecture seule. La page affiche « Connexion réussie » :
+5. Acceptez l'accès en lecture seule à Gmail **et** à l'agenda. La page affiche « Connexion réussie » :
    vous pouvez fermer l'onglet.
+
+Gmail et Google Agenda partagent cette seule connexion. Si Gmail est déjà connecté,
+la tuile Agenda propose seulement **Autoriser l'agenda**, sans nouvel identifiant.
+Une connexion faite avant cette version n'a pas le droit à l'agenda : cliquez alors sur
+**Autoriser l'agenda** (ou **Se reconnecter** dans Paramètres > Gmail).
 
 L'ID client, le code secret et l'accès accordé par Google sont rangés dans le
 **Gestionnaire d'identification Windows** (entrée `augmented-pc-deck`, compte `gmail`),
