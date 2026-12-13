@@ -1,12 +1,14 @@
 <!--
-  Paramètres Google Agenda : connexion OAuth 2.0 en lecture seule, sur le modèle de Gmail.
-  L'identifiant OAuth peut être celui de Gmail (même projet Google Cloud) ; l'API Google
-  Agenda doit être activée dans ce projet.
+  Paramètres Google Agenda : droit de lecture de l'agenda, dans la même connexion Google que Gmail.
+  Si Gmail est déjà connecté, il suffit d'autoriser l'agenda ; sinon l'identifiant OAuth est
+  demandé (l'API Google Agenda doit être activée dans ce projet).
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { BookOpen, ExternalLink, RefreshCw } from "@lucide/svelte";
   import { openInBrowser } from "../../browser";
   import AccountSection from "../settings/AccountSection.svelte";
+  import { getGmailAccount } from "../gmail";
   import {
     connectCalendar,
     CREDENTIALS_URL,
@@ -20,6 +22,12 @@
   let clientSecret = $state("");
   let waiting = $state(false);
   let error = $state("");
+  /** Adresse du compte Gmail déjà connecté : la même connexion Google sert à l'agenda. */
+  let gmailEmail = $state<string | null>(null);
+
+  onMount(async () => {
+    gmailEmail = (await getGmailAccount().catch(() => null))?.email ?? null;
+  });
 
   let canConnect = $derived(clientId.trim() !== "" && clientSecret.trim() !== "" && !waiting);
 
@@ -75,46 +83,64 @@
   {/snippet}
 
   {#snippet form(connected: (account: CalendarAccount) => void)}
-    <form onsubmit={(event) => submit(event, connected)}>
+    {#if gmailEmail}
       <p class="hint">
-        Google Agenda demande un identifiant OAuth, celui de Gmail convient si vous l'avez déjà
-        (activez l'API Google Agenda dans le même projet). L'application ne pourra que lire vos
-        rendez-vous&nbsp;: ni en créer, ni en modifier.
+        Gmail est connecté avec {gmailEmail}. Autorisez l'agenda avec la même connexion Google, sans
+        nouvel identifiant.
       </p>
-      <div class="links">
-        <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
-          <BookOpen size={14} /> Guide pas à pas
-        </button>
-        <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
-          <ExternalLink size={14} /> Console Google Cloud
-        </button>
-      </div>
-      <label>
-        <span>ID client</span>
-        <input
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="…apps.googleusercontent.com"
-          bind:value={clientId}
-        />
-      </label>
-      <label>
-        <span>Code secret du client</span>
-        <input
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="GOCSPX-…"
-          bind:value={clientSecret}
-        />
-      </label>
       {@render waitingHint()}
       <div class="actions">
-        <button type="submit" class="key primary" disabled={!canConnect}>
-          {waiting ? "En attente de Google…" : "Se connecter avec Google"}
+        <button
+          type="button"
+          class="key primary"
+          disabled={waiting}
+          onclick={() => connect(connected)}
+        >
+          {waiting ? "En attente de Google…" : "Autoriser l'agenda"}
         </button>
       </div>
-    </form>
+    {:else}
+      <form onsubmit={(event) => submit(event, connected)}>
+        <p class="hint">
+          Gmail et l'agenda partagent une seule connexion Google. Il faut un identifiant OAuth
+          (activez l'API Google Agenda dans le même projet). L'application ne pourra que lire vos
+          rendez-vous&nbsp;: ni en créer, ni en modifier.
+        </p>
+        <div class="links">
+          <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
+            <BookOpen size={14} /> Guide pas à pas
+          </button>
+          <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
+            <ExternalLink size={14} /> Console Google Cloud
+          </button>
+        </div>
+        <label>
+          <span>ID client</span>
+          <input
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="…apps.googleusercontent.com"
+            bind:value={clientId}
+          />
+        </label>
+        <label>
+          <span>Code secret du client</span>
+          <input
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="GOCSPX-…"
+            bind:value={clientSecret}
+          />
+        </label>
+        {@render waitingHint()}
+        <div class="actions">
+          <button type="submit" class="key primary" disabled={!canConnect}>
+            {waiting ? "En attente de Google…" : "Se connecter avec Google"}
+          </button>
+        </div>
+      </form>
+    {/if}
   {/snippet}
 </AccountSection>
 

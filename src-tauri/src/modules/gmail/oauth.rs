@@ -24,8 +24,9 @@ const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const REVOKE_URL: &str = "https://oauth2.googleapis.com/revoke";
 
-/// Seul droit demandé : lire les e-mails, sans pouvoir en envoyer ni en supprimer.
-pub const SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
+/// Droits demandés, en lecture seule : lire les e-mails (sans pouvoir en envoyer ni en
+/// supprimer) et lire l'agenda (sans pouvoir créer ni modifier de rendez-vous).
+pub const SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly";
 
 /// Temps laissé pour se connecter dans le navigateur.
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(5 * 60);
