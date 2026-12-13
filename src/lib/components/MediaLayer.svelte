@@ -4,10 +4,15 @@
   contenu et remplit la zone.
 -->
 <script lang="ts">
+  import type { MediaFocus } from "../appearance";
   import { loadMedia, media } from "../appearance/state.svelte";
 
-  /** Opacité du média, de 0 à 100 (100 par défaut). */
-  let { name, opacity = 100 }: { name: string; opacity?: number } = $props();
+  /** Opacité du média, de 0 à 100 (100 par défaut). Cadrage : partie visible (absent : entier). */
+  let {
+    name,
+    opacity = 100,
+    focus,
+  }: { name: string; opacity?: number; focus?: MediaFocus } = $props();
   let source = $derived(media[name]);
   let video: HTMLVideoElement | undefined = $state();
 
@@ -47,9 +52,18 @@
     aria-hidden="true"
     tabindex="-1"
     style:opacity={opacity / 100}
+    style:object-position={focus && `${focus.x}% ${focus.y}%`}
+    style:transform={focus && focus.zoom !== 100 ? `scale(${focus.zoom / 100})` : undefined}
   ></video>
 {:else if source?.url}
-  <img class="media" src={source.url} alt="" style:opacity={opacity / 100} />
+  <img
+    class="media"
+    src={source.url}
+    alt=""
+    style:opacity={opacity / 100}
+    style:object-position={focus && `${focus.x}% ${focus.y}%`}
+    style:transform={focus && focus.zoom !== 100 ? `scale(${focus.zoom / 100})` : undefined}
+  />
 {/if}
 
 <style>
