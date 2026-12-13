@@ -200,45 +200,56 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      # Facultatif : sans secret WINDOWS_CERTIFICATE, l'installateur reste non signé.
-      - name: Préparer la signature Windows
-        id: signature
-        shell: pwsh
-        env:
-          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-        run: |
-          if (-not $env:WINDOWS_CERTIFICATE) {
-            Write-Host "Pas de certificat (secret WINDOWS_CERTIFICATE) : installateur non signé."
-            "args=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            exit 0
-          }
-          $pfx = Join-Path $env:RUNNER_TEMP "certificat.pfx"
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
-          $motDePasse = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
-          $certificat = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $motDePasse
-          Remove-Item $pfx
-          # Fichier de configuration fusionné à celle de tauri.conf.json, au moment du build.
-          @{ bundle = @{ windows = @{
-            certificateThumbprint = $certificat.Thumbprint
-            digestAlgorithm = "sha256"
-            timestampUrl = "http://timestamp.digicert.com"
-          } } } | ConvertTo-Json -Depth 5 | Set-Content -Path src-tauri\signature.conf.json -Encoding utf8
-          "args=--config src-tauri/signature.conf.json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Installateur signé avec le certificat $($certificat.Subject)."
+      # Compile sans créer la Release : la Release est créée après la signature.
+      - name: Compiler les installateurs
+        run: npx tauri build
 
-      - name: Compiler et publier la Release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      # Facultatif : sans les réglages SignPath, les installateurs restent non signés.
+      - name: Envoyer les installateurs à SignPath
+        id: envoi
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
+        uses: actions/upload-artifact@v4
         with:
-          tagName: v${{ needs.preparer.outputs.version }}
-          releaseName: Augmented PC Deck v${{ needs.preparer.outputs.version }}
-          releaseBody: ${{ needs.preparer.outputs.release }}
-          releaseCommitish: ${{ github.sha }}
-          releaseDraft: false
-          prerelease: false
-          args: ${{ steps.signature.outputs.args }}
+          name: installateurs-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+
+      - name: Signer les installateurs (SignPath)
+        if: steps.envoi.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.envoi.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signe
+
+      - name: Créer la Release et joindre les installateurs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.preparer.outputs.version }}
+          NOTES: ${{ needs.preparer.outputs.release }}
+        run: |
+          set -euo pipefail
+          if [ -d signe ]; then
+            trouves=$(find signe -type f \( -name '*.exe' -o -name '*.msi' \))
+          else
+            trouves=$(find src-tauri/target/release/bundle/nsis src-tauri/target/release/bundle/msi \
+              -type f \( -name '*.exe' -o -name '*.msi' \))
+          fi
+          mapfile -t fichiers <<< "$trouves"
+          if [ -z "${fichiers[0]}" ]; then
+            echo "Aucun installateur trouvé." >&2
+            exit 1
+          fi
+          printf '%s' "$NOTES" > notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "Augmented PC Deck $TAG" --notes-file notes.md "${fichiers[@]}"
 
   # Après Windows (qui crée la Release), pour ne pas créer deux Releases en même temps.
   publier-linux:
