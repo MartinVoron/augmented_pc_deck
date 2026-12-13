@@ -3,7 +3,7 @@
 # Usage : scripts/check-issue-link.sh <fichier-description>
 # Variables : GH_TOKEN et GITHUB_REPOSITORY (fournies par GitHub Actions).
 body_file="$1"
-nums=$(grep -Eio '\b(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?) +#[0-9]+' "$body_file" | grep -Eo '[0-9]+' | sort -u)
+nums=$(grep -Eio '\b(close[sd]?|fix(e[sd])?|resolve[sd]?) +#[0-9]+' "$body_file" | grep -Eo '[0-9]+' | sort -u)
 
 if [ -z "$nums" ]; then
   cat >&2 <<MSG
