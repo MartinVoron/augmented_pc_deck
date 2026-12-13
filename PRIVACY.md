@@ -21,7 +21,7 @@ L'application contacte un service seulement pour la fonction que tu actives. Cha
 
 ## Jetons d'accès
 
-Les jetons d'accès (GitHub, Google) sont enregistrés sur ton ordinateur et servent uniquement aux appels ci-dessus. Tu peux les supprimer à tout moment depuis les réglages de l'application. Tu peux aussi révoquer l'accès Google dans les paramètres de ton compte Google, et le jeton GitHub dans les paramètres GitHub.
+Les jetons d'accès (GitHub, Google) sont enregistrés sur ton ordinateur et servent uniquement aux appels ci-dessus. Tu peux révoquer l'accès Google dans les paramètres de ton compte Google, et le jeton GitHub dans les paramètres GitHub.
 
 ## Notifications de Claude Code
 
