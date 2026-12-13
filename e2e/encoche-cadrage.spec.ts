@@ -26,6 +26,17 @@ test.describe("Encoche : cadrage du média", () => {
       .toEqual({ x: 55, y: 50, zoom: 100 });
   });
 
+  test("cadre aussi le fond de la page de l'encoche", async ({ page }) => {
+    await page.getByRole("button", { name: "Fond de la page…" }).click();
+    const frame = page.getByRole("application", { name: "Partie affichée (fond de la page)" });
+    await expect(frame).toBeVisible();
+    await frame.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageFocus)
+      .toEqual({ x: 55, y: 50, zoom: 100 });
+  });
+
   test("règle le zoom, puis remet le cadrage par défaut", async ({ page }) => {
     await page.getByLabel("Zoom").focus();
     await page.keyboard.press("ArrowRight");

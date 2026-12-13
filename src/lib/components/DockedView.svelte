@@ -308,6 +308,7 @@
           <MediaLayer
             name={custom.notchPageBackground}
             opacity={custom.notchPageBackgroundOpacity}
+            focus={custom.notchPageFocus}
           />
         {/if}
         <div class="band" aria-hidden="true"></div>
