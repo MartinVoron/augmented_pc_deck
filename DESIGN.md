@@ -149,7 +149,8 @@ Durées et courbes sont communes (`motion.test.ts` vérifie que `theme.css` suit
 Règles : n'animer que `transform` et `opacity` (une jauge se remplit par `scaleX`, pas par
 sa largeur) ; aucune animation ne bloque un clic (les transitions CSS et Svelte
 s'interrompent) ; avec `prefers-reduced-motion`, seulement des fondus courts (`enter-fade`,
-`--motion: 0`). Exception connue : l'encoche anime encore sa taille, calculée avec le Rust.
+`--motion: 0`). Exceptions connues : l'encoche anime encore sa taille, calculée avec le Rust ; la vidéo de fond
+choisie par l'utilisateur reste animée (elle se met en pause seulement quand la fenêtre est masquée).
 
 ## Composants
 
