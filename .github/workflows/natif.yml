@@ -105,6 +105,15 @@ jobs:
             Remove-LocalUser -Name $nom -ErrorAction SilentlyContinue
           }
 
+      - name: Diagnostic WebView2 (compte standard)
+        shell: pwsh
+        if: always()
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'natif-test'
+          Get-ChildItem $base -Recurse -Include *.log -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 -ErrorAction SilentlyContinue }
+          Get-WinEvent -LogName Application -MaxEvents 40 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'msedge|WebView|augmented|tauri' } | Select-Object -First 10 | ForEach-Object { Write-Host "== EVT $($_.TimeCreated) $($_.Id) $($_.Message.Substring(0, [Math]::Min(400, $_.Message.Length)))" }
+
+
   linux:
     name: Linux (fenêtre réelle)
     runs-on: ubuntu-22.04
