@@ -49,7 +49,6 @@ export interface ButtonLook {
 /** Boutons de chaque zone : l'application, l'encoche (lecture) et la page de l'encoche. */
 export type ButtonsLook = Record<Zone, ButtonLook>;
 
-/** Personnalisations posées par-dessus le thème (sous-pages Thème, Tuiles et Boutons). */
 /**
  * Cadrage d'un média : centre visible en pourcentage (x et y, 50 au centre) et zoom
  * (100 = pas de zoom, `MEDIA_ZOOM_MAX` au plus).
@@ -62,6 +61,7 @@ export interface MediaFocus {
 
 export const MEDIA_ZOOM_MAX = 300;
 
+/** Personnalisations posées par-dessus le thème (sous-pages Thème, Tuiles et Boutons). */
 export interface Customization {
   app: Surface;
   notch: Surface;
