@@ -76,6 +76,13 @@ jobs:
           $env:TEMP = $env:TMP = "$base\temp"
           $env:APPDATA = "$base\appdata"
           $env:LOCALAPPDATA = "$base\localappdata"
+          # tauri-driver vit dans le dossier de l'administrateur, illisible pour le compte standard : on le copie.
+          New-Item -ItemType Directory -Force -Path "$base\bin" | Out-Null
+          Copy-Item "$env:USERPROFILE\.cargo\bin\tauri-driver.exe" "$base\bin\"
+          Copy-Item "$env:GITHUB_WORKSPACE\msedgedriver.exe" "$base\bin\"
+          icacls "$base\bin" /grant "${nom}:(OI)(CI)RX" /T /Q | Out-Null
+          $env:PATH = "$base\bin;$env:PATH"
+          $env:NATIVE_DRIVER = "$base\bin\msedgedriver.exe"
           $cred = New-Object System.Management.Automation.PSCredential(".\$nom", $mdpSecure)
           $node = (Get-Command node).Source
           $sortie = Join-Path $env:RUNNER_TEMP 'natif.log'
