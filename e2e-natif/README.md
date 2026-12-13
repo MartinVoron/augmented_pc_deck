@@ -10,7 +10,7 @@ le survol géré par le Rust, le clic et le glisser de l'encoche.
 npm run test:natif   # Linux, sous Xvfb (xvfb-run, xdotool, tauri-driver requis)
 ```
 
-Windows : lancé en CI (job « Windows (fenêtre réelle) ») avec `NATIVE_DRIVER` (chemin de `msedgedriver.exe`). La configuration AppData est sauvegardée puis
+Windows : pas de job CI (voir #446). Lancé à la main avec `NATIVE_DRIVER` (chemin de `msedgedriver.exe`). La configuration AppData est sauvegardée puis
 restaurée autour des tests, et `nettoyer()` ferme les instances de l'application déjà ouvertes :
 ne lancer les tests Windows que lorsque l'application est fermée.
 

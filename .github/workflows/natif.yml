@@ -1,7 +1,7 @@
 name: Tests natifs
 
 # Lance l'application compilée (fenêtre Tauri réelle) avec tauri-driver.
-# Linux (Xvfb, xdotool) et Windows (souris.ps1, msedgedriver).
+# Linux seulement (Xvfb, xdotool). Windows : voir #446.
 on:
   pull_request:
   push:
