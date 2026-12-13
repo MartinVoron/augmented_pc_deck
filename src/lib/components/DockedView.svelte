@@ -260,11 +260,7 @@
     </span>
   {:else if activity}
     <NotchActivity {activity} {vertical} />
-  {:else if logo && custom?.notchMedia}
-    <span class="notch-media">
-      <MediaLayer name={custom.notchMedia} opacity={custom.notchMediaOpacity} />
-    </span>
-  {:else if logo}
+  {:else if logo && !custom?.notchMedia}
     <img src="/favicon.png" alt="" width="16" height="16" />
   {/if}
 {/snippet}
@@ -297,6 +293,12 @@
       <svg class="shape" aria-hidden="true">
         <path d={outline} />
       </svg>
+      {#if logo && custom?.notchMedia}
+        <!-- Image ou vidéo de l'encoche : elle remplit toute la forme, oreilles et coins compris. -->
+        <div class="notch-fill" aria-hidden="true">
+          <MediaLayer name={custom.notchMedia} opacity={custom.notchMediaOpacity} />
+        </div>
+      {/if}
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
         {#if custom?.notchPageBackground}
           <MediaLayer
@@ -503,7 +505,7 @@
       [data-edge="bottom-right"]
     )
     .notch
-    > :is(img, .aim, .notch-media) {
+    > :is(img, .aim) {
     margin: 8px;
   }
 
@@ -673,15 +675,12 @@
     transition: opacity 100ms ease;
   }
 
-  /* Média de l'encoche repliée : un carré à la hauteur de l'encoche, aux coins adoucis. */
-  .notch-media {
-    position: relative;
-    display: block;
+  /* Média de l'encoche : posé sur le fond noir, il couvre tout le `.body` (le clip le découpe au contour). */
+  .notch-fill {
+    position: absolute;
+    inset: 0;
     isolation: isolate;
-    overflow: hidden;
-    width: calc(var(--notch-height) - 10px);
-    height: calc(var(--notch-height) - 10px);
-    border-radius: 6px;
+    pointer-events: none;
   }
 
   [data-expanded] .panel {
