@@ -4,6 +4,17 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.42.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.41.2...v0.42.0) - 2026-12-13
+
+### Nouveautés
+
+- **interface :** recadrer le média de l'encoche ([#462](https://github.com/MartinVoron/augmented_pc_deck/pull/462))
+
+### Corrections
+
+- **interface :** lire la vidéo de fond si animations réduites ([#457](https://github.com/MartinVoron/augmented_pc_deck/pull/457))
+- **interface :** couvrir toute l'encoche avec son média ([#460](https://github.com/MartinVoron/augmented_pc_deck/pull/460))
+
 ## [0.41.2](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.41.1...v0.41.2) - 2026-12-13
 
 ### Corrections
