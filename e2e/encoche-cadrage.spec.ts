@@ -26,6 +26,34 @@ test.describe("Encoche : cadrage du média", () => {
       .toEqual({ x: 55, y: 50, zoom: 100 });
   });
 
+  test("l'aperçu de l'encoche est découpé à sa forme", async ({ page }) => {
+    const body = page.getByRole("application", { name: "Partie affichée" }).locator(".focus-body");
+    await expect(body).toHaveCSS("clip-path", /^path\(/);
+  });
+
+  test("retirer le média remet son cadrage par défaut", async ({ page }) => {
+    await page.getByLabel("Zoom").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchMediaFocus?.zoom)
+      .toBe(105);
+    await page.getByRole("button", { name: "Retirer" }).click();
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchMediaFocus)
+      .toBeUndefined();
+  });
+
+  test("cadre aussi le fond de la page de l'encoche", async ({ page }) => {
+    await page.getByRole("button", { name: "Fond de la page…" }).click();
+    const frame = page.getByRole("application", { name: "Partie affichée (fond de la page)" });
+    await expect(frame).toBeVisible();
+    await frame.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchPageFocus)
+      .toEqual({ x: 55, y: 50, zoom: 100 });
+  });
+
   test("règle le zoom, puis remet le cadrage par défaut", async ({ page }) => {
     await page.getByLabel("Zoom").focus();
     await page.keyboard.press("ArrowRight");

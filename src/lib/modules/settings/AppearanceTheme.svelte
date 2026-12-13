@@ -4,7 +4,6 @@
   import { call } from "../../tauri";
   import {
     customize,
-    MEDIA_ZOOM_MAX,
     resolveTheme,
     sanitizeAppearance,
     sanitizeMediaFocus,
@@ -25,6 +24,9 @@
     system,
   } from "../../appearance/state.svelte";
   import MediaLayer from "../../components/MediaLayer.svelte";
+  import MediaFraming from "./MediaFraming.svelte";
+  import { panelLayout } from "../../dock/panel";
+  import { notchBand, notchShape } from "../../grid/sizes";
   import { settings, updateSettings } from "./state.svelte";
 
   let appearance = $derived(sanitizeAppearance(settings.config?.appearance));
@@ -149,7 +151,7 @@
     const previous = custom?.[field];
     await changeCustom((next) => {
       next[field] = name;
-      if (field === "notchMedia") delete next.notchMediaFocus;
+      delete next[FOCUS_OF[field]];
     });
     await loadMedia(name);
     if (previous) await removeCopy(previous);
@@ -162,10 +164,16 @@
     await changeCustom((next) => {
       delete next[field];
       delete next[OPACITY_OF[field]];
-      if (field === "notchMedia") delete next.notchMediaFocus;
+      delete next[FOCUS_OF[field]];
     });
     await removeCopy(name);
   }
+
+  /** Champ de cadrage de chaque média de l'encoche. */
+  const FOCUS_OF = {
+    notchPageBackground: "notchPageFocus",
+    notchMedia: "notchMediaFocus",
+  } as const;
 
   /** Champ de transparence de chaque média de l'encoche. */
   const OPACITY_OF = {
@@ -181,72 +189,29 @@
     });
   }
 
-  /** Cadrage par défaut du média de l'encoche : centre et zoom 100 %. */
-  const DEFAULT_FOCUS: MediaFocus = { x: 50, y: 50, zoom: 100 };
+  /** Taille réelle de la page de l'encoche, calculée comme le tableau de bord (format et écran). */
+  let pageSize = $derived.by(() => {
+    const dock = settings.config?.window.dock;
+    const edge = dock === "left" || dock === "right" || dock === "bottom" ? dock : "top";
+    const band = notchBand(
+      settings.config?.window.notchSize ?? "small",
+      settings.config?.window.notchGrid,
+    );
+    const layout = panelLayout(
+      notchShape(band, edge === "left" || edge === "right"),
+      edge,
+      globalThis.screen?.availWidth || undefined,
+      globalThis.screen?.availHeight || undefined,
+    );
+    return { width: layout.width, height: layout.height };
+  });
 
-  /** Cadrage pendant un glissement ou un réglage, avant enregistrement. */
-  let framing: MediaFocus | undefined = $state();
-  let framed = $derived(framing ?? custom?.notchMediaFocus ?? DEFAULT_FOCUS);
-  let drag: { x: number; y: number; start: MediaFocus; width: number; height: number } | undefined;
-
-  function clamp(value: number, min: number, max: number): number {
-    return Math.min(max, Math.max(min, value));
-  }
-
-  /** Enregistre le cadrage (absent s'il est celui par défaut), puis revient à l'enregistré. */
-  function saveFocus(next: MediaFocus) {
-    framing = undefined;
+  /** Enregistre le cadrage d'un média (absent s'il est celui par défaut). */
+  function saveFocus(field: "notchMediaFocus" | "notchPageFocus", focus: MediaFocus) {
     return changeCustom((draft) => {
-      const focus = sanitizeMediaFocus(next);
-      if (focus) draft.notchMediaFocus = focus;
-      else delete draft.notchMediaFocus;
-    });
-  }
-
-  /** Glisser : l'image suit le pointeur, le cadrage est enregistré au relâchement. */
-  function startFraming(event: PointerEvent) {
-    const frame = event.currentTarget as HTMLElement;
-    frame.setPointerCapture(event.pointerId);
-    drag = {
-      x: event.clientX,
-      y: event.clientY,
-      start: framed,
-      width: frame.clientWidth,
-      height: frame.clientHeight,
-    };
-  }
-
-  function moveFraming(event: PointerEvent) {
-    if (!drag) return;
-    framing = {
-      x: clamp(drag.start.x - ((event.clientX - drag.x) / drag.width) * 100, 0, 100),
-      y: clamp(drag.start.y - ((event.clientY - drag.y) / drag.height) * 100, 0, 100),
-      zoom: drag.start.zoom,
-    };
-  }
-
-  function endFraming() {
-    const next = framing;
-    drag = undefined;
-    if (next) void saveFocus(next);
-  }
-
-  /** Flèches : l'image se déplace de 5 %, comme avec un glissement. */
-  const NUDGE: Record<string, [number, number]> = {
-    ArrowLeft: [5, 0],
-    ArrowRight: [-5, 0],
-    ArrowUp: [0, 5],
-    ArrowDown: [0, -5],
-  };
-
-  function nudgeFraming(event: KeyboardEvent) {
-    const move = NUDGE[event.key];
-    if (!move) return;
-    event.preventDefault();
-    void saveFocus({
-      x: clamp(framed.x + move[0], 0, 100),
-      y: clamp(framed.y + move[1], 0, 100),
-      zoom: framed.zoom,
+      const clean = sanitizeMediaFocus(focus);
+      if (clean) draft[field] = clean;
+      else delete draft[field];
     });
   }
 
@@ -277,6 +242,7 @@
     await changeCustom((next) => {
       for (const { zone } of ZONES) next[zone] = { opacity: 100 };
       delete next.notchMediaFocus;
+      delete next.notchPageFocus;
       delete next.background;
       delete next.backgroundOpacity;
       delete next.notchPageBackground;
@@ -452,6 +418,17 @@
       {/if}
     </span>
   </div>
+  {#if custom?.notchPageBackground}
+    <MediaFraming
+      id="notch-page"
+      label="Partie affichée (fond de la page)"
+      name={custom.notchPageBackground}
+      focus={custom.notchPageFocus}
+      shape="page"
+      {pageSize}
+      onsave={(focus) => saveFocus("notchPageFocus", focus)}
+    />
+  {/if}
   {#if custom?.notchMedia}
     <div class="field">
       <label for="notch-media-opacity">Transparence du média de l'encoche</label>
@@ -469,42 +446,14 @@
         <output for="notch-media-opacity">{custom.notchMediaOpacity ?? 100} %</output>
       </span>
     </div>
-    <div class="field framing">
-      <span class="name" id="notch-media-framing">Partie affichée</span>
-      <!-- Cadrage au glisser et aux flèches, nommé par son libellé. -->
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex,a11y_no_noninteractive_element_interactions -->
-      <span
-        class="focus-frame"
-        role="application"
-        aria-labelledby="notch-media-framing"
-        tabindex="0"
-        onpointerdown={startFraming}
-        onpointermove={moveFraming}
-        onpointerup={endFraming}
-        onpointercancel={endFraming}
-        onkeydown={nudgeFraming}
-      >
-        <MediaLayer name={custom.notchMedia} focus={framed} />
-      </span>
-      <span class="slider">
-        <label for="notch-media-zoom">Zoom</label>
-        <input
-          id="notch-media-zoom"
-          type="range"
-          min="100"
-          max={MEDIA_ZOOM_MAX}
-          step="5"
-          value={framed.zoom}
-          aria-valuetext="{framed.zoom} %"
-          oninput={(event) => (framing = { ...framed, zoom: Number(event.currentTarget.value) })}
-          onchange={(event) => saveFocus({ ...framed, zoom: Number(event.currentTarget.value) })}
-        />
-        <output for="notch-media-zoom">{framed.zoom} %</output>
-      </span>
-      <button type="button" class="key" onclick={() => saveFocus(DEFAULT_FOCUS)}>
-        Recentrer
-      </button>
-    </div>
+    <MediaFraming
+      id="notch-media"
+      label="Partie affichée"
+      name={custom.notchMedia}
+      focus={custom.notchMediaFocus}
+      shape="notch"
+      onsave={(focus) => saveFocus("notchMediaFocus", focus)}
+    />
   {/if}
   <p class="hint">
     Le fond de la page remplace la couleur de la page de l'encoche. L'image ou la vidéo de l'encoche
@@ -797,33 +746,6 @@
     border-radius: 0.5rem;
     border: 1px solid var(--color-border);
     background: var(--color-surface);
-  }
-
-  .framing {
-    flex-wrap: wrap;
-  }
-
-  /* Aperçu du cadrage : glisser pour déplacer l'image, flèches au clavier. */
-  .focus-frame {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    width: 14rem;
-    height: 4.5rem;
-    border-radius: 1.2rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .focus-frame:active {
-    cursor: grabbing;
-  }
-
-  .focus-frame:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
   }
 
   .media-thumb.round {

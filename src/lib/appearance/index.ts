@@ -80,6 +80,8 @@ export interface Customization {
   notchMediaOpacity?: number;
   /** Partie du média de l'encoche qui est affichée ; absente : cadrage par défaut. */
   notchMediaFocus?: MediaFocus;
+  /** Partie du fond de la page de l'encoche qui est affichée ; absente : cadrage par défaut. */
+  notchPageFocus?: MediaFocus;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
   /** Boutons ; absents tant que tout est à sa valeur par défaut. */
@@ -351,6 +353,8 @@ function sanitizeCustom(value: unknown): Customization | undefined {
   if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
     const opacity = clampPercent(value.notchPageBackgroundOpacity);
     if (opacity !== 100) custom.notchPageBackgroundOpacity = opacity;
+    const focus = sanitizeMediaFocus(value.notchPageFocus);
+    if (focus) custom.notchPageFocus = focus;
   }
   if (typeof value.background === "string" && value.background) {
     custom.background = value.background;
