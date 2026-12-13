@@ -68,6 +68,14 @@ jobs:
           New-LocalUser -Name $nom -Password $mdpSecure -PasswordNeverExpires | Out-Null
           Add-LocalGroupMember -Group 'Users' -Member $nom
           icacls "$env:GITHUB_WORKSPACE" /grant "${nom}:(OI)(CI)M" /T /Q | Out-Null
+          # Le compte standard n'a pas accès au profil de l'administrateur : on lui donne ses propres
+          # dossiers temporaires et de configuration (APPDATA, TEMP), hérités par le processus lancé.
+          $base = Join-Path $env:RUNNER_TEMP 'natif-test'
+          New-Item -ItemType Directory -Force -Path "$base\temp", "$base\appdata", "$base\localappdata" | Out-Null
+          icacls $base /grant "${nom}:(OI)(CI)F" /T /Q | Out-Null
+          $env:TEMP = $env:TMP = "$base\temp"
+          $env:APPDATA = "$base\appdata"
+          $env:LOCALAPPDATA = "$base\localappdata"
           $cred = New-Object System.Management.Automation.PSCredential(".\$nom", $mdpSecure)
           $node = (Get-Command node).Source
           $sortie = Join-Path $env:RUNNER_TEMP 'natif.log'
