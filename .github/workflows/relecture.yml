@@ -124,6 +124,28 @@ jobs:
             Ignore la description de la PR, sauf la ligne `Closes #<numéro>` qui donne l'issue.
             Ne modifie aucun fichier, ne pousse rien, ne fusionne rien.
 
+      # Une revue « aucun problème » ne lève pas une ancienne demande de changements.
+      # Le relecteur n'approuve jamais (review.md) : on rejette seulement les anciennes demandes.
+      - name: Lever les anciennes demandes de changements
+        if: steps.relire.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ needs.cible.outputs.numero }}
+        run: |
+          set -euo pipefail
+          revues=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMERO/reviews" \
+            --jq '.[] | select(.user.login == "claude[bot]") | "\(.id) \(.state)"')
+          dernier=$(printf '%s\n' "$revues" | awk 'NF {etat=$2} END {print etat}')
+          if [ "$dernier" != "COMMENTED" ]; then
+            echo "Dernière revue : ${dernier:-aucune}. Rien à lever."
+            exit 0
+          fi
+          printf '%s\n' "$revues" | awk '$2 == "CHANGES_REQUESTED" {print $1}' | while read -r id; do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$NUMERO/reviews/$id/dismissals" \
+              -f message="Aucun constat bloquant dans la relecture la plus récente." > /dev/null
+            echo "Demande de changements $id levée."
+          done
+
       # Bilan chiffré (tours, tokens, contexte, lignes lues) dans le résumé de l'exécution.
       - name: Bilan de la relecture
         if: always()
