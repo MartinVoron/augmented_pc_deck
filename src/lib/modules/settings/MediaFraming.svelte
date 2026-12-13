@@ -10,6 +10,7 @@
     name,
     focus,
     shape,
+    pageSize,
     onsave,
   }: {
     id: string;
@@ -18,11 +19,14 @@
     focus?: MediaFocus;
     /** Forme de l'aperçu : celle de l'encoche repliée, ou un rectangle (page). */
     shape: "notch" | "page";
+    /** Taille réelle de la page, en pixels (forme `page` seulement). */
+    pageSize?: { width: number; height: number };
     onsave: (focus: MediaFocus) => void;
   } = $props();
 
-  /** Largeur de l'aperçu, en pixels. */
+  /** Largeur maximale de l'aperçu, et hauteur maximale d'une page, en pixels. */
   const PREVIEW_WIDTH = 288;
+  const PREVIEW_HEIGHT = 200;
   const DEFAULT_FOCUS: MediaFocus = { x: 50, y: 50, zoom: 100 };
 
   /** Contour de l'encoche repliée, tel que le dessine le tableau de bord (oreilles comprises). */
@@ -37,9 +41,11 @@
   })();
 
   /** Taille de la zone cadrée, en pixels avant mise à l'échelle. */
-  const PAGE = { width: PREVIEW_WIDTH, height: PREVIEW_WIDTH / 1.6 };
-  let BODY = $derived(shape === "notch" ? NOTCH : PAGE);
-  let SCALE = $derived(PREVIEW_WIDTH / BODY.width);
+  /** Zone cadrée en pixels réels, puis réduite à l'aperçu avec le même rapport. */
+  let BODY = $derived(
+    shape === "notch" ? NOTCH : (pageSize ?? { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT }),
+  );
+  let SCALE = $derived(Math.min(PREVIEW_WIDTH / BODY.width, PREVIEW_HEIGHT / BODY.height));
 
   let framing: MediaFocus | undefined = $state();
   let framed = $derived(framing ?? focus ?? DEFAULT_FOCUS);

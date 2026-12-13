@@ -25,6 +25,8 @@
   } from "../../appearance/state.svelte";
   import MediaLayer from "../../components/MediaLayer.svelte";
   import MediaFraming from "./MediaFraming.svelte";
+  import { panelLayout } from "../../dock/panel";
+  import { notchBand, notchShape } from "../../grid/sizes";
   import { settings, updateSettings } from "./state.svelte";
 
   let appearance = $derived(sanitizeAppearance(settings.config?.appearance));
@@ -186,6 +188,23 @@
       else next[OPACITY_OF[field]] = value;
     });
   }
+
+  /** Taille réelle de la page de l'encoche, calculée comme le tableau de bord (format et écran). */
+  let pageSize = $derived.by(() => {
+    const dock = settings.config?.window.dock;
+    const edge = dock === "left" || dock === "right" || dock === "bottom" ? dock : "top";
+    const band = notchBand(
+      settings.config?.window.notchSize ?? "small",
+      settings.config?.window.notchGrid,
+    );
+    const layout = panelLayout(
+      notchShape(band, edge === "left" || edge === "right"),
+      edge,
+      globalThis.screen?.availWidth || undefined,
+      globalThis.screen?.availHeight || undefined,
+    );
+    return { width: layout.width, height: layout.height };
+  });
 
   /** Enregistre le cadrage d'un média (absent s'il est celui par défaut). */
   function saveFocus(field: "notchMediaFocus" | "notchPageFocus", focus: MediaFocus) {
@@ -406,6 +425,7 @@
       name={custom.notchPageBackground}
       focus={custom.notchPageFocus}
       shape="page"
+      {pageSize}
       onsave={(focus) => saveFocus("notchPageFocus", focus)}
     />
   {/if}

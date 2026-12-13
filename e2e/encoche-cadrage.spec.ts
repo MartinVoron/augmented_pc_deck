@@ -26,6 +26,11 @@ test.describe("Encoche : cadrage du média", () => {
       .toEqual({ x: 55, y: 50, zoom: 100 });
   });
 
+  test("l'aperçu de l'encoche est découpé à sa forme", async ({ page }) => {
+    const body = page.getByRole("application", { name: "Partie affichée" }).locator(".focus-body");
+    await expect(body).toHaveCSS("clip-path", /^path\(/);
+  });
+
   test("retirer le média remet son cadrage par défaut", async ({ page }) => {
     await page.getByLabel("Zoom").focus();
     await page.keyboard.press("ArrowRight");
