@@ -204,10 +204,28 @@ jobs:
       - name: Compiler les installateurs
         run: npx tauri build
 
-      # Facultatif : sans les réglages SignPath, les installateurs restent non signés.
+      # Facultatif : sans les quatre réglages SignPath, les installateurs restent non signés.
+      # Le contexte « secrets » n'est pas utilisable dans une condition « if » : on passe par une étape.
+      - name: Vérifier les réglages SignPath
+        id: reglages
+        shell: bash
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if [ -n "$SIGNPATH_API_TOKEN" ] && [ -n "$SIGNPATH_ORGANIZATION_ID" ] \
+            && [ -n "$SIGNPATH_PROJECT_SLUG" ] && [ -n "$SIGNPATH_SIGNING_POLICY_SLUG" ]; then
+            echo "actif=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "SignPath non configuré : installateurs non signés."
+            echo "actif=non" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Envoyer les installateurs à SignPath
         id: envoi
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
+        if: steps.reglages.outputs.actif == 'oui'
         uses: actions/upload-artifact@v4
         with:
           name: installateurs-windows
@@ -217,7 +235,7 @@ jobs:
           if-no-files-found: error
 
       - name: Signer les installateurs (SignPath)
-        if: steps.envoi.outcome == 'success'
+        if: steps.reglages.outputs.actif == 'oui'
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
