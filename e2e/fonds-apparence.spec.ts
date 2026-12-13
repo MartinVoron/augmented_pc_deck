@@ -115,5 +115,34 @@ test.describe("Apparence : fond image ou vidéo", () => {
       await expect(video).toHaveJSProperty("muted", true);
       await expect(video).toHaveCSS("position", "fixed");
     });
+
+  });
+
+  test.describe("vidéo avec animations réduites", () => {
+    test.use({
+      tauri: {
+        appearance_background_import: "fond-2.webm",
+        appearance_background_path: "/fond-test.webm",
+      },
+    });
+
+    test("la vidéo choisie se lit même si Windows réduit les animations", async ({ page }) => {
+      await page.route("**/fond-test.webm", (route) =>
+        route.fulfill({ path: "e2e/media/fond.webm", contentType: "video/webm" }),
+      );
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await openAppearance(page);
+      await page.evaluate(() => {
+        (window as unknown as { __dialogPath: string }).__dialogPath = "/tmp/fond.webm";
+      });
+      await page.getByRole("button", { name: "Choisir une image ou une vidéo…" }).click();
+      const video = page.locator("video.backdrop");
+      await expect(video).toHaveCount(1);
+
+      await expect
+        .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+        .toBeGreaterThan(0.2);
+      await expect(video).toHaveJSProperty("paused", false);
+    });
   });
 });

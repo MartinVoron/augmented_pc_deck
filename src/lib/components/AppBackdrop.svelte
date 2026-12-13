@@ -9,22 +9,18 @@
   );
   let video: HTMLVideoElement | undefined = $state();
 
-  // Pause quand la fenêtre est masquée ou quand Windows demande moins d'animations.
+  // Pause quand la fenêtre est masquée. Le réglage Windows « réduire les animations » ne coupe
+  // pas la vidéo choisie : l'utilisateur l'a demandée, elle reste donc animée.
   $effect(() => {
     const element = video;
     if (!element) return;
-    const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
     const sync = () => {
-      if (document.hidden || reduced?.matches) element.pause();
+      if (document.hidden) element.pause();
       else void element.play().catch(() => {});
     };
     sync();
     document.addEventListener("visibilitychange", sync);
-    reduced?.addEventListener("change", sync);
-    return () => {
-      document.removeEventListener("visibilitychange", sync);
-      reduced?.removeEventListener("change", sync);
-    };
+    return () => document.removeEventListener("visibilitychange", sync);
   });
 </script>
 
