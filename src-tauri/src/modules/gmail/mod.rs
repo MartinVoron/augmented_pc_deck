@@ -16,6 +16,7 @@ use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
 use crate::http::{client, network_error};
+use crate::modules::calendar::{self, CalendarState};
 use crate::tokens::{Secret, TokenKind, TokenStore};
 
 const PROFILE_URL: &str = "https://gmail.googleapis.com/gmail/v1/users/me/profile";
@@ -210,13 +211,15 @@ pub(crate) async fn connect_google(
 #[tauri::command]
 pub async fn gmail_connect(
     state: State<'_, GmailState>,
+    calendar_state: State<'_, CalendarState>,
     store: State<'_, TokenStore>,
     client_id: String,
     client_secret: String,
 ) -> AppResult<GmailAccount> {
     let login = connect_google(&store, &client_id, &client_secret).await?;
+    clear_caches(&state).await;
+    calendar::clear_access(&calendar_state).await;
     *state.access.lock().await = Some((login.access, Instant::now() + login.expires));
-    state.inbox.lock().await.clear();
     log::info!("compte Google connecté");
     Ok(GmailAccount { email: login.email })
 }
@@ -228,23 +231,34 @@ pub fn gmail_account(store: State<'_, TokenStore>) -> AppResult<Option<GmailAcco
 }
 
 /// Efface la connexion Google : l'accès est révoqué chez Google et tout est effacé.
-pub(crate) async fn forget(state: &GmailState, store: &TokenStore) -> AppResult<()> {
+pub(crate) async fn forget(
+    state: &GmailState,
+    calendar: &CalendarState,
+    store: &TokenStore,
+) -> AppResult<()> {
     // Une connexion illisible doit pouvoir être effacée quand même.
     if let Ok(Some(credentials)) = load(store) {
         oauth::revoke(&credentials.refresh_token).await;
     }
+    clear_caches(state).await;
+    calendar::clear_access(calendar).await;
+    store.delete(TokenKind::Gmail)
+}
+
+/// Vide le jeton d'accès et les messages gardés en mémoire.
+pub(crate) async fn clear_caches(state: &GmailState) {
     *state.access.lock().await = None;
     state.inbox.lock().await.clear();
-    store.delete(TokenKind::Gmail)
 }
 
 /// Déconnecte le compte Gmail (et l'agenda : c'est la même connexion Google).
 #[tauri::command]
 pub async fn gmail_disconnect(
     state: State<'_, GmailState>,
+    calendar_state: State<'_, CalendarState>,
     store: State<'_, TokenStore>,
 ) -> AppResult<()> {
-    forget(&state, &store).await
+    forget(&state, &calendar_state, &store).await
 }
 
 /// Nombre de non lus et derniers messages de la boîte de réception.

@@ -156,16 +156,23 @@ fn to_events(items: Vec<ApiEvent>) -> Vec<CalendarEvent> {
 #[tauri::command]
 pub async fn calendar_connect(
     state: State<'_, CalendarState>,
+    gmail_state: State<'_, GmailState>,
     store: State<'_, TokenStore>,
     client_id: String,
     client_secret: String,
 ) -> AppResult<CalendarAccount> {
     let login = gmail::connect_google(&store, &client_id, &client_secret).await?;
+    gmail::clear_caches(&gmail_state).await;
     *state.access.lock().await = Some((login.access, Instant::now() + login.expires));
     // Ancienne connexion propre à l'agenda, remplacée par la connexion Google commune.
     store.delete(TokenKind::Calendar)?;
     log::info!("droit Google Agenda accordé");
     Ok(CalendarAccount { email: login.email })
+}
+
+/// Vide le jeton d'accès de l'agenda (après une connexion ou une déconnexion Google).
+pub(crate) async fn clear_access(state: &CalendarState) {
+    *state.access.lock().await = None;
 }
 
 /// Compte connecté, ou `None`. Ne fait aucune requête : l'adresse est enregistrée.
@@ -181,8 +188,7 @@ pub async fn calendar_disconnect(
     gmail_state: State<'_, GmailState>,
     store: State<'_, TokenStore>,
 ) -> AppResult<()> {
-    *state.access.lock().await = None;
-    gmail::forget(&gmail_state, &store).await?;
+    gmail::forget(&gmail_state, &state, &store).await?;
     store.delete(TokenKind::Calendar)
 }
 
