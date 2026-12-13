@@ -115,7 +115,6 @@ test.describe("Apparence : fond image ou vidéo", () => {
       await expect(video).toHaveJSProperty("muted", true);
       await expect(video).toHaveCSS("position", "fixed");
     });
-
   });
 
   test.describe("vidéo avec animations réduites", () => {
