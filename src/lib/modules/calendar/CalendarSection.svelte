@@ -85,8 +85,8 @@
   {#snippet form(connected: (account: CalendarAccount) => void)}
     {#if gmailEmail}
       <p class="hint">
-        Gmail est connecté avec {gmailEmail}. Autorisez l'agenda avec la même connexion Google,
-        sans nouvel identifiant.
+        Gmail est connecté avec {gmailEmail}. Autorisez l'agenda avec la même connexion Google, sans
+        nouvel identifiant.
       </p>
       {@render waitingHint()}
       <div class="actions">
@@ -100,46 +100,46 @@
         </button>
       </div>
     {:else}
-    <form onsubmit={(event) => submit(event, connected)}>
-      <p class="hint">
-        Gmail et l'agenda partagent une seule connexion Google. Il faut un identifiant OAuth
-        (activez l'API Google Agenda dans le même projet). L'application ne pourra que lire vos
-        rendez-vous&nbsp;: ni en créer, ni en modifier.
-      </p>
-      <div class="links">
-        <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
-          <BookOpen size={14} /> Guide pas à pas
-        </button>
-        <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
-          <ExternalLink size={14} /> Console Google Cloud
-        </button>
-      </div>
-      <label>
-        <span>ID client</span>
-        <input
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="…apps.googleusercontent.com"
-          bind:value={clientId}
-        />
-      </label>
-      <label>
-        <span>Code secret du client</span>
-        <input
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="GOCSPX-…"
-          bind:value={clientSecret}
-        />
-      </label>
-      {@render waitingHint()}
-      <div class="actions">
-        <button type="submit" class="key primary" disabled={!canConnect}>
-          {waiting ? "En attente de Google…" : "Se connecter avec Google"}
-        </button>
-      </div>
-    </form>
+      <form onsubmit={(event) => submit(event, connected)}>
+        <p class="hint">
+          Gmail et l'agenda partagent une seule connexion Google. Il faut un identifiant OAuth
+          (activez l'API Google Agenda dans le même projet). L'application ne pourra que lire vos
+          rendez-vous&nbsp;: ni en créer, ni en modifier.
+        </p>
+        <div class="links">
+          <button type="button" class="link" onclick={() => open(GUIDE_URL)}>
+            <BookOpen size={14} /> Guide pas à pas
+          </button>
+          <button type="button" class="link" onclick={() => open(CREDENTIALS_URL)}>
+            <ExternalLink size={14} /> Console Google Cloud
+          </button>
+        </div>
+        <label>
+          <span>ID client</span>
+          <input
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="…apps.googleusercontent.com"
+            bind:value={clientId}
+          />
+        </label>
+        <label>
+          <span>Code secret du client</span>
+          <input
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="GOCSPX-…"
+            bind:value={clientSecret}
+          />
+        </label>
+        {@render waitingHint()}
+        <div class="actions">
+          <button type="submit" class="key primary" disabled={!canConnect}>
+            {waiting ? "En attente de Google…" : "Se connecter avec Google"}
+          </button>
+        </div>
+      </form>
     {/if}
   {/snippet}
 </AccountSection>
