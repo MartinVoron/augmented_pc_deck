@@ -49,6 +49,18 @@ export interface ButtonLook {
 /** Boutons de chaque zone : l'application, l'encoche (lecture) et la page de l'encoche. */
 export type ButtonsLook = Record<Zone, ButtonLook>;
 
+/**
+ * Cadrage d'un média : centre visible en pourcentage (x et y, 50 au centre) et zoom
+ * (100 = pas de zoom, `MEDIA_ZOOM_MAX` au plus).
+ */
+export interface MediaFocus {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export const MEDIA_ZOOM_MAX = 300;
+
 /** Personnalisations posées par-dessus le thème (sous-pages Thème, Tuiles et Boutons). */
 export interface Customization {
   app: Surface;
@@ -66,6 +78,8 @@ export interface Customization {
   notchPageBackgroundOpacity?: number;
   /** Opacité du média de l'encoche repliée, de 0 à 100 ; absente : 100. */
   notchMediaOpacity?: number;
+  /** Partie du média de l'encoche qui est affichée ; absente : cadrage par défaut. */
+  notchMediaFocus?: MediaFocus;
   /** Tuiles ; absentes tant que tout est à sa valeur par défaut. */
   tiles?: TilesLook;
   /** Boutons ; absents tant que tout est à sa valeur par défaut. */
@@ -331,6 +345,8 @@ function sanitizeCustom(value: unknown): Customization | undefined {
     custom.notchMedia = value.notchMedia;
     const opacity = clampPercent(value.notchMediaOpacity);
     if (opacity !== 100) custom.notchMediaOpacity = opacity;
+    const focus = sanitizeMediaFocus(value.notchMediaFocus);
+    if (focus) custom.notchMediaFocus = focus;
   }
   if (typeof value.notchPageBackground === "string" && value.notchPageBackground) {
     const opacity = clampPercent(value.notchPageBackgroundOpacity);
@@ -353,6 +369,24 @@ function sanitizeCustom(value: unknown): Customization | undefined {
     custom.buttons !== undefined ||
     (["app", "notch", "notchPage"] as const).some((zone) => isSurfaceCustomized(custom[zone]));
   return customized ? custom : undefined;
+}
+
+/** Cadrage d'un média tel qu'enregistré ; `undefined` s'il est celui par défaut. */
+export function sanitizeMediaFocus(value: unknown): MediaFocus | undefined {
+  const raw = isRecord(value) ? value : {};
+  const focus: MediaFocus = {
+    x: clampNumber(raw.x, 0, 100, 50),
+    y: clampNumber(raw.y, 0, 100, 50),
+    zoom: clampNumber(raw.zoom, 100, MEDIA_ZOOM_MAX, 100),
+  };
+  return focus.x === 50 && focus.y === 50 && focus.zoom === 100 ? undefined : focus;
+}
+
+/** Nombre arrondi entre `min` et `max` ; `fallback` s'il n'est pas un nombre. */
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.round(Math.min(max, Math.max(min, value)))
+    : fallback;
 }
 
 /** Pourcentage entre 0 et 100, arrondi ; 100 s'il est absent ou invalide. */

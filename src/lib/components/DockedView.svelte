@@ -296,7 +296,11 @@
       {#if logo && custom?.notchMedia}
         <!-- Image ou vidéo de l'encoche : elle remplit toute la forme, oreilles et coins compris. -->
         <div class="notch-fill" aria-hidden="true">
-          <MediaLayer name={custom.notchMedia} opacity={custom.notchMediaOpacity} />
+          <MediaLayer
+            name={custom.notchMedia}
+            opacity={custom.notchMediaOpacity}
+            focus={custom.notchMediaFocus}
+          />
         </div>
       {/if}
       <div class="panel" inert={!expanded} aria-hidden={!expanded}>
