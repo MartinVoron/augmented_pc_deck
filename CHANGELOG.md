@@ -4,6 +4,13 @@ Toutes les évolutions notables d'Augmented PC Deck sont listées ici, de la plu
 à la plus ancienne. Ce fichier est écrit automatiquement à partir des messages de commit
 (voir `CONTRIBUTING.md`) : ne pas le modifier à la main, sauf pour corriger une coquille.
 
+## [0.43.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.42.0...v0.43.0) - 2026-12-13
+
+### Nouveautés
+
+- **gmail :** partager la connexion Google entre Gmail et l'agenda ([#465](https://github.com/MartinVoron/augmented_pc_deck/pull/465))
+- **interface :** cadrer le fond de la page de l'encoche ([#468](https://github.com/MartinVoron/augmented_pc_deck/pull/468))
+
 ## [0.42.0](https://github.com/MartinVoron/augmented_pc_deck/compare/v0.41.2...v0.42.0) - 2026-12-13
 
 ### Nouveautés
