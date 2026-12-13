@@ -26,6 +26,18 @@ test.describe("Encoche : cadrage du média", () => {
       .toEqual({ x: 55, y: 50, zoom: 100 });
   });
 
+  test("retirer le média remet son cadrage par défaut", async ({ page }) => {
+    await page.getByLabel("Zoom").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchMediaFocus?.zoom)
+      .toBe(105);
+    await page.getByRole("button", { name: "Retirer" }).click();
+    await expect
+      .poll(async () => (await savedConfig(page))?.appearance?.custom?.notchMediaFocus)
+      .toBeUndefined();
+  });
+
   test("cadre aussi le fond de la page de l'encoche", async ({ page }) => {
     await page.getByRole("button", { name: "Fond de la page…" }).click();
     const frame = page.getByRole("application", { name: "Partie affichée (fond de la page)" });
