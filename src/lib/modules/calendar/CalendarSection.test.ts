@@ -9,12 +9,15 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 let backend: FakeBackend;
 let email: string | null;
 let finishLogin: (() => void) | null;
+let gmailEmail: string | null;
 
 beforeEach(() => {
   email = null;
+  gmailEmail = null;
   finishLogin = null;
   backend = useFakeBackend({
     calendar_account: () => (email ? { email } : null),
+    gmail_account: () => (gmailEmail ? { email: gmailEmail } : null),
     calendar_connect: ({ clientSecret }) => {
       if (clientSecret === "mauvais") {
         return fail("invalid_input", "identifiant OAuth incorrect");
@@ -75,6 +78,18 @@ describe("CalendarSection", () => {
     render(CalendarSection);
     await fireEvent.click(await screen.findByRole("button", { name: /Guide pas à pas/ }));
     expect(backend.callsTo("launcher_launch").length).toBe(1);
+  });
+
+  it("autorise l'agenda avec la connexion Gmail existante, sans identifiant", async () => {
+    gmailEmail = "moi@gmail.com";
+    render(CalendarSection);
+    await fireEvent.click(await screen.findByRole("button", { name: "Autoriser l'agenda" }));
+    expect(backend.callsTo("calendar_connect")).toContainEqual({
+      clientId: "",
+      clientSecret: "",
+    });
+    finishLogin!();
+    expect(await screen.findByText("moi@example.com")).toBeTruthy();
   });
 
   it("déconnecte le compte", async () => {

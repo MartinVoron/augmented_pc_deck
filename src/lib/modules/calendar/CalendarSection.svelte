@@ -1,12 +1,14 @@
 <!--
-  Paramètres Google Agenda : connexion OAuth 2.0 en lecture seule, sur le modèle de Gmail.
-  L'identifiant OAuth peut être celui de Gmail (même projet Google Cloud) ; l'API Google
-  Agenda doit être activée dans ce projet.
+  Paramètres Google Agenda : droit de lecture de l'agenda, dans la même connexion Google que Gmail.
+  Si Gmail est déjà connecté, il suffit d'autoriser l'agenda ; sinon l'identifiant OAuth est
+  demandé (l'API Google Agenda doit être activée dans ce projet).
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { BookOpen, ExternalLink, RefreshCw } from "@lucide/svelte";
   import { openInBrowser } from "../../browser";
   import AccountSection from "../settings/AccountSection.svelte";
+  import { getGmailAccount } from "../gmail";
   import {
     connectCalendar,
     CREDENTIALS_URL,
@@ -20,6 +22,12 @@
   let clientSecret = $state("");
   let waiting = $state(false);
   let error = $state("");
+  /** Adresse du compte Gmail déjà connecté : la même connexion Google sert à l'agenda. */
+  let gmailEmail = $state<string | null>(null);
+
+  onMount(async () => {
+    gmailEmail = (await getGmailAccount().catch(() => null))?.email ?? null;
+  });
 
   let canConnect = $derived(clientId.trim() !== "" && clientSecret.trim() !== "" && !waiting);
 
@@ -75,9 +83,26 @@
   {/snippet}
 
   {#snippet form(connected: (account: CalendarAccount) => void)}
+    {#if gmailEmail}
+      <p class="hint">
+        Gmail est connecté avec {gmailEmail}. Autorisez l'agenda avec la même connexion Google,
+        sans nouvel identifiant.
+      </p>
+      {@render waitingHint()}
+      <div class="actions">
+        <button
+          type="button"
+          class="key primary"
+          disabled={waiting}
+          onclick={() => connect(connected)}
+        >
+          {waiting ? "En attente de Google…" : "Autoriser l'agenda"}
+        </button>
+      </div>
+    {:else}
     <form onsubmit={(event) => submit(event, connected)}>
       <p class="hint">
-        Google Agenda demande un identifiant OAuth, celui de Gmail convient si vous l'avez déjà
+        Gmail et l'agenda partagent une seule connexion Google. Il faut un identifiant OAuth
         (activez l'API Google Agenda dans le même projet). L'application ne pourra que lire vos
         rendez-vous&nbsp;: ni en créer, ni en modifier.
       </p>
@@ -115,6 +140,7 @@
         </button>
       </div>
     </form>
+    {/if}
   {/snippet}
 </AccountSection>
 
