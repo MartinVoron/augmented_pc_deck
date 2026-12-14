@@ -206,7 +206,8 @@ test.describe("vidéo", () => {
     // Fond d'écran en vidéo (fichier fourni dans le dépôt), servi à la place du dégradé.
     const config = demoConfig();
     config.appearance = {
-      ...config.appearance,
+      theme: "glass",
+      blur: 100,
       custom: {
         app: { opacity: 100 },
         notch: { opacity: 100 },
