@@ -267,7 +267,7 @@ function defaultReplies(): Omit<Replies, "settings_get" | "settings_update"> {
     shortcut_status: { state: "active", command: "augmented-pc-deck --toggle-notch" },
     notifications_send: true,
     dock_hold: undefined,
-    dock_reduce_motion: undefined,
+    reduce_motion: undefined,
     dock_set_notch: undefined,
     dock_set_panel: undefined,
     dock_pointer: undefined,

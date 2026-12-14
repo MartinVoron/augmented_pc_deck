@@ -48,7 +48,7 @@ export const COMMANDS = {
 
   dock_status: command<None, DockStatus>(),
   dock_hold: command<{ held: boolean }, void>(),
-  dock_reduce_motion: command<{ reduced: boolean }, void>(),
+  reduce_motion: command<{ reduced: boolean }, void>(),
   dock_set_notch: command<{ length: number }, void>(),
   dock_set_panel: command<{ width: number; height: number }, void>(),
   dock_pointer: command<{ inside: boolean }, void>(),

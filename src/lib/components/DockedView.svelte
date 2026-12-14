@@ -47,7 +47,7 @@
     NOTCH_ACTIVE_LENGTH,
     NOTCH_LENGTH,
     setDockHold,
-    setDockReduceMotion,
+    setReduceMotion,
     setDockNotch,
     type RailEdge,
     setDockPanel,
@@ -221,7 +221,7 @@
   // Le retour à la fenêtre, côté Rust, respecte le même réglage de mouvement.
   $effect(() => {
     const reduced = prefersReducedMotion.current;
-    setDockReduceMotion(reduced).catch((e: unknown) => logError("ancrage", e));
+    setReduceMotion(reduced).catch((e: unknown) => logError("ancrage", e));
   });
 
   /** Contour de l'encoche, oreilles comprises : suit la taille animée. */

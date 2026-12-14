@@ -73,7 +73,7 @@ pub fn run() {
             window::window_autostart_get,
             dock::dock_status,
             dock::dock_hold,
-            dock::dock_reduce_motion,
+            dock::reduce_motion,
             dock::dock_set_panel,
             dock::dock_set_notch,
             dock::dock_pointer,

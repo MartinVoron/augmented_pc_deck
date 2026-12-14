@@ -1240,7 +1240,7 @@ pub fn dock_hold(state: State<'_, DockState>, held: bool) {
 
 /// Mouvement réduit demandé par le système : l'encoche ne fait plus glisser la fenêtre.
 #[tauri::command]
-pub fn dock_reduce_motion(reduced: bool) {
+pub fn reduce_motion(reduced: bool) {
     animate::set_reduced(reduced);
 }
 

@@ -72,8 +72,8 @@ export function getDockStatus(): Promise<DockStatus> {
  * Garde le panneau ouvert (`true`) pendant que l'encoche est glissée vers un autre
  * bord : la souris en sort sans le replier. `false` rend la main au suivi de la souris.
  */
-export function setDockReduceMotion(reduced: boolean): Promise<void> {
-  return call("dock_reduce_motion", { reduced });
+export function setReduceMotion(reduced: boolean): Promise<void> {
+  return call("reduce_motion", { reduced });
 }
 
 export function setDockHold(held: boolean): Promise<void> {
