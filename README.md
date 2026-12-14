@@ -20,8 +20,6 @@ Pensé d'abord pour Windows 10 et 11, il marche aussi sous Linux. Construit avec
 
 https://github.com/user-attachments/assets/8f9754f6-ed1e-474a-bdea-d6871b0caeca
 
-![Démonstration de 20 secondes, ralentie à 0,5×, sur un fond vidéo : pages, thèmes et encoche](docs/video/demo.gif)
-
 [Vidéo complète, à vitesse normale](docs/video/demo-readme.mp4) · [Vidéo en MP4](docs/video/demo.mp4) ·
 **[Présentation complète de l'application, en images](docs/presentation.md)**
 
