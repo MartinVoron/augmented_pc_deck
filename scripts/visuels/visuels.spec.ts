@@ -203,7 +203,25 @@ test.describe("vidéo", () => {
       recordVideo: { dir: "test-results/video", size: WINDOW },
     });
     const page = await context.newPage();
-    await installTauriMock(page, demoReplies(demoConfig()));
+    // Fond d'écran en vidéo (fichier fourni dans le dépôt), servi à la place du dégradé.
+    const config = demoConfig();
+    config.appearance = {
+      ...config.appearance,
+      custom: {
+        app: { opacity: 100 },
+        notch: { opacity: 100 },
+        notchPage: { opacity: 100 },
+        background: "fond-demo.webm",
+        backgroundOpacity: 55,
+      },
+    };
+    await page.route("**/fonds/fond-demo.webm", (route) =>
+      route.fulfill({ path: "scripts/visuels/fond-demo.webm", contentType: "video/webm" }),
+    );
+    await installTauriMock(page, {
+      ...demoReplies(config),
+      appearance_background_path: () => "/fonds/fond-demo.webm",
+    });
     const start = Date.now();
     const pause = (ms: number) => page.waitForTimeout(ms);
     const glide = async (name: RegExp) => {
