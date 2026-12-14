@@ -68,6 +68,11 @@ export function getDockStatus(): Promise<DockStatus> {
   return call("dock_status");
 }
 
+/** Transmet le mouvement réduit du système au Rust : l'encoche saute alors d'une place à l'autre. */
+export function setReduceMotion(reduced: boolean): Promise<void> {
+  return call("reduce_motion", { reduced });
+}
+
 /**
  * Garde le panneau ouvert (`true`) pendant que l'encoche est glissée vers un autre
  * bord : la souris en sort sans le replier. `false` rend la main au suivi de la souris.
