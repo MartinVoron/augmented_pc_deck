@@ -37,6 +37,7 @@ use crate::modules::settings::config::{DockEdge, WindowSettings};
 use crate::modules::settings::ConfigStore;
 use crate::window::MAIN;
 
+mod animate;
 mod drag;
 mod hover;
 mod placement;
@@ -484,6 +485,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     };
     let state = app.state::<DockState>();
     let next = settings.dock;
+    animate::cancel();
     let (previous, fresh) = {
         let mut inner = state.lock();
         // Fenêtre jamais affichée : au démarrage, ou recréée (voir `recreate_window`).
@@ -525,7 +527,9 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
             };
             let screen = screen_of(&window);
             let restore = restore.map(|r| keep_visible(&window, r, screen));
-            let position = leave_dock(&window, restore, screen);
+            animate::cancel();
+            let from = current_rect(&window);
+            let position = leave_dock(&window, restore, screen, from);
             state
                 .lock()
                 .drag
@@ -540,9 +544,13 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         SettingOrder::Dock { entering } => entering,
     };
 
+    let mut from_rect = None;
     let generation = if entering {
         let captured = capture(&window);
         let screen = screen_of(&window);
+        if !fresh && !crate::display::native_wayland() {
+            from_rect = current_rect(&window);
+        }
         enter_dock(&window);
         let mut inner = state.lock();
         // Au démarrage, la fenêtre peut déjà avoir la taille de l'encoche (ou une
@@ -581,7 +589,10 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     };
     attach_layer(&window, next);
     if let Some(rect) = target {
-        set_rect(&window, rect);
+        match from_rect {
+            Some(from) => animate::start(&window, from, rect, true, None),
+            None => set_rect(&window, rect),
+        }
     }
     pass_clicks(&window, CLICK_THROUGH);
     if let Some(generation) = generation {
@@ -767,6 +778,18 @@ fn screen_of<R: Runtime>(window: &WebviewWindow<R>) -> Option<(Rect, f64)> {
     Some((work, monitor.scale_factor()))
 }
 
+/// Rectangle actuel de la fenêtre, en pixels physiques.
+fn current_rect<R: Runtime>(window: &WebviewWindow<R>) -> Option<Rect> {
+    let position = window.outer_position().ok()?;
+    let size = window.outer_size().ok()?;
+    Some(Rect {
+        x: position.x,
+        y: position.y,
+        width: size.width,
+        height: size.height,
+    })
+}
+
 /// Prépare la fenêtre à devenir une encoche.
 fn enter_dock<R: Runtime>(window: &WebviewWindow<R>) {
     // Sous Linux (GTK), une fenêtre non redimensionnable garde sa taille : elle ne
@@ -825,33 +848,47 @@ fn leave_dock<R: Runtime>(
     window: &WebviewWindow<R>,
     restore: Option<Restore>,
     screen: Option<(Rect, f64)>,
+    from: Option<Rect>,
 ) -> Option<PhysicalPosition<i32>> {
     pass_clicks(window, false);
+    // Glissement depuis l'encoche jusqu'à la place d'avant l'ancrage. La taille
+    // minimale n'est reposée qu'à la fin, sinon l'encoche grandirait d'un coup.
+    let glide = match (&restore, from) {
+        (Some(restore), Some(from)) if !restore.maximized => Some(from),
+        _ => None,
+    };
+    let minimum = if glide.is_some() {
+        None
+    } else {
+        Some(LogicalSize::new(MIN_WINDOW.0, MIN_WINDOW.1))
+    };
     let steps: [(&str, tauri::Result<()>); 4] = [
         ("ombre", window.set_shadow(true)),
         ("barre des tâches", window.set_skip_taskbar(false)),
         ("redimensionnement", window.set_resizable(true)),
-        (
-            "taille minimale",
-            window.set_min_size(Some(LogicalSize::new(MIN_WINDOW.0, MIN_WINDOW.1))),
-        ),
+        ("taille minimale", window.set_min_size(minimum)),
     ];
     log_failures("détachement", steps);
     match (restore, screen) {
         (Some(restore), _) => {
-            let _ = window.set_size(restore.size);
-            // Sous Wayland, la fenêtre reste une encoche (layer shell) : sa taille
-            // demandée au bureau est celle de l'encoche, qu'il faut remplacer.
-            resize_layer(
-                window,
-                Rect {
-                    x: restore.position.x,
-                    y: restore.position.y,
-                    width: restore.size.width,
-                    height: restore.size.height,
-                },
-            );
-            let _ = window.set_position(restore.position);
+            let rect = Rect {
+                x: restore.position.x,
+                y: restore.position.y,
+                width: restore.size.width,
+                height: restore.size.height,
+            };
+            match glide {
+                Some(from) if !crate::display::native_wayland() => {
+                    animate::start(window, from, rect, false, Some(MIN_WINDOW));
+                }
+                _ => {
+                    let _ = window.set_size(restore.size);
+                    // Sous Wayland, la fenêtre reste une encoche (layer shell) : sa taille
+                    // demandée au bureau est celle de l'encoche, qu'il faut remplacer.
+                    resize_layer(window, rect);
+                    let _ = window.set_position(restore.position);
+                }
+            }
             if restore.maximized {
                 let _ = window.maximize();
             }
