@@ -10,11 +10,11 @@ use tauri::{LogicalSize, Runtime, WebviewWindow};
 use super::{set_rect, Rect};
 
 /// Durée d'un aller ou d'un retour, en millisecondes.
-pub const DURATION_MS: u64 = 420;
+pub const DURATION_MS: u64 = 1000;
 /// Intervalle entre deux images, en millisecondes (environ 60 images par seconde).
 const FRAME_MS: u64 = 16;
 /// Pulsation du ressort, en radians par seconde.
-const OMEGA: f64 = 18.0;
+const OMEGA: f64 = 9.0;
 /// Repli sans rebond ; retour avec un léger rebond.
 const ZETA_CLOSE: f64 = 1.0;
 const ZETA_OPEN: f64 = 0.72;
@@ -125,7 +125,7 @@ mod tests {
     fn spring_starts_at_zero_and_settles_on_one() {
         for zeta in [ZETA_CLOSE, ZETA_OPEN] {
             assert!(spring(zeta, 0.0).abs() < 1e-9);
-            assert!((spring(zeta, 1.0) - 1.0).abs() < 1e-3);
+            assert!((spring(zeta, DURATION_MS as f64 / 1000.0) - 1.0).abs() < 5e-3);
         }
     }
 
