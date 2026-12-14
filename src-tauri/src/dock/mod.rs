@@ -485,7 +485,6 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     };
     let state = app.state::<DockState>();
     let next = settings.dock;
-    animate::cancel();
     let (previous, fresh) = {
         let mut inner = state.lock();
         // Fenêtre jamais affichée : au démarrage, ou recréée (voir `recreate_window`).
@@ -591,7 +590,10 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     if let Some(rect) = target {
         match from_rect {
             Some(from) => animate::start(&window, from, rect, true, None),
-            None => set_rect(&window, rect),
+            None => {
+                animate::cancel();
+                set_rect(&window, rect);
+            }
         }
     }
     pass_clicks(&window, CLICK_THROUGH);
@@ -1234,6 +1236,12 @@ fn mouse_button_down() -> bool {
 #[tauri::command]
 pub fn dock_hold(state: State<'_, DockState>, held: bool) {
     state.lock().held = held;
+}
+
+/// Mouvement réduit demandé par le système : l'encoche ne fait plus glisser la fenêtre.
+#[tauri::command]
+pub fn dock_reduce_motion(reduced: bool) {
+    animate::set_reduced(reduced);
 }
 
 /// État actuel de l'ancrage.

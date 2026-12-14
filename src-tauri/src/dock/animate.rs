@@ -1,7 +1,7 @@
 //! Animation de la fenêtre entre sa place normale et l'encoche : un ressort
 //! calculé d'avance, appliqué image par image dans un fil à part.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -21,6 +21,13 @@ const ZETA_OPEN: f64 = 0.72;
 
 /// Numéro de la dernière animation lancée : une animation plus récente arrête l'ancienne.
 static CURRENT: AtomicU64 = AtomicU64::new(0);
+/// Mouvement réduit demandé par le système (réglé par l'interface, voir `set_reduced`).
+static REDUCED: AtomicBool = AtomicBool::new(false);
+
+/// Indique si l'interface demande un mouvement réduit : la fenêtre saute alors d'une place à l'autre.
+pub fn set_reduced(reduced: bool) {
+    REDUCED.store(reduced, Ordering::SeqCst);
+}
 
 /// Réponse indicielle d'un ressort amorti, de 0 à 1 au bout de `t` secondes.
 fn spring(zeta: f64, t: f64) -> f64 {
@@ -74,6 +81,13 @@ pub fn start<R: Runtime>(
     min_size: Option<(f64, f64)>,
 ) {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
+    if REDUCED.load(Ordering::SeqCst) {
+        set_rect(window, to);
+        if let Some((width, height)) = min_size {
+            let _ = window.set_min_size(Some(LogicalSize::new(width, height)));
+        }
+        return;
+    }
     let window = window.clone();
     let images = frames(from, to, opening);
     thread::spawn(move || {
