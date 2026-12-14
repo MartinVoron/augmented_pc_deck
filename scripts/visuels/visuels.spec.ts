@@ -216,6 +216,9 @@ test.describe("vidéo", () => {
         backgroundOpacity: 55,
       },
     };
+    // Fichier généré ainsi (ffmpeg 6.1, à refaire si le fond doit changer) :
+    // ffmpeg -f lavfi -i "gradients=s=1100x700:d=8:r=25:c0=0x1d4ed8:c1=0x9333ea:c2=0xf97316:c3=0x0ea5e9:speed=0.02:nb_colors=4"
+    //   -c:v libvpx-vp9 -b:v 0 -crf 28 -deadline good -cpu-used 4 -pix_fmt yuv420p -an scripts/visuels/fond-demo.webm
     await page.route("**/fonds/fond-demo.webm", (route) =>
       route.fulfill({ path: "scripts/visuels/fond-demo.webm", contentType: "video/webm" }),
     );

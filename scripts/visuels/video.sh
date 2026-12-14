@@ -17,6 +17,6 @@ ffmpeg -v error -y -ss "$debut" -i test-results/video.webm \
   -vf "setpts=$facteur*PTS,fps=30" -an -c:v libx264 -pix_fmt yuv420p -crf 23 \
   -movflags +faststart docs/video/demo.mp4
 ffmpeg -v error -y -i docs/video/demo.mp4 \
-  -vf "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" \
+  -vf "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" \
   -loop 0 docs/video/demo.gif
 ffprobe -v error -show_entries format=duration -of csv=p=0 docs/video/demo.mp4
