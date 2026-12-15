@@ -31,7 +31,7 @@ jobs:
     outputs:
       code: ${{ steps.tri.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ !inputs.ref }}
         with:
           fetch-depth: 0
@@ -112,7 +112,7 @@ jobs:
         if: env.CODE == 'true'
         run: git config --global core.autocrlf false
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.CODE == 'true'
         with:
           # Vide hors appel par « Version » : le commit de l'événement, comme d'habitude.
@@ -128,7 +128,7 @@ jobs:
 
       - name: Installer Node
         if: env.CODE == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
@@ -173,7 +173,7 @@ jobs:
 
       - name: Garder le rapport Playwright en cas d'échec
         if: failure() && runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rapport-playwright
           path: playwright-report/
@@ -191,7 +191,7 @@ jobs:
 
       - name: Garder les installateurs (onglet Summary de la vérification)
         if: env.CODE == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artefact }}
           path: ${{ matrix.paquets }}
