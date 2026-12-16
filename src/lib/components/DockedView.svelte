@@ -418,7 +418,7 @@
     </div>
     {#if appVisible && app}
       <!-- L'application est la surface : elle se réduit avec la fenêtre puis s'efface sous la page. -->
-      <div class="app-surface" out:fade={{ duration: 250 }}>
+      <div class="app-surface" data-round={gliding ? edge : undefined} out:fade={{ duration: 250 }}>
         {@render app()}
       </div>
     {/if}
@@ -452,21 +452,21 @@
     clip-path: inset(0 round 0);
   }
 
-  /* Fermeture : vers 0,5 s, l'application prend l'arrondi de la page de l'encoche (coins côté intérieur). */
-  .dock[data-gliding] > .island > .app-surface {
+  /* Fermeture : vers 0,5 s, l'application prend l'arrondi de la page de l'encoche (coins côté intérieur), gardé jusqu'à la fin du fondu. */
+  .app-surface[data-round] {
     --round: 28px; /* CORNER_OPEN_RADIUS (island.ts) */
     transition: clip-path 350ms ease-in-out 500ms;
   }
-  .dock[data-gliding][data-edge="left"] > .island > .app-surface {
+  .app-surface[data-round="left"] {
     clip-path: inset(0 round 0 var(--round) var(--round) 0);
   }
-  .dock[data-gliding][data-edge="right"] > .island > .app-surface {
+  .app-surface[data-round="right"] {
     clip-path: inset(0 round var(--round) 0 0 var(--round));
   }
-  .dock[data-gliding][data-edge="top"] > .island > .app-surface {
+  .app-surface[data-round="top"] {
     clip-path: inset(0 round 0 0 var(--round) var(--round));
   }
-  .dock[data-gliding][data-edge="bottom"] > .island > .app-surface {
+  .app-surface[data-round="bottom"] {
     clip-path: inset(0 round var(--round) var(--round) 0 0);
   }
 
