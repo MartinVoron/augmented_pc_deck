@@ -96,7 +96,7 @@ const STARTUP_GRACE: Duration = Duration::from_secs(2);
 /// Temps pendant lequel les déplacements faits par l'ancrage lui-même sont ignorés.
 const SELF_MOVE_MS: u64 = 800;
 /// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
-const FOLD_MS: u64 = 1200;
+const FOLD_MS: u64 = 1000;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -611,7 +611,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 let page = page.unwrap_or(rect);
                 emit(app, page_status);
                 gliding = true;
-                let moving = animate::start(&window, from, page, false, None);
+                let moving = animate::start(&window, from, page, false, animate::CLOSE_MS, None);
                 let app = app.clone();
                 let gen = generation;
                 thread::spawn(move || {
@@ -932,7 +932,14 @@ fn leave_dock<R: Runtime>(
             };
             match glide {
                 Some(from) if !crate::display::native_wayland() => {
-                    moving = animate::start(window, from, rect, false, Some(MIN_WINDOW));
+                    moving = animate::start(
+                        window,
+                        from,
+                        rect,
+                        false,
+                        animate::DURATION_MS,
+                        Some(MIN_WINDOW),
+                    );
                 }
                 _ => {
                     let _ = window.set_size(restore.size);

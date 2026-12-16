@@ -299,6 +299,7 @@
   data-preview={preview ? true : undefined}
   data-edge={edge}
   data-expanded={expanded || undefined}
+  data-gliding={gliding || undefined}
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
   style:--band="{PANEL_BAR}px"
@@ -417,6 +418,26 @@
   }
 
   /* Aperçu : l'encoche se dessine dans son cadre, pas sur toute la fenêtre. */
+  /* Fermeture : la page apparaît en fondu, sans image noire le temps que son contenu se dessine. */
+  .dock[data-gliding] .island {
+    animation: glide-in 180ms ease-out;
+  }
+
+  @keyframes glide-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock[data-gliding] .island {
+      animation: none;
+    }
+  }
+
   .dock[data-preview] {
     position: absolute;
   }

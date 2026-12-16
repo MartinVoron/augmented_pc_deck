@@ -9,12 +9,15 @@ use tauri::{LogicalSize, Runtime, WebviewWindow};
 
 use super::{set_rect, Rect};
 
-/// Durée d'un aller ou d'un retour, en millisecondes.
-pub const DURATION_MS: u64 = 2200;
+/// Durée de l'ouverture (de l'encoche à l'application), en millisecondes.
+pub const DURATION_MS: u64 = 1700;
+/// Durée du glissement de la fermeture : la fin du ressort ne se voit plus, on la coupe
+/// pour que la page ne reste pas collée au bord avant de se replier.
+pub const CLOSE_MS: u64 = 1300;
 /// Intervalle entre deux images, en millisecondes (environ 60 images par seconde).
 const FRAME_MS: u64 = 16;
 /// Pulsation du ressort, en radians par seconde.
-const OMEGA: f64 = 5.5;
+const OMEGA: f64 = 7.1;
 /// Repli sans rebond ; retour avec un léger rebond.
 const ZETA_CLOSE: f64 = 1.0;
 const ZETA_OPEN: f64 = 0.72;
@@ -45,9 +48,9 @@ fn lerp(from: f64, to: f64, p: f64) -> f64 {
 }
 
 /// Rectangles intermédiaires de `from` à `to` ; le dernier est exactement `to`.
-pub fn frames(from: Rect, to: Rect, opening: bool) -> Vec<Rect> {
+pub fn frames(from: Rect, to: Rect, opening: bool, duration_ms: u64) -> Vec<Rect> {
     let zeta = if opening { ZETA_OPEN } else { ZETA_CLOSE };
-    let steps = DURATION_MS / FRAME_MS;
+    let steps = duration_ms / FRAME_MS;
     (1..=steps)
         .map(|i| {
             if i == steps {
@@ -81,6 +84,7 @@ pub fn start<R: Runtime>(
     from: Rect,
     to: Rect,
     opening: bool,
+    duration_ms: u64,
     min_size: Option<(f64, f64)>,
 ) -> Option<JoinHandle<bool>> {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
@@ -92,7 +96,7 @@ pub fn start<R: Runtime>(
         return None;
     }
     let window = window.clone();
-    let images = frames(from, to, opening);
+    let images = frames(from, to, opening, duration_ms);
     Some(thread::spawn(move || {
         let mut finished = true;
         for rect in images {
@@ -147,15 +151,15 @@ mod tests {
 
     #[test]
     fn frames_go_from_window_to_notch_and_end_exactly_on_the_target() {
-        let images = frames(WINDOW, NOTCH, false);
-        assert_eq!(images.len() as u64, DURATION_MS / FRAME_MS);
+        let images = frames(WINDOW, NOTCH, false, CLOSE_MS);
+        assert_eq!(images.len() as u64, CLOSE_MS / FRAME_MS);
         assert_eq!(images.last(), Some(&NOTCH));
         assert!(images[0].width < WINDOW.width && images[0].width > NOTCH.width);
     }
 
     #[test]
     fn frames_never_collapse_to_an_empty_size() {
-        let images = frames(NOTCH, WINDOW, true);
+        let images = frames(NOTCH, WINDOW, true, DURATION_MS);
         assert!(images.iter().all(|r| r.width >= 1 && r.height >= 1));
     }
 }
