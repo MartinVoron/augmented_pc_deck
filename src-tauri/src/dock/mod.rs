@@ -96,9 +96,9 @@ const STARTUP_GRACE: Duration = Duration::from_secs(2);
 /// Temps pendant lequel les déplacements faits par l'ancrage lui-même sont ignorés.
 const SELF_MOVE_MS: u64 = 800;
 /// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
-const FOLD_MS: u64 = 1000;
+const FOLD_MS: u64 = 900;
 /// Fermeture : durée du fondu entre l'application et la page de l'encoche.
-const SWAP_MS: u64 = 300;
+const SWAP_MS: u64 = 250;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {

@@ -17,7 +17,7 @@ test("la page de l'encoche montre son rendu, ouvert ou replié, sur le bord choi
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Page notch" }).click();
+  await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
 
   const preview = page.getByTestId("notch-preview");
   // Bord habituel : le dernier bord d'ancrage (à gauche dans la configuration de départ).
@@ -86,7 +86,7 @@ test("l'aperçu des paramètres suit la taille du panneau", async ({ page }) => 
 
 test("le trait de progression suit le bord choisi dans l'aperçu", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Page notch" }).click();
+  await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
   const island = page.getByTestId("notch-preview").locator(".island");
   await expect(island.locator("svg.progress")).toBeVisible();
 
@@ -111,4 +111,15 @@ test("le trait de progression suit le bord choisi dans l'aperçu", async ({ page
     });
     expect(boxes.svg).toEqual(boxes.body);
   }
+});
+
+test("la page de l'encoche affiche seulement ses tuiles, comme une page normale", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Page notch" }).click();
+
+  await expect(page.getByRole("region", { name: "Horloge" })).toBeVisible();
+  // Pas d'aperçu de l'encoche autour des tuiles.
+  await expect(page.getByTestId("notch-preview")).toHaveCount(0);
 });
