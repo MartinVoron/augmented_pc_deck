@@ -38,8 +38,7 @@ test.describe("Fermeture vers l'encoche", () => {
     // Vers 0,5 s, l'application prend l'arrondi de la page de l'encoche (bord gauche : coins de droite).
     await expect
       .poll(
-        async () =>
-          page.locator(".app-surface").evaluate((el) => getComputedStyle(el).clipPath),
+        async () => page.locator(".app-surface").evaluate((el) => getComputedStyle(el).clipPath),
         { timeout: 3000 },
       )
       .toContain("28px");
