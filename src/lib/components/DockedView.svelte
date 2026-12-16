@@ -399,6 +399,20 @@
     position: absolute;
   }
 
+  /* Le panneau ouvert touche le bord de l'écran (sans marge au-dessus ni en dessous). */
+  .dock[data-edge^="top"] {
+    align-items: flex-start;
+  }
+  .dock[data-edge^="bottom"] {
+    align-items: flex-end;
+  }
+  .dock[data-edge="left"] {
+    justify-content: flex-start;
+  }
+  .dock[data-edge="right"] {
+    justify-content: flex-end;
+  }
+
   .dock:is([data-edge="top"], [data-edge="top-left"], [data-edge="top-right"]) {
     align-items: flex-start;
   }
