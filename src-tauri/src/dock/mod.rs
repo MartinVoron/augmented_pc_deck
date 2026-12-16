@@ -407,6 +407,9 @@ struct Inner {
     held: bool,
     /// Panneau ouvert au clavier (raccourci global) : la souris ne le replie pas.
     pinned: bool,
+    /// Fermeture en cours : l'application glisse jusqu'à la page de l'encoche. Le suivi
+    /// de la souris ne replie rien tant que ce glissement dure.
+    gliding: bool,
     /// Premier réglage appliqué (démarrage de l'application).
     started: Option<Instant>,
     /// Le bureau a refusé de placer l'encoche (voir [`Placement`]).
@@ -522,6 +525,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 inner.edge = DockEdge::None;
                 inner.expanded = false;
                 inner.pinned = false;
+                inner.gliding = false;
                 inner.generation += 1;
                 inner.restore.take()
             };
@@ -584,6 +588,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         inner.edge = next;
         inner.expanded = false;
         inner.pinned = false;
+        inner.gliding = false;
         inner.refused = false;
         (inner.target(CLICK_THROUGH), inner.status())
     };
@@ -597,6 +602,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 let (page, page_status) = {
                     let mut inner = state.lock();
                     inner.expanded = true;
+                    inner.gliding = true;
                     (inner.target(CLICK_THROUGH), inner.status())
                 };
                 let page = page.unwrap_or(rect);
@@ -610,6 +616,12 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                         Some(handle) => handle.join().unwrap_or(false),
                         None => true,
                     };
+                    if let Some(gen) = gen {
+                        let mut inner = app.state::<DockState>().inner().lock();
+                        if inner.generation == gen {
+                            inner.gliding = false;
+                        }
+                    }
                     if let (true, Some(gen)) = (finished, gen) {
                         // Le glissement peut s'arrêter à quelques pixels du bord : on cale la
                         // fenêtre sur la page avant de la replier.
@@ -1058,7 +1070,10 @@ fn shrink<R: Runtime>(app: &AppHandle<R>, generation: u64) {
     };
     if let (Some(window), Some(rect)) = (app.get_webview_window(MAIN), target) {
         set_rect(&window, rect);
-        log::info!("DEBUG_FERMETURE repli : encoche visée {rect:?}, fenêtre {:?}", current_rect(&window));
+        log::info!(
+            "DEBUG_FERMETURE repli : encoche visée {rect:?}, fenêtre {:?}",
+            current_rect(&window)
+        );
     }
 }
 
@@ -1074,6 +1089,15 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                 let Some(window) = app.get_webview_window(MAIN) else {
                     return;
                 };
+                {
+                    let inner = app.state::<DockState>().inner().lock();
+                    if inner.generation != generation {
+                        return;
+                    }
+                    if inner.gliding {
+                        continue;
+                    }
+                }
                 let actual = window_rect(&window);
                 let (zone, pointer_inside, held, target, expanded, pinned) = {
                     let inner = app.state::<DockState>().inner().lock();
