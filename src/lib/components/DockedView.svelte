@@ -541,6 +541,15 @@
     filter: drop-shadow(0 10px 15px rgb(0 0 0 / 45%));
   }
 
+  /* Pas d'ombre portée ni de flou pendant que l'application est la surface : trop lourd à chaque image. */
+  .dock[data-app] > .island {
+    filter: none;
+    transition: none;
+  }
+  .dock[data-app] > .island .app-surface :global(*) {
+    backdrop-filter: none !important;
+  }
+
   /*
     L'encoche, bouton qui ouvre l'application : toujours à la taille de l'encoche
     repliée, centrée contre le bord. Aucune animation : ni ressort, ni enfoncement,
