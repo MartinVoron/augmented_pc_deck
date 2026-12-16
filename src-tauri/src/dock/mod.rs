@@ -95,6 +95,8 @@ const DRAG_WINDOW_MARGIN: u32 = 24;
 const STARTUP_GRACE: Duration = Duration::from_secs(2);
 /// Temps pendant lequel les déplacements faits par l'ancrage lui-même sont ignorés.
 const SELF_MOVE_MS: u64 = 800;
+/// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
+const FOLD_MS: u64 = 1200;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -586,17 +588,34 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         (inner.target(CLICK_THROUGH), inner.status())
     };
     attach_layer(&window, next);
-    // Fermeture : le même glissement que l'ouverture, joué à l'envers (même ressort,
-    // même durée) : la fenêtre rétrécit de l'application vers l'encoche.
+    // Fermeture : l'application glisse jusqu'à la taille de la page de l'encoche
+    // ouverte, puis cette page se replie en encoche seule.
     let mut gliding = false;
     if let Some(rect) = target {
         match slide {
             Some(from) => {
-                emit(app, status);
-                gliding = animate::start(&window, from, rect, false, None).is_some();
-                if !gliding {
-                    set_rect(&window, rect);
-                }
+                let (page, page_status) = {
+                    let mut inner = state.lock();
+                    inner.expanded = true;
+                    (inner.target(CLICK_THROUGH), inner.status())
+                };
+                let page = page.unwrap_or(rect);
+                emit(app, page_status);
+                gliding = true;
+                let moving = animate::start(&window, from, page, false, None);
+                let app = app.clone();
+                let gen = generation;
+                thread::spawn(move || {
+                    let finished = match moving {
+                        Some(handle) => handle.join().unwrap_or(false),
+                        None => true,
+                    };
+                    if let (true, Some(gen)) = (finished, gen) {
+                        set_expanded(&app, gen, false);
+                        thread::sleep(Duration::from_millis(FOLD_MS));
+                        shrink(&app, gen);
+                    }
+                });
             }
             None => {
                 animate::cancel();

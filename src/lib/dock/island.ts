@@ -16,7 +16,7 @@ export interface Size {
 
 /** Ressorts de l'animation : l'ouverture rebondit un peu, la fermeture non. */
 export const OPEN_SPRING = { stiffness: 0.12, damping: 0.45 };
-export const CLOSE_SPRING = { stiffness: 0.35, damping: 0.95 };
+export const CLOSE_SPRING = { stiffness: 0.12, damping: 0.95 };
 
 function isVertical(edge: DockEdge): boolean {
   return edge === "left" || edge === "right";
