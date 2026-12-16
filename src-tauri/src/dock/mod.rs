@@ -95,6 +95,10 @@ const DRAG_WINDOW_MARGIN: u32 = 24;
 const STARTUP_GRACE: Duration = Duration::from_secs(2);
 /// Temps pendant lequel les déplacements faits par l'ancrage lui-même sont ignorés.
 const SELF_MOVE_MS: u64 = 800;
+/// Fermeture : durée pendant laquelle la page de l'encoche reste ouverte, puis
+/// durée de son repli avant que la fenêtre ne soit ramenée à l'encoche.
+const PAGE_MS: u64 = 250;
+const FOLD_MS: u64 = 500;
 
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -587,15 +591,32 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         (inner.target(CLICK_THROUGH), inner.status())
     };
     attach_layer(&window, next);
-    // Fermeture : l'encoche prend tout de suite la place de l'application, et la
-    // fenêtre rétrécit jusqu'à elle, à la vitesse de l'ouverture (sans rebond).
+    // Fermeture : l'application devient la page de l'encoche ouverte, puis cette page
+    // se replie en encoche seule, comme à la fermeture normale de la page.
+    let mut page_shown = false;
     if let Some(rect) = target {
         match slide {
-            Some(from) => {
-                animate::start(&window, from, rect, false, None);
-                state.lock().ignore_moves_until = Some(
-                    Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS),
-                );
+            Some(_) => {
+                let (page, page_status) = {
+                    let mut inner = state.lock();
+                    inner.expanded = true;
+                    (inner.target(CLICK_THROUGH), inner.status())
+                };
+                if let Some(page) = page {
+                    set_rect(&window, page);
+                }
+                emit(app, page_status);
+                page_shown = true;
+                let app = app.clone();
+                let gen = generation;
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(PAGE_MS));
+                    if let Some(gen) = gen {
+                        set_expanded(&app, gen, false);
+                        thread::sleep(Duration::from_millis(FOLD_MS));
+                        shrink(&app, gen);
+                    }
+                });
             }
             None => {
                 animate::cancel();
@@ -608,7 +629,9 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         watch(app.clone(), generation);
     }
     log::info!("fenêtre ancrée au bord {next:?} de l'écran");
-    emit(app, status);
+    if !page_shown {
+        emit(app, status);
+    }
     true
 }
 
