@@ -322,7 +322,7 @@
     data-folded-width={folded.width}
     data-folded-height={folded.height}
   >
-    {#if activity?.kind === "music"}
+    {#if activity?.kind === "music" && !appVisible}
       <NotchProgress trace={notchTrace(edge, size.current)} {edge} track={activity.track} />
     {/if}
     <div
@@ -449,6 +449,11 @@
     overflow: hidden;
     isolation: isolate;
     background: var(--app-bg);
+  }
+
+  /* Tant que l'application est la surface, la forme, la page et l'encoche restent cachées dessous. */
+  .dock[data-app] > .island > .body {
+    visibility: hidden;
   }
 
   .dock[data-app] > .island > .body > .shape path {

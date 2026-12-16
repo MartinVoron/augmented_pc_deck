@@ -16,6 +16,9 @@ test.describe("Fermeture vers l'encoche", () => {
     await expect(page.locator(".app-surface")).toBeVisible();
     await expect(page.getByRole("region", { name: "Horloge" }).first()).toBeVisible();
     expect((await island.boundingBox())?.width).toBe(1200);
+    // Ni le trait de la musique ni le fond de la page de l'encoche ne restent sous l'application.
+    await expect(page.locator(".dock svg.progress")).toHaveCount(0);
+    await expect(page.locator(".dock > .island > .body")).toBeHidden();
 
     // Début du glissement : même surface, l'application reste, le bord est connu.
     await emitTauriEvent(page, "dock-state", {
