@@ -976,7 +976,41 @@ fn set_rect<R: Runtime>(window: &WebviewWindow<R>, rect: Rect) {
     if let Err(e) = window.set_size(PhysicalSize::new(rect.width, rect.height)) {
         log::warn!("impossible de redimensionner la fenêtre ancrée : {e}");
     }
+    #[cfg(windows)]
+    if let Some((dx, dy)) = visible_frame_offset(window) {
+        // Windows garde une bordure invisible : on décale la fenêtre pour que son cadre
+        // visible tombe exactement sur la place demandée, collée au bord.
+        if let Err(e) = window.set_position(PhysicalPosition::new(rect.x - dx, rect.y - dy)) {
+            log::warn!("impossible de caler la fenêtre ancrée sur le bord : {e}");
+        }
+    }
     resize_layer(window, rect);
+}
+
+/// Décalage entre le cadre visible (DWM) et le rectangle de la fenêtre, sous Windows.
+#[cfg(windows)]
+fn visible_frame_offset<R: Runtime>(window: &WebviewWindow<R>) -> Option<(i32, i32)> {
+    use std::ffi::c_void;
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
+
+    let raw = window.hwnd().ok()?.0 as isize;
+    let hwnd = HWND(raw as *mut c_void);
+    let mut frame = RECT::default();
+    let size = std::mem::size_of::<RECT>() as u32;
+    unsafe {
+        DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            &mut frame as *mut RECT as *mut c_void,
+            size,
+        )
+    }
+    .ok()?;
+    let mut outer = RECT::default();
+    unsafe { GetWindowRect(hwnd, &mut outer) }.ok()?;
+    Some((frame.left - outer.left, frame.top - outer.top))
 }
 
 /// Sous Wayland avec le layer shell, la taille passe aussi par `layer::resize`.
