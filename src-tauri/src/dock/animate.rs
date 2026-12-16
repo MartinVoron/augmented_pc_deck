@@ -10,11 +10,11 @@ use tauri::{LogicalSize, Runtime, WebviewWindow};
 use super::{set_rect, Rect};
 
 /// Durée d'un aller ou d'un retour, en millisecondes.
-pub const DURATION_MS: u64 = 1400;
+pub const DURATION_MS: u64 = 2200;
 /// Intervalle entre deux images, en millisecondes (environ 60 images par seconde).
 const FRAME_MS: u64 = 16;
 /// Pulsation du ressort, en radians par seconde.
-const OMEGA: f64 = 8.0;
+const OMEGA: f64 = 5.5;
 /// Repli sans rebond ; retour avec un léger rebond.
 const ZETA_CLOSE: f64 = 1.0;
 const ZETA_OPEN: f64 = 0.72;
