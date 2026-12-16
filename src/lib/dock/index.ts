@@ -42,6 +42,8 @@ export interface DockStatus {
    * est revenue en fenêtre normale.
    */
   refused?: boolean;
+  /** Fermeture en cours : l'application glisse jusqu'à la page de l'encoche. */
+  gliding?: boolean;
 }
 
 /** Événement envoyé par le Rust quand l'ancrage change. */

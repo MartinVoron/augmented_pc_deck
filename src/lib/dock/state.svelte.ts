@@ -4,7 +4,12 @@ import { settings } from "../modules/settings/state.svelte";
 import { DOCK_EDGE_LABELS, DOCK_EVENT, getDockStatus, type DockStatus } from ".";
 
 /** État de l'ancrage, tenu à jour par les événements du Rust. */
-export const dock = $state<DockStatus>({ edge: "none", expanded: false, refused: false });
+export const dock = $state<DockStatus>({
+  edge: "none",
+  expanded: false,
+  refused: false,
+  gliding: false,
+});
 
 /** État de l'ancrage lu au moins une fois (voir `dockKnown`). */
 let known = $state(false);
@@ -25,6 +30,7 @@ function update(status: DockStatus) {
   dock.edge = status.edge;
   dock.expanded = status.expanded === true;
   dock.refused = status.refused === true;
+  dock.gliding = status.gliding === true;
   // Le Rust a ancré la fenêtre lui-même (lâchée contre un bord) et l'a enregistré :
   // la copie de l'interface suit, pour que la section `window` reste à jour.
   if (!settings.config) return;

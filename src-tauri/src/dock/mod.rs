@@ -315,6 +315,8 @@ pub struct DockStatus {
     /// Le bureau a refusé de placer l'encoche contre le bord : la fenêtre est
     /// revenue en fenêtre normale.
     pub refused: bool,
+    /// Fermeture en cours : l'application glisse jusqu'à la page de l'encoche.
+    pub gliding: bool,
 }
 
 /// Taille et position de la fenêtre normale, pour y revenir en la détachant.
@@ -427,6 +429,7 @@ impl Inner {
             edge: self.edge,
             expanded: self.expanded,
             refused: self.refused,
+            gliding: self.gliding,
         }
     }
 
@@ -1640,10 +1643,11 @@ mod tests {
             edge: DockEdge::Bottom,
             expanded: true,
             refused: false,
+            gliding: false,
         };
         assert_eq!(
             serde_json::to_string(&status).unwrap(),
-            r#"{"edge":"bottom","expanded":true,"refused":false}"#
+            r#"{"edge":"bottom","expanded":true,"refused":false,"gliding":false}"#
         );
     }
 

@@ -184,12 +184,15 @@
   }
 
   let folded = $derived(foldedSize(edge, notchLength));
+  // Fermeture : la fenêtre glisse encore, la page garde sa taille et la suit sans ressort
+  // (sinon un fond noir de la taille de la fenêtre déborde autour de la page).
+  let gliding = $derived(!preview && dock.gliding);
   let target = $derived(
     expanded
       ? openSize(
           edge,
           // L'aperçu a la taille que la fenêtre ancrée aurait.
-          preview
+          preview || gliding
             ? windowForPanel(edge, layout)
             : {
                 width: innerWidth.current ?? layout.width,
@@ -209,8 +212,12 @@
     const start = performance.now();
     const id = setInterval(() => {
       const r = document.querySelector(".dock .island")?.getBoundingClientRect();
-      const box = r ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}` : "aucun";
-      info(`DEBUG_FERMETURE_UI ouvert=${open} t=${Math.round(performance.now() - start)} fenetre=${window.innerWidth}x${window.innerHeight} panneau=${box}`).catch(() => {});
+      const box = r
+        ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`
+        : "aucun";
+      info(
+        `DEBUG_FERMETURE_UI ouvert=${open} t=${Math.round(performance.now() - start)} fenetre=${window.innerWidth}x${window.innerHeight} panneau=${box}`,
+      ).catch(() => {});
       if (performance.now() - start > 4000) clearInterval(id);
     }, 100);
     return () => clearInterval(id);
@@ -220,7 +227,7 @@
     const spring = expanded ? OPEN_SPRING : CLOSE_SPRING;
     size.stiffness = spring.stiffness;
     size.damping = spring.damping;
-    void size.set(target, { instant: prefersReducedMotion.current });
+    void size.set(target, { instant: prefersReducedMotion.current || gliding });
   });
 
   // Changer de bord ne s'anime pas : l'encoche apparaît directement à sa place,
