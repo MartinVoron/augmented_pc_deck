@@ -97,6 +97,8 @@ const STARTUP_GRACE: Duration = Duration::from_secs(2);
 const SELF_MOVE_MS: u64 = 800;
 /// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
 const FOLD_MS: u64 = 1000;
+/// Fermeture : durée du fondu entre l'application et la page de l'encoche.
+const SWAP_MS: u64 = 300;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -634,6 +636,10 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                             set_rect(&window, page);
                             log::info!("DEBUG_FERMETURE glissement fini : page visée {page:?}, fenêtre {:?}", current_rect(&window));
                         }
+                        // L'application s'efface sous la page (même surface côté interface),
+                        // puis la page se replie en encoche.
+                        set_expanded(&app, gen, true);
+                        thread::sleep(Duration::from_millis(SWAP_MS));
                         set_expanded(&app, gen, false);
                         thread::sleep(Duration::from_millis(FOLD_MS));
                         shrink(&app, gen);

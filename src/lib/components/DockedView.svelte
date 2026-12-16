@@ -39,8 +39,9 @@
     Pause,
     Play,
   } from "@lucide/svelte";
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { prefersReducedMotion, Spring } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
   import {
     collapseDock,
@@ -73,11 +74,10 @@
     windowForPanel,
   } from "../dock/island";
   import { PANEL_BAR, panelLayout } from "../dock/panel";
-  import { dock } from "../dock/state.svelte";
+  import { dock, dockKnown } from "../dock/state.svelte";
   import { buttonStyle, inkVars, sanitizeAppearance } from "../appearance";
   import { notchPage, sanitizePages } from "../grid/layout";
   import { notchBand, notchShape } from "../grid/sizes";
-  import { info } from "@tauri-apps/plugin-log";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
@@ -86,8 +86,23 @@
   import NotchProgress from "./NotchProgress.svelte";
 
   /** Aperçu dans la fenêtre normale : bord et état imposés, sans le Rust. */
-  let { preview }: { preview?: { edge: RailEdge; expanded: boolean } } = $props();
-  let edge = $derived(preview?.edge ?? dock.edge);
+  let { preview, app }: { preview?: { edge: RailEdge; expanded: boolean }; app?: Snippet } =
+    $props();
+  /** Fenêtre ancrée sur un bord (hors aperçu). */
+  let docked = $derived(!preview && dock.edge !== "none");
+  /** Fenêtre normale : cette surface est l'application, sans forme d'encoche. */
+  let inApp = $derived(!preview && !!app && dockKnown() && dock.edge === "none");
+  /** État de l'ancrage pas encore reçu du Rust : rien à montrer (ni application, ni encoche). */
+  let pending = $derived(!preview && !!app && !dockKnown());
+  /**
+   * Fermeture : la fenêtre glisse encore vers la page de l'encoche. L'application reste la
+   * surface, réduite avec la fenêtre ; elle s'efface quand la page apparaît.
+   */
+  let gliding = $derived(!preview && dock.gliding);
+  /** L'application occupe la surface (fenêtre normale ou fermeture en cours). */
+  let appVisible = $derived(!!app && (inApp || gliding));
+  // Pas de bord (fenêtre normale) : l'encoche garde le dernier bord, à gauche par défaut.
+  let edge = $derived(preview?.edge ?? (dock.edge === "none" ? "left" : dock.edge));
   let expanded = $derived(preview ? preview.expanded : dock.expanded);
 
   /** Seule la page de l'encoche s'affiche au survol. */
@@ -115,13 +130,16 @@
 
   // Le Rust donne cette taille à la fenêtre quand le panneau s'ouvre.
   $effect(() => {
-    if (preview) return;
+    if (preview || !docked) return;
     const size = windowForPanel(edge, layout);
     setDockPanel(size.width, size.height).catch((e: unknown) => logError("ancrage", e));
   });
 
   // Activité en direct (morceau, minuteur) : l'encoche repliée s'allonge pour la montrer.
-  $effect(() => watchActivity());
+  $effect(() => {
+    if (!preview && !docked) return;
+    return watchActivity();
+  });
   // Relu à chaque lecture du morceau (toutes les 2 s) : un morceau en pause depuis
   // trop longtemps quitte alors l'encoche.
   let activity = $derived(
@@ -138,13 +156,13 @@
   // Le Rust ouvre le panneau quand la souris s'arrête sur l'encoche : il doit
   // connaître sa longueur.
   $effect(() => {
-    if (preview) return;
+    if (preview || !docked) return;
     setDockNotch(notchLength).catch((e: unknown) => logError("ancrage", e));
   });
 
   // Souris dans la fenêtre ou non : sous Linux, c'est ce qui ouvre le panneau.
   $effect(() => {
-    if (preview) return;
+    if (preview || !docked) return;
     const root = document.documentElement;
     let inside = false;
     const send = (value: boolean) => {
@@ -170,7 +188,9 @@
    * saisie, prend la touche pour lui : il se ferme ou annule d'abord.
    */
   function onkeydown(event: KeyboardEvent) {
-    if (preview || event.key !== "Escape" || event.defaultPrevented || !expanded) return;
+    if (preview || !docked || event.key !== "Escape" || event.defaultPrevented || !expanded) {
+      return;
+    }
     if (document.querySelector('[role="dialog"]')) return;
     const target = event.target;
     if (
@@ -184,50 +204,35 @@
   }
 
   let folded = $derived(foldedSize(edge, notchLength));
-  // Fermeture : la fenêtre glisse encore, la page garde sa taille et la suit sans ressort
-  // (sinon un fond noir de la taille de la fenêtre déborde autour de la page).
-  let gliding = $derived(!preview && dock.gliding);
+  // Surface = fenêtre : pendant la fermeture elle suit la taille de la fenêtre, sans ressort.
   let target = $derived(
-    expanded
-      ? openSize(
-          edge,
-          // L'aperçu a la taille que la fenêtre ancrée aurait.
-          preview || gliding
-            ? windowForPanel(edge, layout)
-            : {
-                width: innerWidth.current ?? layout.width,
-                height: innerHeight.current ?? layout.height,
-              },
-        )
-      : folded,
+    appVisible
+      ? {
+          width: innerWidth.current ?? layout.width,
+          height: innerHeight.current ?? layout.height,
+        }
+      : expanded
+        ? openSize(
+            edge,
+            // L'aperçu a la taille que la fenêtre ancrée aurait.
+            preview
+              ? windowForPanel(edge, layout)
+              : {
+                  width: innerWidth.current ?? layout.width,
+                  height: innerHeight.current ?? layout.height,
+                },
+          )
+        : folded,
   );
 
   /** Taille de l'encoche, animée par un ressort. */
   const size = new Spring(foldedSize("top"), OPEN_SPRING);
 
-  // TEMPORAIRE (DEBUG_FERMETURE_UI) : mesure du panneau dessiné pendant 4 s après chaque ouverture ou repli.
-  $effect(() => {
-    const open = expanded;
-    if (preview) return;
-    const start = performance.now();
-    const id = setInterval(() => {
-      const r = document.querySelector(".dock .island")?.getBoundingClientRect();
-      const box = r
-        ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`
-        : "aucun";
-      info(
-        `DEBUG_FERMETURE_UI ouvert=${open} t=${Math.round(performance.now() - start)} fenetre=${window.innerWidth}x${window.innerHeight} panneau=${box}`,
-      ).catch(() => {});
-      if (performance.now() - start > 4000) clearInterval(id);
-    }, 100);
-    return () => clearInterval(id);
-  });
-
   $effect(() => {
     const spring = expanded ? OPEN_SPRING : CLOSE_SPRING;
     size.stiffness = spring.stiffness;
     size.damping = spring.damping;
-    void size.set(target, { instant: prefersReducedMotion.current || gliding });
+    void size.set(target, { instant: prefersReducedMotion.current || appVisible });
   });
 
   // Changer de bord ne s'anime pas : l'encoche apparaît directement à sa place,
@@ -297,20 +302,21 @@
 <div
   class="dock"
   data-preview={preview ? true : undefined}
-  data-edge={edge}
+  data-edge={inApp ? undefined : edge}
   data-expanded={expanded || undefined}
-  data-gliding={gliding || undefined}
+  data-app={appVisible || undefined}
+  style:visibility={pending ? "hidden" : undefined}
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
   style:--band="{PANEL_BAR}px"
   style:--notch-width="{folded.width}px"
-  style:--ear="{ear}px"
+  style:--ear={inApp ? "0px" : `${ear}px`}
   style:--notch-height="{folded.height}px"
 >
   <div
     class="island"
-    style:width="{size.current.width}px"
-    style:height="{size.current.height}px"
+    style:width={inApp ? "100%" : `${size.current.width}px`}
+    style:height={inApp ? "100%" : `${size.current.height}px`}
     style:--color-text={notchInk?.text}
     style:--color-text-muted={notchInk?.muted}
     data-folded-width={folded.width}
@@ -319,7 +325,12 @@
     {#if activity?.kind === "music"}
       <NotchProgress trace={notchTrace(edge, size.current)} {edge} track={activity.track} />
     {/if}
-    <div class="body" style:clip-path="path('{outline}')" data-outline={outline}>
+    <div
+      class="body"
+      style:clip-path={inApp ? "none" : `path('${outline}')`}
+      data-outline={outline}
+      inert={appVisible}
+    >
       <svg class="shape" aria-hidden="true">
         <path d={outline} />
       </svg>
@@ -333,73 +344,83 @@
           />
         </div>
       {/if}
-      <div class="panel" inert={!expanded} aria-hidden={!expanded}>
-        {#if custom?.notchPageBackground}
-          <MediaLayer
-            name={custom.notchPageBackground}
-            opacity={custom.notchPageBackgroundOpacity}
-            focus={custom.notchPageFocus}
-          />
-        {/if}
-        <div class="band" aria-hidden="true"></div>
-        <div
-          class="tiles"
-          style={buttonStyle(buttons?.notchPage)}
-          style:--color-text={pageInk?.text}
-          style:--color-text-muted={pageInk?.muted}
-        >
-          <Dashboard
-            docked
-            pageId={page.id}
-            columns={layout.columns}
-            emptyHint="La page de l'encoche est vide. Garnissez-la depuis la fenêtre normale, avec « Modifier la disposition »."
-          />
+      {#if !inApp}
+        <div class="panel" inert={!expanded} aria-hidden={!expanded}>
+          {#if custom?.notchPageBackground}
+            <MediaLayer
+              name={custom.notchPageBackground}
+              opacity={custom.notchPageBackgroundOpacity}
+              focus={custom.notchPageFocus}
+            />
+          {/if}
+          <div class="band" aria-hidden="true"></div>
+          <div
+            class="tiles"
+            style={buttonStyle(buttons?.notchPage)}
+            style:--color-text={pageInk?.text}
+            style:--color-text-muted={pageInk?.muted}
+          >
+            <Dashboard
+              docked
+              pageId={page.id}
+              columns={layout.columns}
+              emptyHint="La page de l'encoche est vide. Garnissez-la depuis la fenêtre normale, avec « Modifier la disposition »."
+            />
+          </div>
         </div>
-      </div>
-      <!-- Placée après le panneau pour rester au-dessus de sa bande. -->
-      {#if preview}
-        <!-- Aperçu : l'encoche se montre, mais n'ouvre rien et ne se glisse pas. -->
-        <span class="notch" data-testid="notch-preview-notch">{@render notchContent()}</span>
-      {:else}
-        <button
-          type="button"
-          class="notch"
-          aria-label="Ouvrir l'application"
-          title="Ouvrir l'application"
-          onclick={popOut}
-          use:dragToEdge={{
-            edge,
-            onhold: hold,
-            onaim: (edge) => (aimed = edge),
-            ondrop: moveTo,
-          }}
-        >
-          {@render notchContent()}
-        </button>
       {/if}
-      <!--
+      {#if !inApp}
+        <!-- Placée après le panneau pour rester au-dessus de sa bande. -->
+        {#if preview}
+          <!-- Aperçu : l'encoche se montre, mais n'ouvre rien et ne se glisse pas. -->
+          <span class="notch" data-testid="notch-preview-notch">{@render notchContent()}</span>
+        {:else}
+          <button
+            type="button"
+            class="notch"
+            aria-label="Ouvrir l'application"
+            title="Ouvrir l'application"
+            onclick={popOut}
+            use:dragToEdge={{
+              edge,
+              onhold: hold,
+              onaim: (edge) => (aimed = edge),
+              ondrop: moveTo,
+            }}
+          >
+            {@render notchContent()}
+          </button>
+        {/if}
+        <!--
         Lecture/pause du morceau, posé sur le bout de l'encoche (à droite, ou en bas
         sur un bord vertical) : un bouton ne peut pas être dans un autre.
       -->
-      {#if activity?.kind === "music" && !Arrow}
-        {@const playing = activity.track.status === "playing"}
-        <button
-          type="button"
-          class="play"
-          style={buttonStyle(buttons?.notch)}
-          aria-label={playing ? "Mettre en pause" : "Lecture"}
-          title={playing ? "Mettre en pause" : "Lecture"}
-          disabled={!activity.track.canPlayPause}
-          onclick={() => void togglePlayback()}
-        >
-          {#if playing}
-            <Pause size={12} fill="currentColor" aria-hidden="true" />
-          {:else}
-            <Play size={12} fill="currentColor" aria-hidden="true" />
-          {/if}
-        </button>
+        {#if activity?.kind === "music" && !Arrow}
+          {@const playing = activity.track.status === "playing"}
+          <button
+            type="button"
+            class="play"
+            style={buttonStyle(buttons?.notch)}
+            aria-label={playing ? "Mettre en pause" : "Lecture"}
+            title={playing ? "Mettre en pause" : "Lecture"}
+            disabled={!activity.track.canPlayPause}
+            onclick={() => void togglePlayback()}
+          >
+            {#if playing}
+              <Pause size={12} fill="currentColor" aria-hidden="true" />
+            {:else}
+              <Play size={12} fill="currentColor" aria-hidden="true" />
+            {/if}
+          </button>
+        {/if}
       {/if}
     </div>
+    {#if appVisible && app}
+      <!-- L'application est la surface : elle se réduit avec la fenêtre puis s'efface sous la page. -->
+      <div class="app-surface" out:fade={{ duration: 250 }}>
+        {@render app()}
+      </div>
+    {/if}
   </div>
 </div>
 
@@ -418,24 +439,24 @@
   }
 
   /* Aperçu : l'encoche se dessine dans son cadre, pas sur toute la fenêtre. */
-  /* Fermeture : la page apparaît en fondu par-dessus l'application qui s'efface (voir App.svelte). */
-  .dock[data-gliding] .island {
-    animation: glide-in 200ms ease-out both;
+  /* L'application est la surface (fenêtre normale, ou fermeture en cours). */
+  .app-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--app-bg);
   }
 
-  @keyframes glide-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .dock[data-app] > .island > .body > .shape path {
+    fill: transparent;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .dock[data-gliding] .island {
-      animation: none;
-    }
+  .shape path {
+    transition: fill 250ms ease;
   }
 
   .dock[data-preview] {
