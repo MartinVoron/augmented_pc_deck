@@ -109,8 +109,8 @@
 <svelte:window {onkeydown} />
 
 {#snippet app()}
-  <!-- Fond de l'application : il devient transparent pendant la fermeture et laisse voir celui de la page de l'encoche. -->
-  <div class="app-bg" class:fading={dock.gliding}>
+  <!-- Fond de l'application : celui de la page de l'encoche est transparent tant qu'elle est visible, et inversement. -->
+  <div class="app-bg">
     <AppBackdrop />
   </div>
   <div class="window">
@@ -183,24 +183,6 @@
     z-index: -1;
     background: var(--app-bg);
     pointer-events: none;
-  }
-
-  /* Même durée que le glissement de la fermeture (CLOSE_MS côté Rust). */
-  .app-bg.fading {
-    animation: app-bg-out 1000ms ease-in-out forwards;
-  }
-
-  @keyframes app-bg-out {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .app-bg.fading {
-      animation: none;
-      opacity: 0;
-    }
   }
 
   .dock-refused {

@@ -30,13 +30,9 @@ test.describe("Fermeture vers l'encoche", () => {
     await expect(dock).toHaveAttribute("data-edge", "left");
     await expect(dock).toHaveAttribute("data-app", "true");
     await expect(page.locator(".app-surface")).toBeVisible();
-    // Le fond de l'application devient peu à peu transparent ; la page de l'encoche reste dessous.
-    await expect(page.locator(".app-bg")).toHaveClass(/fading/);
-    await expect
-      .poll(async () =>
-        page.locator(".app-bg").evaluate((el) => Number(getComputedStyle(el).opacity)),
-      )
-      .toBeLessThan(0.9);
+    // Le fond de l'application reste opaque, celui de la page de l'encoche est invisible.
+    await expect(page.locator(".app-bg")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".dock > .island > .body")).toHaveCSS("visibility", "hidden");
     await expect(page.locator(".dock .panel .tiles").first()).toBeHidden();
 
     // La fenêtre se réduit : la surface la suit sans retard.
