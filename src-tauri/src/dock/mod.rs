@@ -21,7 +21,7 @@
 //! ce bord (réglage `window.dockOnDrag`), voir [`on_moved`].
 
 use std::sync::{Mutex, MutexGuard};
-use std::thread;
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use std::path::PathBuf;
@@ -528,12 +528,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
             let restore = restore.map(|r| keep_visible(&window, r, screen));
             animate::cancel();
             let from = current_rect(&window);
-            // La fenêtre glisse de l'encoche à sa place : l'interface ne passe en mode normal
-            // qu'à la fin, sinon elle s'affiche à la taille de l'encoche.
-            let glides = restore.as_ref().is_some_and(|r| !r.maximized)
-                && from.is_some()
-                && !crate::display::native_wayland();
-            let position = leave_dock(&window, restore, screen, from);
+            let (position, moving) = leave_dock(&window, restore, screen, from);
             state
                 .lock()
                 .drag
@@ -542,15 +537,18 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 let _ = window.show();
             }
             log::info!("fenêtre détachée du bord de l'écran");
-            if glides {
-                let app = app.clone();
-                thread::spawn(move || {
-                    thread::sleep(Duration::from_millis(animate::DURATION_MS + 40));
-                    let status = app.state::<DockState>().lock().status();
-                    emit(&app, status);
-                });
-            } else {
-                emit(app, state.lock().status());
+            match moving {
+                // La fenêtre glisse de l'encoche à sa place : l'interface ne passe en mode
+                // normal qu'à la fin, sinon elle s'affiche à la taille de l'encoche.
+                Some(handle) => {
+                    let app = app.clone();
+                    thread::spawn(move || {
+                        let _ = handle.join();
+                        let status = app.state::<DockState>().lock().status();
+                        emit(&app, status);
+                    });
+                }
+                None => emit(app, state.lock().status()),
             }
             return false;
         }
@@ -603,7 +601,9 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     attach_layer(&window, next);
     if let Some(rect) = target {
         match from_rect {
-            Some(from) => animate::start(&window, from, rect, true, None),
+            Some(from) => {
+                animate::start(&window, from, rect, true, None);
+            }
             None => {
                 animate::cancel();
                 set_rect(&window, rect);
@@ -865,7 +865,7 @@ fn leave_dock<R: Runtime>(
     restore: Option<Restore>,
     screen: Option<(Rect, f64)>,
     from: Option<Rect>,
-) -> Option<PhysicalPosition<i32>> {
+) -> (Option<PhysicalPosition<i32>>, Option<JoinHandle<()>>) {
     pass_clicks(window, false);
     // Glissement depuis l'encoche jusqu'à la place d'avant l'ancrage. La taille
     // minimale n'est reposée qu'à la fin, sinon l'encoche grandirait d'un coup.
@@ -885,7 +885,8 @@ fn leave_dock<R: Runtime>(
         ("taille minimale", window.set_min_size(minimum)),
     ];
     log_failures("détachement", steps);
-    match (restore, screen) {
+    let mut moving = None;
+    let position = match (restore, screen) {
         (Some(restore), _) => {
             let rect = Rect {
                 x: restore.position.x,
@@ -895,7 +896,7 @@ fn leave_dock<R: Runtime>(
             };
             match glide {
                 Some(from) if !crate::display::native_wayland() => {
-                    animate::start(window, from, rect, false, Some(MIN_WINDOW));
+                    moving = animate::start(window, from, rect, false, Some(MIN_WINDOW));
                 }
                 _ => {
                     let _ = window.set_size(restore.size);
@@ -922,7 +923,8 @@ fn leave_dock<R: Runtime>(
             let _ = window.center();
             None
         }
-    }
+    };
+    (position, moving)
 }
 
 /// Laisse passer les clics à travers la fenêtre (encoche repliée), ou non.

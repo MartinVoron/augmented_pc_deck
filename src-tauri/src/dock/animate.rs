@@ -2,7 +2,7 @@
 //! calculé d'avance, appliqué image par image dans un fil à part.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::thread;
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use tauri::{LogicalSize, Runtime, WebviewWindow};
@@ -73,35 +73,40 @@ pub fn cancel() {
 /// Anime la fenêtre de `from` à `to` dans un fil à part. `min_size` (taille logique)
 /// n'est appliquée qu'à la fin : une taille minimale posée avant ferait grandir
 /// l'encoche d'un coup.
+///
+/// Renvoie le fil de l'animation, à attendre pour savoir quand la fenêtre est en place ;
+/// `None` quand elle a déjà sauté à sa place (mouvement réduit).
 pub fn start<R: Runtime>(
     window: &WebviewWindow<R>,
     from: Rect,
     to: Rect,
     opening: bool,
     min_size: Option<(f64, f64)>,
-) {
+) -> Option<JoinHandle<()>> {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
     if REDUCED.load(Ordering::SeqCst) {
         set_rect(window, to);
         if let Some((width, height)) = min_size {
             let _ = window.set_min_size(Some(LogicalSize::new(width, height)));
         }
-        return;
+        return None;
     }
     let window = window.clone();
     let images = frames(from, to, opening);
-    thread::spawn(move || {
+    Some(thread::spawn(move || {
+        let mut finished = true;
         for rect in images {
             thread::sleep(Duration::from_millis(FRAME_MS));
             if CURRENT.load(Ordering::SeqCst) != id {
-                return;
+                finished = false;
+                break;
             }
             set_rect(&window, rect);
         }
-        if let Some((width, height)) = min_size {
+        if let (true, Some((width, height))) = (finished, min_size) {
             let _ = window.set_min_size(Some(LogicalSize::new(width, height)));
         }
-    });
+    }))
 }
 
 #[cfg(test)]
