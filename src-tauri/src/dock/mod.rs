@@ -595,15 +595,22 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     if let Some(rect) = target {
         match slide {
             Some((from, flush_rect)) => {
-                let moving = animate::start(&window, from, flush_rect, true, None);
+                let moving = animate::start(&window, from, flush_rect, false, None);
                 state.lock().ignore_moves_until = Some(
                     Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS),
                 );
                 deferred = true;
                 let app = app.clone();
                 thread::spawn(move || {
+                    // Glissement annulé (nouveau réglage, détachement) : rien à poser.
                     if let Some(handle) = moving {
-                        let _ = handle.join();
+                        if !handle.join().unwrap_or(false) {
+                            return;
+                        }
+                    }
+                    let still_docked = app.state::<DockState>().lock().edge == next;
+                    if !still_docked {
+                        return;
                     }
                     if let Some(window) = app.get_webview_window(MAIN) {
                         set_rect(&window, rect);
@@ -888,7 +895,7 @@ fn leave_dock<R: Runtime>(
     restore: Option<Restore>,
     screen: Option<(Rect, f64)>,
     from: Option<Rect>,
-) -> (Option<PhysicalPosition<i32>>, Option<JoinHandle<()>>) {
+) -> (Option<PhysicalPosition<i32>>, Option<JoinHandle<bool>>) {
     pass_clicks(window, false);
     // Glissement depuis l'encoche jusqu'à la place d'avant l'ancrage. La taille
     // minimale n'est reposée qu'à la fin, sinon l'encoche grandirait d'un coup.

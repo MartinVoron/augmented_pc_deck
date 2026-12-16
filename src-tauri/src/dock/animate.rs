@@ -82,7 +82,7 @@ pub fn start<R: Runtime>(
     to: Rect,
     opening: bool,
     min_size: Option<(f64, f64)>,
-) -> Option<JoinHandle<()>> {
+) -> Option<JoinHandle<bool>> {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
     if REDUCED.load(Ordering::SeqCst) {
         set_rect(window, to);
@@ -106,6 +106,7 @@ pub fn start<R: Runtime>(
         if let (true, Some((width, height))) = (finished, min_size) {
             let _ = window.set_min_size(Some(LogicalSize::new(width, height)));
         }
+        finished
     }))
 }
 
