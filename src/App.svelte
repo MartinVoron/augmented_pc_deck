@@ -206,7 +206,7 @@
 
   .app-layer[data-morphing] {
     pointer-events: none;
-    animation: morph-out 450ms ease-in-out 250ms both;
+    animation: morph-out 500ms ease-in-out 200ms both;
   }
 
   @keyframes morph-out {

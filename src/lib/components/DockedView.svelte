@@ -420,7 +420,7 @@
   /* Aperçu : l'encoche se dessine dans son cadre, pas sur toute la fenêtre. */
   /* Fermeture : la page apparaît en fondu par-dessus l'application qui s'efface (voir App.svelte). */
   .dock[data-gliding] .island {
-    animation: glide-in 450ms ease-in-out 250ms both;
+    animation: glide-in 200ms ease-out both;
   }
 
   @keyframes glide-in {
