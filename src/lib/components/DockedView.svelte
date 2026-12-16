@@ -418,13 +418,7 @@
     </div>
     {#if appVisible && app}
       <!-- L'application est la surface : elle se réduit avec la fenêtre puis s'efface sous la page. -->
-      <div
-        class="app-surface"
-        out:fade={{ duration: 250 }}
-        style={gliding ? buttonStyle(buttons?.notchPage) : undefined}
-        style:--color-text={gliding ? pageInk?.text : undefined}
-        style:--color-text-muted={gliding ? pageInk?.muted : undefined}
-      >
+      <div class="app-surface" out:fade={{ duration: 250 }}>
         {@render app()}
       </div>
     {/if}
@@ -458,7 +452,22 @@
   }
 
   /* Tant que l'application est la surface, le fond de la page de l'encoche est transparent. */
-  .dock[data-app] > .island > .body {
+  .dock[data-app]:not([data-gliding]) > .island > .body {
+    visibility: hidden;
+  }
+
+  /*
+    Fermeture : la page de l'encoche passe au premier plan, comme au survol, sans son fond.
+    Seul le fond de l'application reste dessous ; son contenu disparaît.
+  */
+  .dock[data-gliding] > .island > .body {
+    z-index: 6;
+  }
+  .dock[data-gliding] > .island > .body > :is(.shape, .notch-fill),
+  .dock[data-gliding] > .island > .body .panel :is(.band, :global(.media)) {
+    visibility: hidden;
+  }
+  .dock[data-gliding] > .island > .app-surface > :global(.window) {
     visibility: hidden;
   }
 
