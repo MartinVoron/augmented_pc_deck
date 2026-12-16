@@ -596,8 +596,9 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         match slide {
             Some((from, flush_rect)) => {
                 let moving = animate::start(&window, from, flush_rect, true, None);
-                state.lock().ignore_moves_until =
-                    Some(Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS));
+                state.lock().ignore_moves_until = Some(
+                    Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS),
+                );
                 deferred = true;
                 let app = app.clone();
                 thread::spawn(move || {
