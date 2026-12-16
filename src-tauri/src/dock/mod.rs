@@ -528,6 +528,11 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
             let restore = restore.map(|r| keep_visible(&window, r, screen));
             animate::cancel();
             let from = current_rect(&window);
+            // La fenêtre glisse de l'encoche à sa place : l'interface ne passe en mode normal
+            // qu'à la fin, sinon elle s'affiche à la taille de l'encoche.
+            let glides = restore.as_ref().is_some_and(|r| !r.maximized)
+                && from.is_some()
+                && !crate::display::native_wayland();
             let position = leave_dock(&window, restore, screen, from);
             state
                 .lock()
@@ -537,7 +542,16 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 let _ = window.show();
             }
             log::info!("fenêtre détachée du bord de l'écran");
-            emit(app, state.lock().status());
+            if glides {
+                let app = app.clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(animate::DURATION_MS + 40));
+                    let status = app.state::<DockState>().lock().status();
+                    emit(&app, status);
+                });
+            } else {
+                emit(app, state.lock().status());
+            }
             return false;
         }
         SettingOrder::Dock { entering } => entering,

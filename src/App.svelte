@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Check, LayoutGrid, Settings } from "@lucide/svelte";
   import { untrack } from "svelte";
+  import { fade } from "svelte/transition";
+  import { prefersReducedMotion } from "svelte/motion";
   import { inkVars, sanitizeAppearance } from "./lib/appearance";
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
@@ -117,7 +119,7 @@
   <DockedView />
 {:else}
   <AppBackdrop />
-  <div class="window">
+  <div class="window" in:fade={{ duration: prefersReducedMotion.current ? 0 : 180 }}>
     <div class="body">
       <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
       <Rail edge="left" thin currentId={currentPageId} {editing} onselect={selectPage}>
