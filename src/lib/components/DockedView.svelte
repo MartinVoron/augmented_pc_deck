@@ -449,6 +449,25 @@
     flex-direction: column;
     overflow: hidden;
     isolation: isolate;
+    clip-path: inset(0 round 0);
+  }
+
+  /* Fermeture : vers 0,5 s, l'application prend l'arrondi de la page de l'encoche (coins côté intérieur). */
+  .dock[data-gliding] > .island > .app-surface {
+    --round: 28px; /* CORNER_OPEN_RADIUS (island.ts) */
+    transition: clip-path 350ms ease-in-out 500ms;
+  }
+  .dock[data-gliding][data-edge="left"] > .island > .app-surface {
+    clip-path: inset(0 round 0 var(--round) var(--round) 0);
+  }
+  .dock[data-gliding][data-edge="right"] > .island > .app-surface {
+    clip-path: inset(0 round var(--round) 0 0 var(--round));
+  }
+  .dock[data-gliding][data-edge="top"] > .island > .app-surface {
+    clip-path: inset(0 round 0 0 var(--round) var(--round));
+  }
+  .dock[data-gliding][data-edge="bottom"] > .island > .app-surface {
+    clip-path: inset(0 round var(--round) var(--round) 0 0);
   }
 
   /* Tant que l'application est la surface, le fond de la page de l'encoche est transparent. */

@@ -35,6 +35,14 @@ test.describe("Fermeture vers l'encoche", () => {
     await expect(page.locator(".dock .panel .tiles").first()).toBeVisible();
     await expect(page.locator(".dock .panel .band").first()).toBeHidden();
     await expect(page.locator(".app-surface .window")).toBeHidden();
+    // Vers 0,5 s, l'application prend l'arrondi de la page de l'encoche (bord gauche : coins de droite).
+    await expect
+      .poll(
+        async () =>
+          page.locator(".app-surface").evaluate((el) => getComputedStyle(el).clipPath),
+        { timeout: 3000 },
+      )
+      .toContain("28px");
 
     // La fenêtre se réduit : la surface la suit sans retard.
     await page.setViewportSize({ width: 500, height: 700 });
