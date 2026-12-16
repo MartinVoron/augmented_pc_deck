@@ -548,9 +548,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         let captured = capture(&window);
         let screen = screen_of(&window);
         if !fresh && !crate::display::native_wayland() {
-            if let (Some(from), Some((work, _))) = (current_rect(&window), screen) {
-                slide = Some((from, flush(work, next, from)));
-            }
+            slide = current_rect(&window);
         }
         enter_dock(&window);
         let mut inner = state.lock();
@@ -589,13 +587,13 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         (inner.target(CLICK_THROUGH), inner.status())
     };
     attach_layer(&window, next);
-    // L'application glisse d'abord jusqu'au bord, en gardant sa taille ; l'encoche
-    // n'apparaît qu'à la fin, et l'interface ne passe en mode encoche qu'à ce moment.
+    // L'application rétrécit jusqu'à l'encoche, comme l'ouverture jouée à l'envers ;
+    // l'interface ne passe en mode encoche qu'à la fin du mouvement.
     let mut deferred = false;
     if let Some(rect) = target {
         match slide {
-            Some((from, flush_rect)) => {
-                let moving = animate::start(&window, from, flush_rect, false, None);
+            Some(from) => {
+                let moving = animate::start(&window, from, rect, false, None);
                 state.lock().ignore_moves_until = Some(
                     Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS),
                 );
@@ -634,19 +632,6 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         emit(app, status);
     }
     true
-}
-
-/// Rectangle `r` collé au bord `edge` de l'écran de travail, à la même taille.
-fn flush(work: Rect, edge: DockEdge, r: Rect) -> Rect {
-    let mut out = r;
-    match edge {
-        DockEdge::Left => out.x = work.x,
-        DockEdge::Right => out.x = work.x + work.width as i32 - r.width as i32,
-        DockEdge::Top => out.y = work.y,
-        DockEdge::Bottom => out.y = work.y + work.height as i32 - r.height as i32,
-        _ => {}
-    }
-    out
 }
 
 /// Remplace la fenêtre principale par une neuve, masquée, puis applique `settings`
