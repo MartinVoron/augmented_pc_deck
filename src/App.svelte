@@ -7,7 +7,9 @@
   import AppBackdrop from "./lib/components/AppBackdrop.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
   import NotchPreview from "./lib/components/NotchPreview.svelte";
+  import { panelLayout } from "./lib/dock/panel";
   import { dock, dockKnown, watchDock } from "./lib/dock/state.svelte";
+  import { notchBand, notchShape } from "./lib/grid/sizes";
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
   import { pageToShow, sanitizePages } from "./lib/grid/layout";
@@ -55,6 +57,22 @@
   let docked = $derived(dock.edge !== "none");
   // Fermeture : l'application reste affichée pendant qu'elle se réduit, et se fond dans la page.
   let morphing = $derived(docked && dock.gliding);
+  /** Taille de la page de l'encoche (bords simples) : l'application se découpe à cette forme. */
+  let panel = $derived.by(() => {
+    const edge = dock.edge;
+    if (edge !== "top" && edge !== "bottom" && edge !== "left" && edge !== "right")
+      return undefined;
+    const band = notchBand(
+      settings.config?.window.notchSize ?? "small",
+      settings.config?.window.notchGrid,
+    );
+    return panelLayout(
+      notchShape(band, edge === "left" || edge === "right"),
+      edge,
+      globalThis.screen?.availWidth || undefined,
+      globalThis.screen?.availHeight || undefined,
+    );
+  });
   $effect(() => watchDock());
   // Thème choisi dans les paramètres, clair ou sombre selon Windows si demandé.
   $effect(() => watchSystemScheme());
@@ -116,7 +134,13 @@
 <svelte:window {onkeydown} />
 
 {#if !docked || morphing}
-  <div class="app-layer" data-morphing={morphing || undefined}>
+  <div
+    class="app-layer"
+    data-morphing={morphing || undefined}
+    data-edge={dock.edge}
+    style:--panel-width={panel ? `${panel.width}px` : undefined}
+    style:--panel-height={panel ? `${panel.height}px` : undefined}
+  >
     <AppBackdrop />
     <div class="window">
       <div class="body">
@@ -206,7 +230,47 @@
 
   .app-layer[data-morphing] {
     pointer-events: none;
-    animation: morph-out 500ms ease-in-out 200ms both;
+    animation:
+      morph-clip 900ms ease-in-out both,
+      morph-out 300ms ease-in 800ms both;
+  }
+
+  /* Position de la page de l'encoche dans la fenêtre : l'application se découpe jusqu'à elle. */
+  .app-layer[data-morphing][data-edge="left"] {
+    --clip-end: inset(
+      calc((100% - var(--panel-height)) / 2) calc(100% - var(--panel-width))
+        calc((100% - var(--panel-height)) / 2) 0 round 18px
+    );
+  }
+
+  .app-layer[data-morphing][data-edge="right"] {
+    --clip-end: inset(
+      calc((100% - var(--panel-height)) / 2) 0 calc((100% - var(--panel-height)) / 2)
+        calc(100% - var(--panel-width)) round 18px
+    );
+  }
+
+  .app-layer[data-morphing][data-edge="top"] {
+    --clip-end: inset(
+      0 calc((100% - var(--panel-width)) / 2) calc(100% - var(--panel-height))
+        calc((100% - var(--panel-width)) / 2) round 18px
+    );
+  }
+
+  .app-layer[data-morphing][data-edge="bottom"] {
+    --clip-end: inset(
+      calc(100% - var(--panel-height)) calc((100% - var(--panel-width)) / 2) 0
+        calc((100% - var(--panel-width)) / 2) round 18px
+    );
+  }
+
+  @keyframes morph-clip {
+    from {
+      clip-path: inset(0 round 0);
+    }
+    to {
+      clip-path: var(--clip-end, inset(0 round 0));
+    }
   }
 
   @keyframes morph-out {
