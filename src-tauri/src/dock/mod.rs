@@ -21,7 +21,7 @@
 //! ce bord (réglage `window.dockOnDrag`), voir [`on_moved`].
 
 use std::sync::{Mutex, MutexGuard};
-use std::thread;
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use std::path::PathBuf;
@@ -95,7 +95,10 @@ const DRAG_WINDOW_MARGIN: u32 = 24;
 const STARTUP_GRACE: Duration = Duration::from_secs(2);
 /// Temps pendant lequel les déplacements faits par l'ancrage lui-même sont ignorés.
 const SELF_MOVE_MS: u64 = 800;
-
+/// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
+const FOLD_MS: u64 = 900;
+/// Fermeture : durée du fondu entre l'application et la page de l'encoche.
+const SWAP_MS: u64 = 250;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -314,6 +317,8 @@ pub struct DockStatus {
     /// Le bureau a refusé de placer l'encoche contre le bord : la fenêtre est
     /// revenue en fenêtre normale.
     pub refused: bool,
+    /// Fermeture en cours : l'application glisse jusqu'à la page de l'encoche.
+    pub gliding: bool,
 }
 
 /// Taille et position de la fenêtre normale, pour y revenir en la détachant.
@@ -406,6 +411,9 @@ struct Inner {
     held: bool,
     /// Panneau ouvert au clavier (raccourci global) : la souris ne le replie pas.
     pinned: bool,
+    /// Fermeture en cours : l'application glisse jusqu'à la page de l'encoche. Le suivi
+    /// de la souris ne replie rien tant que ce glissement dure.
+    gliding: bool,
     /// Premier réglage appliqué (démarrage de l'application).
     started: Option<Instant>,
     /// Le bureau a refusé de placer l'encoche (voir [`Placement`]).
@@ -423,6 +431,7 @@ impl Inner {
             edge: self.edge,
             expanded: self.expanded,
             refused: self.refused,
+            gliding: self.gliding,
         }
     }
 
@@ -521,6 +530,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                 inner.edge = DockEdge::None;
                 inner.expanded = false;
                 inner.pinned = false;
+                inner.gliding = false;
                 inner.generation += 1;
                 inner.restore.take()
             };
@@ -528,7 +538,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
             let restore = restore.map(|r| keep_visible(&window, r, screen));
             animate::cancel();
             let from = current_rect(&window);
-            let position = leave_dock(&window, restore, screen, from);
+            let (position, _glide) = leave_dock(&window, restore, screen, from);
             state
                 .lock()
                 .drag
@@ -543,12 +553,12 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         SettingOrder::Dock { entering } => entering,
     };
 
-    let mut from_rect = None;
+    let mut slide = None;
     let generation = if entering {
         let captured = capture(&window);
         let screen = screen_of(&window);
         if !fresh && !crate::display::native_wayland() {
-            from_rect = current_rect(&window);
+            slide = current_rect(&window);
         }
         enter_dock(&window);
         let mut inner = state.lock();
@@ -583,13 +593,58 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         inner.edge = next;
         inner.expanded = false;
         inner.pinned = false;
+        inner.gliding = false;
         inner.refused = false;
         (inner.target(CLICK_THROUGH), inner.status())
     };
     attach_layer(&window, next);
+    // Fermeture : l'application glisse jusqu'à la taille de la page de l'encoche
+    // ouverte, puis cette page se replie en encoche seule.
+    let mut gliding = false;
     if let Some(rect) = target {
-        match from_rect {
-            Some(from) => animate::start(&window, from, rect, true, None),
+        match slide {
+            Some(from) => {
+                let (page, page_status) = {
+                    let mut inner = state.lock();
+                    inner.expanded = true;
+                    inner.gliding = true;
+                    (inner.target(CLICK_THROUGH), inner.status())
+                };
+                let page = page.unwrap_or(rect);
+                // L'interface garde l'application affichée pendant le glissement et la
+                // fond doucement en page de l'encoche (voir `App.svelte`).
+                emit(app, page_status);
+                gliding = true;
+                let moving = animate::start(&window, from, page, false, animate::CLOSE_MS, None);
+                let app = app.clone();
+                let gen = generation;
+                thread::spawn(move || {
+                    let finished = match moving {
+                        Some(handle) => handle.join().unwrap_or(false),
+                        None => true,
+                    };
+                    if let Some(gen) = gen {
+                        let mut inner = app.state::<DockState>().inner().lock();
+                        if inner.generation == gen {
+                            inner.gliding = false;
+                        }
+                    }
+                    if let (true, Some(gen)) = (finished, gen) {
+                        // Le glissement peut s'arrêter à quelques pixels du bord : on cale la
+                        // fenêtre sur la page avant de la replier.
+                        if let Some(window) = app.get_webview_window(MAIN) {
+                            set_rect(&window, page);
+                        }
+                        // L'application s'efface sous la page (même surface côté interface),
+                        // puis la page se replie en encoche.
+                        set_expanded(&app, gen, true);
+                        thread::sleep(Duration::from_millis(SWAP_MS));
+                        set_expanded(&app, gen, false);
+                        thread::sleep(Duration::from_millis(FOLD_MS));
+                        shrink(&app, gen);
+                    }
+                });
+            }
             None => {
                 animate::cancel();
                 set_rect(&window, rect);
@@ -601,7 +656,9 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         watch(app.clone(), generation);
     }
     log::info!("fenêtre ancrée au bord {next:?} de l'écran");
-    emit(app, status);
+    if !gliding {
+        emit(app, status);
+    }
     true
 }
 
@@ -851,7 +908,7 @@ fn leave_dock<R: Runtime>(
     restore: Option<Restore>,
     screen: Option<(Rect, f64)>,
     from: Option<Rect>,
-) -> Option<PhysicalPosition<i32>> {
+) -> (Option<PhysicalPosition<i32>>, Option<JoinHandle<bool>>) {
     pass_clicks(window, false);
     // Glissement depuis l'encoche jusqu'à la place d'avant l'ancrage. La taille
     // minimale n'est reposée qu'à la fin, sinon l'encoche grandirait d'un coup.
@@ -871,7 +928,8 @@ fn leave_dock<R: Runtime>(
         ("taille minimale", window.set_min_size(minimum)),
     ];
     log_failures("détachement", steps);
-    match (restore, screen) {
+    let mut moving = None;
+    let position = match (restore, screen) {
         (Some(restore), _) => {
             let rect = Rect {
                 x: restore.position.x,
@@ -881,7 +939,14 @@ fn leave_dock<R: Runtime>(
             };
             match glide {
                 Some(from) if !crate::display::native_wayland() => {
-                    animate::start(window, from, rect, false, Some(MIN_WINDOW));
+                    moving = animate::start(
+                        window,
+                        from,
+                        rect,
+                        false,
+                        animate::DURATION_MS,
+                        Some(MIN_WINDOW),
+                    );
                 }
                 _ => {
                     let _ = window.set_size(restore.size);
@@ -908,7 +973,8 @@ fn leave_dock<R: Runtime>(
             let _ = window.center();
             None
         }
-    }
+    };
+    (position, moving)
 }
 
 /// Laisse passer les clics à travers la fenêtre (encoche repliée), ou non.
@@ -1036,6 +1102,15 @@ fn watch<R: Runtime>(app: AppHandle<R>, generation: u64) {
                 let Some(window) = app.get_webview_window(MAIN) else {
                     return;
                 };
+                {
+                    let inner = app.state::<DockState>().inner().lock();
+                    if inner.generation != generation {
+                        return;
+                    }
+                    if inner.gliding {
+                        continue;
+                    }
+                }
                 let actual = window_rect(&window);
                 let (zone, pointer_inside, held, target, expanded, pinned) = {
                     let inner = app.state::<DockState>().inner().lock();
@@ -1578,10 +1653,11 @@ mod tests {
             edge: DockEdge::Bottom,
             expanded: true,
             refused: false,
+            gliding: false,
         };
         assert_eq!(
             serde_json::to_string(&status).unwrap(),
-            r#"{"edge":"bottom","expanded":true,"refused":false}"#
+            r#"{"edge":"bottom","expanded":true,"refused":false,"gliding":false}"#
         );
     }
 

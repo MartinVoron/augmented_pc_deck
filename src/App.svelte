@@ -1,12 +1,10 @@
 <script lang="ts">
   import { Check, LayoutGrid, Settings } from "@lucide/svelte";
   import { untrack } from "svelte";
-  import { inkVars, sanitizeAppearance } from "./lib/appearance";
   import { syncAppearance, watchSystemScheme } from "./lib/appearance/state.svelte";
   import Dashboard from "./lib/components/Dashboard.svelte";
   import AppBackdrop from "./lib/components/AppBackdrop.svelte";
   import DockedView from "./lib/components/DockedView.svelte";
-  import NotchPreview from "./lib/components/NotchPreview.svelte";
   import { dock, dockKnown, watchDock } from "./lib/dock/state.svelte";
   import PageActions from "./lib/components/PageActions.svelte";
   import Rail from "./lib/components/Rail.svelte";
@@ -33,10 +31,6 @@
   let pageId = $state("");
 
   let pages = $derived(sanitizePages(settings.config?.layout.pages));
-  /** Écriture de la page de l'encoche (aperçu dans la fenêtre), quand elle est personnalisée. */
-  let pageInk = $derived(
-    inkVars(sanitizeAppearance(settings.config?.appearance).custom?.notchPage.text),
-  );
   let currentPage = $derived(pageToShow(pages, pageId));
   let currentPageId = $derived(currentPage.id);
 
@@ -104,7 +98,8 @@
       if (content) void applyWindowPreset(size, gridArea(content));
     });
   });
-  $effect(() => syncAppearance(docked));
+  // Pendant la fermeture, l'application garde son apparence jusqu'à ce que la page apparaisse.
+  $effect(() => syncAppearance(docked && !dock.gliding));
   $effect(() => {
     // Fond transparent : seule l'encoche dessinée se voit.
     document.documentElement.toggleAttribute("data-docked", docked);
@@ -113,10 +108,11 @@
 
 <svelte:window {onkeydown} />
 
-{#if docked}
-  <DockedView />
-{:else}
-  <AppBackdrop />
+{#snippet app()}
+  <!-- Fond de l'application : celui de la page de l'encoche est transparent tant qu'elle est visible, et inversement. -->
+  <div class="app-bg">
+    <AppBackdrop />
+  </div>
   <div class="window">
     <div class="body">
       <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
@@ -165,18 +161,7 @@
               {#if editing}
                 <PageActions currentId={currentPageId} onselect={selectPage} />
               {/if}
-              {#if currentPage.notch && !editing}
-                <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
-                <div
-                  class="notch-page"
-                  style:--color-text={pageInk?.text}
-                  style:--color-text-muted={pageInk?.muted}
-                >
-                  <NotchPreview />
-                </div>
-              {:else}
-                <Dashboard {editing} pageId={currentPageId} />
-              {/if}
+              <Dashboard {editing} pageId={currentPageId} />
 
               {#if error}
                 <footer bind:this={footer}>Le moteur Tauri n'est pas joignable : {error}</footer>
@@ -187,9 +172,19 @@
       </div>
     </div>
   </div>
-{/if}
+{/snippet}
+
+<DockedView {app} />
 
 <style>
+  .app-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--app-bg);
+    pointer-events: none;
+  }
+
   .dock-refused {
     display: flex;
     align-items: center;
@@ -241,11 +236,6 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
-  }
-
-  .notch-page {
-    padding: var(--tile-gap);
-    background: var(--notch-page-fill, transparent);
   }
 
   main {
