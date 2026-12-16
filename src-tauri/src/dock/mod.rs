@@ -615,6 +615,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                         // fenêtre sur la page avant de la replier.
                         if let Some(window) = app.get_webview_window(MAIN) {
                             set_rect(&window, page);
+                            log::info!("DEBUG_FERMETURE glissement fini : page visée {page:?}, fenêtre {:?}", current_rect(&window));
                         }
                         set_expanded(&app, gen, false);
                         thread::sleep(Duration::from_millis(FOLD_MS));
@@ -1057,6 +1058,7 @@ fn shrink<R: Runtime>(app: &AppHandle<R>, generation: u64) {
     };
     if let (Some(window), Some(rect)) = (app.get_webview_window(MAIN), target) {
         set_rect(&window, rect);
+        log::info!("DEBUG_FERMETURE repli : encoche visée {rect:?}, fenêtre {:?}", current_rect(&window));
     }
 }
 
