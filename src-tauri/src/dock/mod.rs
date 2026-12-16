@@ -97,8 +97,8 @@ const STARTUP_GRACE: Duration = Duration::from_secs(2);
 const SELF_MOVE_MS: u64 = 800;
 /// Fermeture : durée pendant laquelle la page de l'encoche reste ouverte, puis
 /// durée de son repli avant que la fenêtre ne soit ramenée à l'encoche.
-const PAGE_MS: u64 = 400;
-const FOLD_MS: u64 = 800;
+const PAGE_MS: u64 = 600;
+const FOLD_MS: u64 = 1200;
 
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
