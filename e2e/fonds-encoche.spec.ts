@@ -61,6 +61,7 @@ test.describe("Encoche : média et fond de page", () => {
         .toBe(60);
 
       // L'aperçu des paramètres montre la page de l'encoche avec son fond.
+      await page.getByRole("button", { name: "Général", exact: true }).click();
       const layer = page.getByTestId("notch-preview").locator(".panel video.media");
       await expect(layer).toHaveCount(1);
       await expect(layer).toHaveJSProperty("muted", true);
