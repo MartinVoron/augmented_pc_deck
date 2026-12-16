@@ -77,6 +77,7 @@
   import { buttonStyle, inkVars, sanitizeAppearance } from "../appearance";
   import { notchPage, sanitizePages } from "../grid/layout";
   import { notchBand, notchShape } from "../grid/sizes";
+  import { info } from "@tauri-apps/plugin-log";
   import { logError } from "../logging";
   import { settings, updateSettings } from "../modules/settings/state.svelte";
   import Dashboard from "./Dashboard.svelte";
@@ -200,6 +201,20 @@
 
   /** Taille de l'encoche, animée par un ressort. */
   const size = new Spring(foldedSize("top"), OPEN_SPRING);
+
+  // TEMPORAIRE (DEBUG_FERMETURE_UI) : mesure du panneau dessiné pendant 4 s après chaque ouverture ou repli.
+  $effect(() => {
+    const open = expanded;
+    if (preview) return;
+    const start = performance.now();
+    const id = setInterval(() => {
+      const r = document.querySelector(".dock .island")?.getBoundingClientRect();
+      const box = r ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}` : "aucun";
+      info(`DEBUG_FERMETURE_UI ouvert=${open} t=${Math.round(performance.now() - start)} fenetre=${window.innerWidth}x${window.innerHeight} panneau=${box}`).catch(() => {});
+      if (performance.now() - start > 4000) clearInterval(id);
+    }, 100);
+    return () => clearInterval(id);
+  });
 
   $effect(() => {
     const spring = expanded ? OPEN_SPRING : CLOSE_SPRING;
