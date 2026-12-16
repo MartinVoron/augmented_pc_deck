@@ -305,6 +305,7 @@
   data-edge={inApp ? undefined : edge}
   data-expanded={expanded || undefined}
   data-app={appVisible || undefined}
+  data-gliding={gliding || undefined}
   style:visibility={pending ? "hidden" : undefined}
   style:--panel-width="{layout.width}px"
   style:--panel-height="{layout.height}px"
@@ -541,12 +542,12 @@
     filter: drop-shadow(0 10px 15px rgb(0 0 0 / 45%));
   }
 
-  /* Pas d'ombre portée ni de flou pendant que l'application est la surface : trop lourd à chaque image. */
-  .dock[data-app] > .island {
+  /* Pas d'ombre portée ni de flou pendant la fermeture (le glissement) : trop lourd à chaque image. */
+  .dock[data-gliding] > .island {
     filter: none;
     transition: none;
   }
-  .dock[data-app] > .island .app-surface :global(*) {
+  .dock[data-gliding] > .island .app-surface :global(*) {
     backdrop-filter: none !important;
   }
 
