@@ -587,35 +587,15 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         (inner.target(CLICK_THROUGH), inner.status())
     };
     attach_layer(&window, next);
-    // L'application rétrécit jusqu'à l'encoche, comme l'ouverture jouée à l'envers ;
-    // l'interface ne passe en mode encoche qu'à la fin du mouvement.
-    let mut deferred = false;
+    // Fermeture : l'encoche prend tout de suite la place de l'application, et la
+    // fenêtre rétrécit jusqu'à elle, à la vitesse de l'ouverture (sans rebond).
     if let Some(rect) = target {
         match slide {
             Some(from) => {
-                let moving = animate::start(&window, from, rect, false, None);
+                animate::start(&window, from, rect, false, None);
                 state.lock().ignore_moves_until = Some(
                     Instant::now() + Duration::from_millis(animate::DURATION_MS + SELF_MOVE_MS),
                 );
-                deferred = true;
-                let app = app.clone();
-                thread::spawn(move || {
-                    // Glissement annulé (nouveau réglage, détachement) : rien à poser.
-                    if let Some(handle) = moving {
-                        if !handle.join().unwrap_or(false) {
-                            return;
-                        }
-                    }
-                    let still_docked = app.state::<DockState>().lock().edge == next;
-                    if !still_docked {
-                        return;
-                    }
-                    if let Some(window) = app.get_webview_window(MAIN) {
-                        set_rect(&window, rect);
-                    }
-                    let status = app.state::<DockState>().lock().status();
-                    emit(&app, status);
-                });
             }
             None => {
                 animate::cancel();
@@ -628,9 +608,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
         watch(app.clone(), generation);
     }
     log::info!("fenêtre ancrée au bord {next:?} de l'écran");
-    if !deferred {
-        emit(app, status);
-    }
+    emit(app, status);
     true
 }
 
