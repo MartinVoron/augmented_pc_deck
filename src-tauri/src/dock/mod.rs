@@ -611,6 +611,11 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
                         None => true,
                     };
                     if let (true, Some(gen)) = (finished, gen) {
+                        // Le glissement peut s'arrêter à quelques pixels du bord : on cale la
+                        // fenêtre sur la page avant de la replier.
+                        if let Some(window) = app.get_webview_window(MAIN) {
+                            set_rect(&window, page);
+                        }
                         set_expanded(&app, gen, false);
                         thread::sleep(Duration::from_millis(FOLD_MS));
                         shrink(&app, gen);
