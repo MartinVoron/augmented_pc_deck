@@ -18,7 +18,7 @@ test.describe("Fermeture vers l'encoche", () => {
     expect((await island.boundingBox())?.width).toBe(1200);
     // Ni le trait de la musique ni le fond de la page de l'encoche ne restent sous l'application.
     await expect(page.locator(".dock svg.progress")).toHaveCount(0);
-    await expect(page.locator(".dock > .island > .body")).toBeHidden();
+    await expect(page.locator(".dock > .island > .body .notch")).toHaveCount(0);
 
     // Début du glissement : même surface, l'application reste, le bord est connu.
     await emitTauriEvent(page, "dock-state", {
@@ -30,6 +30,14 @@ test.describe("Fermeture vers l'encoche", () => {
     await expect(dock).toHaveAttribute("data-edge", "left");
     await expect(dock).toHaveAttribute("data-app", "true");
     await expect(page.locator(".app-surface")).toBeVisible();
+    // Le fond de l'application devient peu à peu transparent ; la page de l'encoche reste dessous.
+    await expect(page.locator(".app-bg")).toHaveClass(/fading/);
+    await expect
+      .poll(async () =>
+        page.locator(".app-bg").evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBeLessThan(0.9);
+    await expect(page.locator(".dock .panel .tiles").first()).toBeHidden();
 
     // La fenêtre se réduit : la surface la suit sans retard.
     await page.setViewportSize({ width: 500, height: 700 });

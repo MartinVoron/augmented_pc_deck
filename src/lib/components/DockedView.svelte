@@ -448,20 +448,14 @@
     flex-direction: column;
     overflow: hidden;
     isolation: isolate;
-    background: var(--app-bg);
   }
 
-  /* Tant que l'application est la surface, la forme, la page et l'encoche restent cachées dessous. */
-  .dock[data-app] > .island > .body {
+  /*
+    Tant que l'application est la surface, le fond de la page de l'encoche (forme noire, image)
+    reste dessous : celui de l'application devient transparent et le laisse apparaître.
+  */
+  .dock[data-app] > .island > .body :is(.band, .tiles, .notch, .play) {
     visibility: hidden;
-  }
-
-  .dock[data-app] > .island > .body > .shape path {
-    fill: transparent;
-  }
-
-  .shape path {
-    transition: fill 250ms ease;
   }
 
   .dock[data-preview] {
