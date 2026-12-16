@@ -53,6 +53,8 @@
 
   // Ancrée sur un bord de l'écran, la fenêtre devient une encoche (voir DockedView).
   let docked = $derived(dock.edge !== "none");
+  // Fermeture : l'application reste affichée pendant qu'elle se réduit, et se fond dans la page.
+  let morphing = $derived(docked && dock.gliding);
   $effect(() => watchDock());
   // Thème choisi dans les paramètres, clair ou sombre selon Windows si demandé.
   $effect(() => watchSystemScheme());
@@ -113,83 +115,116 @@
 
 <svelte:window {onkeydown} />
 
-{#if docked}
-  <DockedView />
-{:else}
-  <AppBackdrop />
-  <div class="window">
-    <div class="body">
-      <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
-      <Rail edge="left" thin currentId={currentPageId} {editing} onselect={selectPage}>
-        {#snippet actions()}
-          <button
-            type="button"
-            aria-label={editing ? undefined : "Modifier la disposition"}
-            aria-pressed={editing}
-            onclick={() => {
-              editing = !editing;
-              closeSettings();
-            }}
-          >
-            {#if editing}
-              <Check size={18} /><span class="label">Terminé</span>
-            {:else}
-              <LayoutGrid size={18} /><span class="label">Disposition</span>
-            {/if}
-          </button>
-          <button
-            type="button"
-            aria-label="Ouvrir les paramètres"
-            title="Paramètres"
-            onclick={() => openSettings()}
-          >
-            <Settings size={18} />
-            <span class="label">Paramètres</span>
-          </button>
-        {/snippet}
-      </Rail>
-      <div class="column">
-        <TitleBar />
-        {#if dock.refused}
-          <p class="dock-refused" role="status">
-            Ton bureau ne laisse pas l'application se placer contre le bord de l'écran : l'encoche
-            ne peut pas s'y coller, la fenêtre est revenue en mode normal.
-            <button type="button" onclick={() => (dock.refused = false)}>OK</button>
-          </p>
-        {/if}
-        <div class="content" bind:this={content}>
-          {#if settingsScreen.open}
-            <SettingsScreen onclose={closeSettings} />
-          {:else}
-            <main>
+{#if !docked || morphing}
+  <div class="app-layer" data-morphing={morphing || undefined}>
+    <AppBackdrop />
+    <div class="window">
+      <div class="body">
+        <!-- Fenêtre normale : le rail est à gauche (l'encoche suit son bord, voir DockedView). -->
+        <Rail edge="left" thin currentId={currentPageId} {editing} onselect={selectPage}>
+          {#snippet actions()}
+            <button
+              type="button"
+              aria-label={editing ? undefined : "Modifier la disposition"}
+              aria-pressed={editing}
+              onclick={() => {
+                editing = !editing;
+                closeSettings();
+              }}
+            >
               {#if editing}
-                <PageActions currentId={currentPageId} onselect={selectPage} />
-              {/if}
-              {#if currentPage.notch && !editing}
-                <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
-                <div
-                  class="notch-page"
-                  style:--color-text={pageInk?.text}
-                  style:--color-text-muted={pageInk?.muted}
-                >
-                  <NotchPreview />
-                </div>
+                <Check size={18} /><span class="label">Terminé</span>
               {:else}
-                <Dashboard {editing} pageId={currentPageId} />
+                <LayoutGrid size={18} /><span class="label">Disposition</span>
               {/if}
-
-              {#if error}
-                <footer bind:this={footer}>Le moteur Tauri n'est pas joignable : {error}</footer>
-              {/if}
-            </main>
+            </button>
+            <button
+              type="button"
+              aria-label="Ouvrir les paramètres"
+              title="Paramètres"
+              onclick={() => openSettings()}
+            >
+              <Settings size={18} />
+              <span class="label">Paramètres</span>
+            </button>
+          {/snippet}
+        </Rail>
+        <div class="column">
+          <TitleBar />
+          {#if dock.refused}
+            <p class="dock-refused" role="status">
+              Ton bureau ne laisse pas l'application se placer contre le bord de l'écran : l'encoche
+              ne peut pas s'y coller, la fenêtre est revenue en mode normal.
+              <button type="button" onclick={() => (dock.refused = false)}>OK</button>
+            </p>
           {/if}
+          <div class="content" bind:this={content}>
+            {#if settingsScreen.open}
+              <SettingsScreen onclose={closeSettings} />
+            {:else}
+              <main>
+                {#if editing}
+                  <PageActions currentId={currentPageId} onselect={selectPage} />
+                {/if}
+                {#if currentPage.notch && !editing}
+                  <!-- Page de l'encoche : son rendu réel, tuiles comprises (voir NotchPreview). -->
+                  <div
+                    class="notch-page"
+                    style:--color-text={pageInk?.text}
+                    style:--color-text-muted={pageInk?.muted}
+                  >
+                    <NotchPreview />
+                  </div>
+                {:else}
+                  <Dashboard {editing} pageId={currentPageId} />
+                {/if}
+
+                {#if error}
+                  <footer bind:this={footer}>Le moteur Tauri n'est pas joignable : {error}</footer>
+                {/if}
+              </main>
+            {/if}
+          </div>
         </div>
       </div>
     </div>
   </div>
 {/if}
+{#if docked}
+  <DockedView />
+{/if}
 
 <style>
+  /* Fermeture : l'application, réduite avec la fenêtre, s'efface sous la page de l'encoche. */
+  .app-layer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--app-bg);
+  }
+
+  .app-layer[data-morphing] {
+    pointer-events: none;
+    animation: morph-out 450ms ease-in-out 250ms both;
+  }
+
+  @keyframes morph-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-layer[data-morphing] {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
   .dock-refused {
     display: flex;
     align-items: center;

@@ -418,9 +418,9 @@
   }
 
   /* Aperçu : l'encoche se dessine dans son cadre, pas sur toute la fenêtre. */
-  /* Fermeture : la page apparaît en fondu, sans image noire le temps que son contenu se dessine. */
+  /* Fermeture : la page apparaît en fondu par-dessus l'application qui s'efface (voir App.svelte). */
   .dock[data-gliding] .island {
-    animation: glide-in 180ms ease-out;
+    animation: glide-in 450ms ease-in-out 250ms both;
   }
 
   @keyframes glide-in {

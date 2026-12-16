@@ -97,8 +97,6 @@ const STARTUP_GRACE: Duration = Duration::from_secs(2);
 const SELF_MOVE_MS: u64 = 800;
 /// Fermeture : durée du repli de la page de l'encoche, avant de ramener la fenêtre à l'encoche.
 const FOLD_MS: u64 = 1000;
-/// Fermeture : délai avant d'afficher la page de l'encoche, pendant que l'application se réduit.
-const PAGE_DELAY_MS: u64 = 500;
 /// Rectangle à l'écran, en pixels physiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -604,31 +602,17 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, settings: &WindowSettings) -> bool 
     if let Some(rect) = target {
         match slide {
             Some(from) => {
-                let page = {
+                let (page, page_status) = {
                     let mut inner = state.lock();
                     inner.expanded = true;
                     inner.gliding = true;
-                    inner.target(CLICK_THROUGH)
+                    (inner.target(CLICK_THROUGH), inner.status())
                 };
                 let page = page.unwrap_or(rect);
+                // L'interface garde l'application affichée pendant le glissement et la
+                // fond doucement en page de l'encoche (voir `App.svelte`).
+                emit(app, page_status);
                 gliding = true;
-                // L'application se réduit d'abord seule à la taille de la page ; la page de
-                // l'encoche ne s'affiche qu'ensuite (effet « morph »). Si le glissement est
-                // déjà fini (mouvement réduit), l'interface a reçu l'état final : rien à envoyer.
-                if let Some(gen) = generation {
-                    let app = app.clone();
-                    thread::spawn(move || {
-                        thread::sleep(Duration::from_millis(PAGE_DELAY_MS));
-                        let state = app.state::<DockState>();
-                        let status = {
-                            let inner = state.inner().lock();
-                            (inner.generation == gen && inner.gliding).then(|| inner.status())
-                        };
-                        if let Some(status) = status {
-                            emit(&app, status);
-                        }
-                    });
-                }
                 let moving = animate::start(&window, from, page, false, animate::CLOSE_MS, None);
                 let app = app.clone();
                 let gen = generation;
