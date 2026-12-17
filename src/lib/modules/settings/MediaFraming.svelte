@@ -125,6 +125,7 @@
   >
     <span
       class="focus-body"
+      class:notch={shape === "notch"}
       style:width="{BODY.width}px"
       style:height="{BODY.height}px"
       style:transform="scale({SCALE})"
@@ -162,6 +163,11 @@
     cursor: grab;
     touch-action: none;
     border-radius: 0.5rem;
+  }
+
+  /* L'encoche réelle est toujours noire, quel que soit le thème. */
+  .focus-body.notch {
+    background: #000;
   }
 
   .focus-frame:active {
