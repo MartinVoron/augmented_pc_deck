@@ -7,6 +7,7 @@ import {
   notchPath,
   notchTrace,
   openSize,
+  outlineSize,
   windowForPanel,
 } from "./island";
 
@@ -138,5 +139,22 @@ describe("encoche de coin", () => {
     expect(notchTrace("top-left", { width: 160, height: 160 })).toBe(
       "M 98 32 L 64 32 A 32 32 0 0 0 32 64 L 32 98 Q 32 120 10 120",
     );
+  });
+});
+
+describe("outlineSize", () => {
+  it("ajoute les oreilles le long du bord, pas en travers", () => {
+    const size = { width: 200, height: NOTCH_DEPTH };
+    const ear = earFor("top", size);
+    expect(outlineSize("top", size)).toEqual({ width: 200 + 2 * ear, height: NOTCH_DEPTH });
+    const side = { width: NOTCH_DEPTH, height: 200 };
+    const sideEar = earFor("left", side);
+    expect(outlineSize("left", side)).toEqual({ width: NOTCH_DEPTH, height: 200 + 2 * sideEar });
+    expect(outlineSize("right", side)).toEqual(outlineSize("left", side));
+  });
+
+  it("ne change pas la taille d'un coin : pas d'oreilles", () => {
+    const corner = { width: 120, height: 120 };
+    expect(outlineSize("top-left", corner)).toEqual(corner);
   });
 });

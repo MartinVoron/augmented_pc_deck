@@ -190,7 +190,7 @@
     });
   }
 
-  /** Bord de l'ancrage, ou le dernier bord utilisé, à gauche par défaut : comme le tableau de bord. */
+  /** Bord de l'ancrage, ou le dernier bord utilisé (comme l'aperçu des paramètres), à gauche par défaut. */
   let edge = $derived.by((): DockEdge => {
     const win = settings.config?.window;
     if (win?.dock && win.dock !== "none") return win.dock;
