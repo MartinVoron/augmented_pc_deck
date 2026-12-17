@@ -1,6 +1,7 @@
 <!-- Cadrage d'un média : la partie visible se choisit en glissant l'aperçu, aux flèches ou avec le zoom. -->
 <script lang="ts">
-  import { earFor, foldedSize, notchPath } from "../../dock/island";
+  import { foldedSize, notchPath, outlineSize } from "../../dock/island";
+  import type { DockEdge } from "../../dock";
   import { MEDIA_ZOOM_MAX, type MediaFocus } from "../../appearance";
   import MediaLayer from "../../components/MediaLayer.svelte";
 
@@ -10,6 +11,7 @@
     name,
     focus,
     shape,
+    edge,
     pageSize,
     onsave,
   }: {
@@ -17,8 +19,10 @@
     label: string;
     name: string;
     focus?: MediaFocus;
-    /** Forme de l'aperçu : celle de l'encoche repliée, ou un rectangle (page). */
+    /** Forme de l'aperçu : celle de l'encoche repliée, ou celle de la page ouverte. */
     shape: "notch" | "page";
+    /** Bord ou coin de l'ancrage : l'aperçu prend son sens et sa forme. */
+    edge: DockEdge;
     /** Taille réelle de la page, en pixels (forme `page` seulement). */
     pageSize?: { width: number; height: number };
     onsave: (focus: MediaFocus) => void;
@@ -29,22 +33,17 @@
   const PREVIEW_HEIGHT = 200;
   const DEFAULT_FOCUS: MediaFocus = { x: 50, y: 50, zoom: 100 };
 
-  /** Contour de l'encoche repliée, tel que le dessine le tableau de bord (oreilles comprises). */
-  const NOTCH = (() => {
-    const folded = foldedSize("top");
-    const ear = earFor("top", folded);
-    return {
-      width: folded.width + 2 * ear,
-      height: folded.height,
-      outline: notchPath("top", folded),
-    };
-  })();
-
-  /** Taille de la zone cadrée, en pixels avant mise à l'échelle. */
-  /** Zone cadrée en pixels réels, puis réduite à l'aperçu avec le même rapport. */
-  let BODY = $derived(
-    shape === "notch" ? NOTCH : (pageSize ?? { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT }),
-  );
+  /**
+   * Zone cadrée en pixels réels, avec le tracé de sa forme au bord de l'ancrage
+   * (oreilles comprises), comme le dessine le tableau de bord.
+   */
+  let BODY = $derived.by(() => {
+    const size =
+      shape === "notch"
+        ? foldedSize(edge)
+        : (pageSize ?? { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT });
+    return { ...outlineSize(edge, size), outline: notchPath(edge, size) };
+  });
   let SCALE = $derived(Math.min(PREVIEW_WIDTH / BODY.width, PREVIEW_HEIGHT / BODY.height));
 
   let framing: MediaFocus | undefined = $state();
@@ -126,11 +125,10 @@
   >
     <span
       class="focus-body"
-      class:page={shape === "page"}
       style:width="{BODY.width}px"
       style:height="{BODY.height}px"
       style:transform="scale({SCALE})"
-      style:clip-path={shape === "notch" ? `path('${NOTCH.outline}')` : undefined}
+      style:clip-path={`path('${BODY.outline}')`}
     >
       <MediaLayer {name} focus={framed} />
     </span>
@@ -185,9 +183,5 @@
     transform-origin: 0 0;
     background: var(--color-surface);
     pointer-events: none;
-  }
-
-  .focus-body.page {
-    border-radius: 0.75rem;
   }
 </style>

@@ -59,6 +59,18 @@ export function windowForPanel(edge: DockEdge, panel: Size): Size {
 }
 
 /**
+ * Boîte du tracé `notchPath` pour une zone de `size` (sans oreilles) : elle déborde
+ * de `earFor` de chaque côté le long du bord. Les coins n'ont pas d'oreilles.
+ */
+export function outlineSize(edge: DockEdge, size: Size): Size {
+  if (edge.includes("-")) return size;
+  const ear = earFor(edge, size);
+  return isVertical(edge)
+    ? { width: size.width, height: size.height + 2 * ear }
+    : { width: size.width + 2 * ear, height: size.height };
+}
+
+/**
  * Forme de l'encoche. Repliée, « bosse douce » : chaque côté est une courbe en S,
  * l'épaule (dans l'oreille) part à plat du bord de l'écran, croise l'inflexion en
  * pente au bord de l'encoche, puis le coin se couche à plat sur le fond. Ouverte,
