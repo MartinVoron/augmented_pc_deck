@@ -35,7 +35,7 @@ tauri-plugin-global-shortcut = "2"
 open = "5"
 # Lanceur : icônes converties en PNG pour l'interface.
 png = "0.18"
-base64 = "0.22"
+base64 = "0.23"
 # Lanceur : sélecteur de fichier pour choisir la cible d'un raccourci.
 tauri-plugin-dialog = "2"
 # Presse-papiers : lecture et écriture du texte copié (Windows, Linux).
