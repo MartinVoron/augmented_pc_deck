@@ -93,3 +93,32 @@ test.describe("Encoche : cadrage appliqué à l'encoche", () => {
     await expect(layer).toHaveCSS("transform", "matrix(1.5, 0, 0, 1.5, 0, 0)");
   });
 });
+
+function withLeftDock(): Config {
+  const config: Config = defaultConfig();
+  config.window.dock = "none";
+  config.window.lastDock = "left";
+  config.appearance = { custom: { notchMedia: "fond-1.png" } } as unknown as Config["appearance"];
+  return config;
+}
+
+test.describe("Encoche : aperçu au bord de l'ancrage", () => {
+  test.use({
+    tauri: {
+      settings_get: withLeftDock(),
+      dock_status: { edge: "none", expanded: false, refused: false },
+    },
+  });
+
+  test("l'aperçu de l'encoche prend le sens du bord ancré (ici à gauche : en hauteur)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir les paramètres" }).click();
+    await page.getByRole("button", { name: "Apparence" }).click();
+    const frame = page.getByRole("application", { name: "Partie affichée" });
+    await expect(frame).toBeVisible();
+    const box = await frame.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThan(box?.width ?? 0);
+  });
+});

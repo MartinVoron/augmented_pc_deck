@@ -25,6 +25,7 @@
   } from "../../appearance/state.svelte";
   import MediaLayer from "../../components/MediaLayer.svelte";
   import MediaFraming from "./MediaFraming.svelte";
+  import type { DockEdge } from "../../dock";
   import { panelLayout } from "../../dock/panel";
   import { notchBand, notchShape } from "../../grid/sizes";
   import { settings, updateSettings } from "./state.svelte";
@@ -189,10 +190,16 @@
     });
   }
 
+  /** Bord de l'ancrage, ou le dernier bord utilisé (comme l'aperçu des paramètres), à gauche par défaut. */
+  let edge = $derived.by((): DockEdge => {
+    const win = settings.config?.window;
+    if (win?.dock && win.dock !== "none") return win.dock;
+    if (win?.lastDock && win.lastDock !== "none") return win.lastDock;
+    return "left";
+  });
+
   /** Taille réelle de la page de l'encoche, calculée comme le tableau de bord (format et écran). */
   let pageSize = $derived.by(() => {
-    const dock = settings.config?.window.dock;
-    const edge = dock === "left" || dock === "right" || dock === "bottom" ? dock : "top";
     const band = notchBand(
       settings.config?.window.notchSize ?? "small",
       settings.config?.window.notchGrid,
@@ -425,6 +432,7 @@
       name={custom.notchPageBackground}
       focus={custom.notchPageFocus}
       shape="page"
+      {edge}
       {pageSize}
       onsave={(focus) => saveFocus("notchPageFocus", focus)}
     />
@@ -452,6 +460,7 @@
       name={custom.notchMedia}
       focus={custom.notchMediaFocus}
       shape="notch"
+      {edge}
       onsave={(focus) => saveFocus("notchMediaFocus", focus)}
     />
   {/if}
